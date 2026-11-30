@@ -73,3 +73,70 @@ body.flexi-christmas-active .footer{
     linear-gradient(135deg,#061b19 0%,#092b25 52%,#071b28 100%);
   border-top:3px solid #c9a64b;
 }
+
+/* Refined festive header: pine garland, red baubles, poinsettias and a proper Santa cap. */
+body.flexi-christmas-active .flexi-header,
+body.flexi-christmas-active header,
+body.flexi-christmas-active .header{
+  position:relative;
+  isolation:isolate;
+  overflow:visible;
+  padding-top:18px;
+}
+.flexi-christmas-header-host .flexi-header-content,
+.flexi-christmas-header-host .header-left,
+.flexi-christmas-header-host .menu-container,
+.flexi-christmas-header-host .flexi-header-left,
+.flexi-christmas-header-host .flexi-menu-container{
+  position:relative;
+  z-index:3;
+}
+.flexi-christmas-header-art{
+  position:absolute;
+  z-index:2;
+  pointer-events:none;
+  left:0;right:0;top:0;
+  width:100%;
+  height:72px;
+  overflow:hidden;
+  opacity:.98;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));
+}
+.flexi-christmas-header-art svg{
+  display:block;width:100%;height:100%;
+  overflow:visible;
+  animation:flexiGarlandShine 4s ease-in-out infinite alternate;
+}
+.flexi-christmas-logo-wrap{
+  position:relative;
+  display:inline-flex;
+  flex:0 0 auto;
+  z-index:4;
+}
+.flexi-christmas-cap{
+  position:absolute;
+  z-index:5;
+  width:38px;height:34px;
+  right:-12px;top:-19px;
+  display:block;
+  transform:rotate(17deg);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));
+  pointer-events:none;
+  animation:flexiCapBob 3s ease-in-out infinite;
+}
+.flexi-christmas-cap svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes flexiGarlandShine{
+  0%{filter:brightness(.92) saturate(1)}
+  50%{filter:brightness(1.2) saturate(1.15)}
+  100%{filter:brightness(1.04) saturate(1.05)}
+}
+@media(max-width:600px){
+  .flexi-christmas-header-art{height:58px}
+  .flexi-christmas-cap{width:32px;height:29px;right:-10px;top:-16px}
+  body.flexi-christmas-active .flexi-header,
+  body.flexi-christmas-active header,
+  body.flexi-christmas-active .header{padding-top:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .flexi-christmas-header-art svg{animation:none}
+}
