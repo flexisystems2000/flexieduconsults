@@ -13,7 +13,7 @@
   document.documentElement.classList.add('flexi-christmas-active');
   document.body.classList.add('flexi-christmas-active');
 
-  const logo = document.querySelector('.flexi-logo-link .flexi-logo-img');
+  const logo = document.querySelector('.flexi-logo-link .flexi-logo-img, .logo-img, img[alt*="Official Logo"]');
   if (logo && !logo.parentElement.classList.contains('flexi-christmas-logo-wrap')) {
     const wrap = document.createElement('span');
     wrap.className = 'flexi-christmas-logo-wrap';
