@@ -26,7 +26,7 @@
     wrap.appendChild(cap);
   }
 
-  const footer = document.querySelector('.flexi-footer');
+  const footer = document.querySelector('.flexi-footer, footer, .footer');
   if (footer && !document.querySelector('.flexi-christmas-lights')) {
     const lights = document.createElement('div');
     lights.className = 'flexi-christmas-lights';
