@@ -156,3 +156,32 @@ body.flexi-christmas-active .header{
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));
 }
 .flexi-christmas-sparkle{display:none!important}
+
+/* Use the photographic transparent garland asset instead of the previous vector drawing. */
+.flexi-christmas-header-art{
+  position:absolute;
+  z-index:2;
+  pointer-events:none;
+  left:0;
+  right:0;
+  top:-5px;
+  width:100%;
+  height:96px;
+  overflow:hidden;
+  opacity:1;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.28));
+}
+.flexi-christmas-header-art img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:fill;
+  object-position:center;
+}
+.flexi-christmas-header-art svg{display:none!important}
+@media(min-width:900px){
+  .flexi-christmas-header-art{height:112px}
+}
+@media(max-width:600px){
+  .flexi-christmas-header-art{height:86px;top:-3px}
+}
