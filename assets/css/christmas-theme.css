@@ -58,3 +58,18 @@ body.flexi-christmas-active .flexi-footer-col h4{color:#f5d77c;text-shadow:0 0 9
 @media(prefers-reduced-motion:reduce){
  .flexi-christmas-cap,.flexi-christmas-bulb,.flexi-christmas-sparkle{animation:none!important}
 }
+
+/* Also cover page-specific header/footer markup used by older sections. */
+body.flexi-christmas-active header,
+body.flexi-christmas-active .header{
+  background:linear-gradient(110deg,#073b2a 0%,#0b5638 48%,#073b2a 100%);
+  border-bottom:3px solid #d6ad45;
+  box-shadow:0 5px 24px rgba(14,80,45,.2);
+}
+body.flexi-christmas-active footer,
+body.flexi-christmas-active .footer{
+  position:relative;
+  background:radial-gradient(ellipse at 15% 0%,rgba(24,111,65,.35),transparent 42%),
+    linear-gradient(135deg,#061b19 0%,#092b25 52%,#071b28 100%);
+  border-top:3px solid #c9a64b;
+}
