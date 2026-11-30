@@ -924,5 +924,8 @@ function toggleStudyMenu(event){if(event)event.preventDefault();const btn=docume
 document.addEventListener('click',function(event){const menu=document.getElementById('squareMenu');const wrap=document.querySelector('.menu-container');if(menu&&wrap&&!wrap.contains(event.target))menu.classList.remove('menu-open');});
 </script>
     <script src="/assets/js/disable-copy-paste.js" defer></script>
+
+<link rel="stylesheet" href="/assets/css/christmas-theme.css">
+<script src="/assets/js/christmas-theme.js" defer></script>
 </body>
 </html>
