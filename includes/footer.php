@@ -14,7 +14,7 @@
  */
 ?>
 
-<link rel="stylesheet" href="/assets/css/christmas-theme.css">
+<link rel="stylesheet" href="/assets/css/christmas-theme.css?v=newyear-preview-20261130">
 
 <footer class="flexi-footer">
 
@@ -215,4 +215,4 @@
 })();
 </script>
 
-<script src="/assets/js/christmas-theme.js" defer></script>
+<script src="/assets/js/christmas-theme.js?v=newyear-preview-20261130" defer></script>
