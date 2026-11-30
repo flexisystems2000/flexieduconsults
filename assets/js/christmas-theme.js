@@ -3,7 +3,7 @@
   'use strict';
   const PREVIEW_MODE = false;
   // Temporary review switch; disable after the New Year design is approved.
-  const PREVIEW_NEWYEAR = true;
+  const PREVIEW_NEWYEAR = false;
   // Seasonal dates are evaluated in Nigeria time (WAT).
   const lagosParts = new Intl.DateTimeFormat('en-GB', {timeZone:'Africa/Lagos',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).reduce(function(parts,part){if(part.type!=='literal')parts[part.type]=Number(part.value);return parts;},{});
   const currentMonth = lagosParts.month - 1;
