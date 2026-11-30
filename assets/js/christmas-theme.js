@@ -2,12 +2,15 @@
 (function(){
   'use strict';
   const PREVIEW_MODE = false;
+  // Temporary review switch: show the New Year design before its January schedule.
+  // Set to false after review; the January 1–7 WAT schedule remains unchanged.
+  const PREVIEW_NEWYEAR = true;
   // Seasonal dates are evaluated in Nigeria time (WAT).
   const lagosParts = new Intl.DateTimeFormat('en-GB', {timeZone:'Africa/Lagos',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).reduce(function(parts,part){if(part.type!=='literal')parts[part.type]=Number(part.value);return parts;},{});
   const currentMonth = lagosParts.month - 1;
   const currentDay = lagosParts.day;
-  const isChristmas = currentMonth===11 && currentDay>=1 && currentDay<=31;
-  const isNewYear = currentMonth===0 && currentDay>=1 && currentDay<=7;
+  const isChristmas = !PREVIEW_NEWYEAR && currentMonth===11 && currentDay>=1 && currentDay<=31;
+  const isNewYear = PREVIEW_NEWYEAR || (currentMonth===0 && currentDay>=1 && currentDay<=7);
   if (!PREVIEW_MODE && !isChristmas && !isNewYear) return;
   document.documentElement.classList.add('flexi-christmas-active');
   document.body.classList.add(isNewYear ? 'flexi-newyear-active' : 'flexi-christmas-active');
