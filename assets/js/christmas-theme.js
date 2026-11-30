@@ -33,7 +33,7 @@
     const art = document.createElement('div');
     art.className = 'flexi-christmas-header-art';
     art.setAttribute('aria-hidden','true');
-    art.innerHTML = '<img src="/assets/images/flexi-christmas-garland.webp" alt="" aria-hidden="true">';
+    art.innerHTML = '<div class="flexi-garland-fallback"><span>🌺</span><i>🔴</i><span>🌲</span><i>🔴</i><span>🌺</span><i>🔴</i><span>🌲</span><i>🔴</i><span>🌺</span></div>';
     header.appendChild(art);
   });
 
