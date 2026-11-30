@@ -5,7 +5,7 @@
   const START_MONTH = 11; // December (0-based)
   const START_DAY = 1;
   const END_MONTH = 11;
-  const END_DAY = 26;
+  const END_DAY = 31;
   const now = new Date();
   const scheduled = (now.getMonth() > START_MONTH || (now.getMonth() === START_MONTH && now.getDate() >= START_DAY)) &&
     (now.getMonth() < END_MONTH || (now.getMonth() === END_MONTH && now.getDate() <= END_DAY));
