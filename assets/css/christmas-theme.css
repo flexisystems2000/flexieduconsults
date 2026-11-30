@@ -201,3 +201,10 @@ body.flexi-christmas-active .header{
   font-style:normal;font-size:17px;line-height:1;
   filter:drop-shadow(0 0 5px rgba(255,40,40,.7));
 }
+
+/* Uploaded, repository-local static Christmas garland artwork. */
+.flexi-christmas-header-art{height:76px;top:0;overflow:hidden;opacity:1}
+.flexi-christmas-header-art img{display:block;width:100%;height:100%;object-fit:fill;object-position:center;animation:none!important}
+.flexi-garland-fallback{display:none!important}
+@media(min-width:900px){.flexi-christmas-header-art{height:100px}}
+@media(max-width:600px){.flexi-christmas-header-art{height:62px;top:0}}
