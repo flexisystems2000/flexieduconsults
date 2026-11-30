@@ -1,14 +1,22 @@
 /* Flexi Christmas theme — preview first, schedule after approval. */
 (function(){
   'use strict';
-  const PREVIEW_MODE = true; // Set false after review to activate from Dec 1, 00:00 WAT.
+  const PREVIEW_MODE = false; // Live seasonal schedule: activate from Dec 1, 00:00 Africa/Lagos.
   const START_MONTH = 11; // December (0-based)
   const START_DAY = 1;
   const END_MONTH = 11;
   const END_DAY = 31;
-  const now = new Date();
-  const scheduled = (now.getMonth() > START_MONTH || (now.getMonth() === START_MONTH && now.getDate() >= START_DAY)) &&
-    (now.getMonth() < END_MONTH || (now.getMonth() === END_MONTH && now.getDate() <= END_DAY));
+  // Evaluate the seasonal window in Nigeria time (WAT), regardless of visitor timezone.
+  const lagosParts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Lagos', year: 'numeric', month: 'numeric', day: 'numeric'
+  }).formatToParts(new Date()).reduce(function(parts, part){
+    if (part.type !== 'literal') parts[part.type] = Number(part.value);
+    return parts;
+  }, {});
+  const currentMonth = lagosParts.month - 1;
+  const currentDay = lagosParts.day;
+  const scheduled = (currentMonth > START_MONTH || (currentMonth === START_MONTH && currentDay >= START_DAY)) &&
+    (currentMonth < END_MONTH || (currentMonth === END_MONTH && currentDay <= END_DAY));
   if (!PREVIEW_MODE && !scheduled) return;
   document.documentElement.classList.add('flexi-christmas-active');
   document.body.classList.add('flexi-christmas-active');
