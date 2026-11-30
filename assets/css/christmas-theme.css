@@ -1,0 +1,60 @@
+/* Flexi Educational Consult — seasonal Christmas theme */
+body.flexi-christmas-active .flexi-header{
+  background:linear-gradient(110deg,#073b2a 0%,#0b5638 48%,#073b2a 100%);
+  border-bottom:4px solid #d6ad45;
+  box-shadow:0 5px 24px rgba(14,80,45,.28),0 0 24px rgba(255,215,0,.12);
+}
+body.flexi-christmas-active .flexi-logo-link{position:relative}
+.flexi-christmas-logo-wrap{position:relative;display:inline-flex;flex:0 0 auto}
+.flexi-christmas-cap{
+  position:absolute;z-index:3;right:-8px;top:-13px;font-size:23px;line-height:1;
+  transform:rotate(18deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));
+  pointer-events:none;animation:flexiCapBob 2.8s ease-in-out infinite;
+}
+body.flexi-christmas-active .flexi-brand-name{
+  text-shadow:0 0 7px rgba(255,255,255,.35),0 0 16px rgba(255,215,0,.25)
+}
+body.flexi-christmas-active .flexi-menu{
+  border-color:#d6ad45;
+  box-shadow:0 12px 32px rgba(0,0,0,.35),0 0 18px rgba(255,215,0,.14)
+}
+body.flexi-christmas-active .flexi-footer{
+  position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 15% 0%,rgba(24,111,65,.42),transparent 42%),
+    linear-gradient(135deg,#061b19 0%,#092b25 52%,#071b28 100%);
+  border-top:4px solid #c9a64b;
+}
+body.flexi-christmas-active .flexi-footer-col h4{color:#f5d77c;text-shadow:0 0 9px rgba(255,215,0,.25)}
+.flexi-christmas-lights{
+  position:relative;z-index:2;width:100%;height:35px;margin-top:-1px;
+  display:flex;align-items:flex-start;justify-content:space-around;gap:7px;
+  padding:0 2%;box-sizing:border-box;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(7,27,25,.18),transparent)
+}
+.flexi-christmas-lights::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:12px;
+  border-top:2px solid #263c32;border-radius:0 0 50% 50%;
+  filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))
+}
+.flexi-christmas-bulb{
+  position:relative;z-index:1;display:block;width:10px;height:14px;margin-top:7px;
+  border-radius:45% 45% 50% 50%;background:var(--bulb,#f04444);
+  box-shadow:0 0 5px 2px var(--glow,rgba(255,80,80,.6)),0 0 13px 4px var(--glow,rgba(255,80,80,.35));
+  animation:flexiTwinkle 1.5s ease-in-out infinite alternate;
+}
+.flexi-christmas-bulb:nth-child(4n+1){--bulb:#ff4545;--glow:rgba(255,69,69,.7)}
+.flexi-christmas-bulb:nth-child(4n+2){--bulb:#ffd84a;--glow:rgba(255,216,74,.7);animation-delay:.35s}
+.flexi-christmas-bulb:nth-child(4n+3){--bulb:#48e18a;--glow:rgba(72,225,138,.7);animation-delay:.7s}
+.flexi-christmas-bulb:nth-child(4n){--bulb:#5db7ff;--glow:rgba(93,183,255,.7);animation-delay:1s}
+.flexi-christmas-bulb::before{content:"";position:absolute;top:-4px;left:3px;width:4px;height:5px;background:#b6b6a3;border-radius:2px 2px 0 0}
+.flexi-christmas-sparkle{
+  position:fixed;z-index:999;pointer-events:none;color:#ffe89a;
+  text-shadow:0 0 8px rgba(255,220,120,.9);animation:flexiSparkle 3.2s ease-in-out infinite;
+  opacity:.7;font-size:13px
+}
+@keyframes flexiTwinkle{from{opacity:.62;filter:brightness(.85)}to{opacity:1;filter:brightness(1.35)}}
+@keyframes flexiCapBob{0%,100%{transform:rotate(18deg) translateY(0)}50%{transform:rotate(12deg) translateY(-2px)}}
+@keyframes flexiSparkle{0%,100%{opacity:0;transform:scale(.55) rotate(0)}45%{opacity:.8;transform:scale(1.15) rotate(35deg)}}
+@media(prefers-reduced-motion:reduce){
+ .flexi-christmas-cap,.flexi-christmas-bulb,.flexi-christmas-sparkle{animation:none!important}
+}
