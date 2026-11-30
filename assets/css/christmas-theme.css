@@ -140,3 +140,19 @@ body.flexi-christmas-active .header{
 @media(prefers-reduced-motion:reduce){
   .flexi-christmas-header-art svg{animation:none}
 }
+
+/* Realistic, static Christmas header artwork — no bouncing or animated shine. */
+.flexi-christmas-header-art{
+  opacity:1;
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.42));
+}
+.flexi-christmas-header-art svg{
+  animation:none!important;
+  filter:drop-shadow(0 0 5px rgba(211,170,78,.16));
+}
+.flexi-christmas-cap{
+  animation:none!important;
+  transform:rotate(13deg);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));
+}
+.flexi-christmas-sparkle{display:none!important}
