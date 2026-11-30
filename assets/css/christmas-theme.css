@@ -185,3 +185,19 @@ body.flexi-christmas-active .header{
 @media(max-width:600px){
   .flexi-christmas-header-art{height:86px;top:-3px}
 }
+
+/* Static fallback garland: avoids broken external image requests. */
+.flexi-garland-fallback{
+  position:absolute;inset:0;display:flex;align-items:flex-start;
+  justify-content:space-around;overflow:hidden;pointer-events:none;
+  padding:0 4px;box-sizing:border-box;opacity:.98;
+  background:repeating-linear-gradient(168deg,transparent 0 13px,rgba(8,48,30,.95) 14px 18px,transparent 19px 25px);
+}
+.flexi-garland-fallback span{
+  display:block;font-size:25px;line-height:1;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));
+}
+.flexi-garland-fallback i{
+  font-style:normal;font-size:17px;line-height:1;
+  filter:drop-shadow(0 0 5px rgba(255,40,40,.7));
+}
