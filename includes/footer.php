@@ -14,6 +14,8 @@
  */
 ?>
 
+<link rel="stylesheet" href="/assets/css/christmas-theme.css">
+
 <footer class="flexi-footer">
 
     <div class="flexi-footer-grid">
@@ -212,3 +214,5 @@
 
 })();
 </script>
+
+<script src="/assets/js/christmas-theme.js" defer></script>
