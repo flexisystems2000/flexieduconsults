@@ -2329,6 +2329,9 @@ filterScholarships();
 
 
     <script src="/assets/js/disable-copy-paste.js" defer></script>
+
+<link rel="stylesheet" href="/assets/css/christmas-theme.css">
+<script src="/assets/js/christmas-theme.js" defer></script>
 </body>
 
 </html>
