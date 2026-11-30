@@ -1,28 +1,20 @@
 /* Flexi Christmas theme — preview first, schedule after approval. */
 (function(){
   'use strict';
-  const PREVIEW_MODE = false; // Live seasonal schedule: activate from Dec 1, 00:00 Africa/Lagos.
-  const START_MONTH = 11; // December (0-based)
-  const START_DAY = 1;
-  const END_MONTH = 11;
-  const END_DAY = 31;
-  // Evaluate the seasonal window in Nigeria time (WAT), regardless of visitor timezone.
-  const lagosParts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Africa/Lagos', year: 'numeric', month: 'numeric', day: 'numeric'
-  }).formatToParts(new Date()).reduce(function(parts, part){
-    if (part.type !== 'literal') parts[part.type] = Number(part.value);
-    return parts;
-  }, {});
+  const PREVIEW_MODE = false;
+  // Seasonal dates are evaluated in Nigeria time (WAT).
+  const lagosParts = new Intl.DateTimeFormat('en-GB', {timeZone:'Africa/Lagos',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).reduce(function(parts,part){if(part.type!=='literal')parts[part.type]=Number(part.value);return parts;},{});
   const currentMonth = lagosParts.month - 1;
   const currentDay = lagosParts.day;
-  const scheduled = (currentMonth > START_MONTH || (currentMonth === START_MONTH && currentDay >= START_DAY)) &&
-    (currentMonth < END_MONTH || (currentMonth === END_MONTH && currentDay <= END_DAY));
-  if (!PREVIEW_MODE && !scheduled) return;
+  const isChristmas = currentMonth===11 && currentDay>=1 && currentDay<=31;
+  const isNewYear = currentMonth===0 && currentDay>=1 && currentDay<=7;
+  if (!PREVIEW_MODE && !isChristmas && !isNewYear) return;
   document.documentElement.classList.add('flexi-christmas-active');
-  document.body.classList.add('flexi-christmas-active');
+  document.body.classList.add(isNewYear ? 'flexi-newyear-active' : 'flexi-christmas-active');
+  document.documentElement.classList.toggle('flexi-newyear-active', isNewYear);
 
   const logo = document.querySelector('.flexi-logo-link .flexi-logo-img, .logo-img, img[alt*="Official Logo"]');
-  if (logo && !logo.parentElement.classList.contains('flexi-christmas-logo-wrap')) {
+  if (isChristmas && logo && !logo.parentElement.classList.contains('flexi-christmas-logo-wrap')) {
     const wrap = document.createElement('span');
     wrap.className = 'flexi-christmas-logo-wrap';
     logo.parentNode.insertBefore(wrap, logo);
@@ -41,7 +33,7 @@
     const art = document.createElement('div');
     art.className = 'flexi-christmas-header-art';
     art.setAttribute('aria-hidden','true');
-    art.innerHTML = '<img src="/assets/images/flexi-christmas-garland.svg" alt="" aria-hidden="true">';
+    art.innerHTML = isNewYear ? '<img src="/assets/images/flexi-newyear-header.svg" alt="" aria-hidden="true">' : '<img src="/assets/images/flexi-christmas-garland.svg" alt="" aria-hidden="true">';
     header.appendChild(art);
   });
 

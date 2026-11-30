@@ -208,3 +208,12 @@ body.flexi-christmas-active .header{
 .flexi-garland-fallback{display:none!important}
 @media(min-width:900px){.flexi-christmas-header-art{height:100px}}
 @media(max-width:600px){.flexi-christmas-header-art{height:62px;top:0}}
+
+/* New Year celebration: January 1–7, Nigeria time. */
+body.flexi-newyear-active .flexi-christmas-header-art{height:76px;top:0;filter:drop-shadow(0 2px 5px rgba(255,215,120,.35))}
+body.flexi-newyear-active .flexi-christmas-header-art img{display:block;width:100%;height:100%;object-fit:fill;animation:none!important}
+body.flexi-newyear-active .flexi-header,body.flexi-newyear-active header,body.flexi-newyear-active .header{background:linear-gradient(110deg,#071c36 0%,#12445a 52%,#071c36 100%);border-bottom:3px solid #d8b45f;box-shadow:0 5px 22px rgba(6,24,48,.24)}
+body.flexi-newyear-active footer,body.flexi-newyear-active .footer{background:linear-gradient(135deg,#071c36 0%,#123c53 55%,#071b30 100%);border-top:3px solid #d8b45f}
+body.flexi-newyear-active .flexi-christmas-bulb{--bulb:#ffd66b!important;--glow:rgba(255,214,107,.75)!important}
+body.flexi-newyear-active .flexi-christmas-cap{display:none!important}
+@media(max-width:600px){body.flexi-newyear-active .flexi-christmas-header-art{height:62px}}
