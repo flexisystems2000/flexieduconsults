@@ -2,8 +2,7 @@
 (function(){
   'use strict';
   const PREVIEW_MODE = false;
-  // Temporary review switch: show the New Year design before its January schedule.
-  // Set to false after review; the January 1–7 WAT schedule remains unchanged.
+  // Temporary review switch; disable after the New Year design is approved.
   const PREVIEW_NEWYEAR = true;
   // Seasonal dates are evaluated in Nigeria time (WAT).
   const lagosParts = new Intl.DateTimeFormat('en-GB', {timeZone:'Africa/Lagos',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).reduce(function(parts,part){if(part.type!=='literal')parts[part.type]=Number(part.value);return parts;},{});
