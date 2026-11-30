@@ -895,5 +895,8 @@ function filterCourses(){const term=searchInput.value.toLowerCase().trim();let v
 searchInput.addEventListener('input',filterCourses);document.getElementById('current-year').textContent=new Date().getFullYear();
 </script>
     <script src="/assets/js/disable-copy-paste.js" defer></script>
+
+<link rel="stylesheet" href="/assets/css/christmas-theme.css">
+<script src="/assets/js/christmas-theme.js" defer></script>
 </body>
 </html>
