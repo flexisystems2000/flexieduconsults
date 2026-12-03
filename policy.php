@@ -297,7 +297,6 @@ $lastUpdated = '22 October 2026';
             font-size: 0.88rem;
             line-height: 1.5;
         }
-
         .policy-nav a:hover {
             color: var(--blue-light);
         }
@@ -597,8 +596,7 @@ main a.button {
     }
 
     main h2 {
-        font-size: 17px;
-        margin-top: 20px;
+        font-size: 17px;        margin-top: 20px;
     }
 
     main h3 {
@@ -897,8 +895,7 @@ main a.button {
 
                 <p>
                     We aim to use information only for purposes that
-                    are relevant to the service or otherwise permitted
-                    by applicable law.
+                    are relevant to the service or otherwise permitted                    by applicable law.
                 </p>
             </section>
 
@@ -916,18 +913,17 @@ main a.button {
                 <h3>4.1 Advertising</h3>
 
                 <p>
-                    This website may display advertisements served by
-                    Google AdSense or other advertising partners.
-                    These providers may use cookies or similar
-                    technologies to deliver, limit, measure, or
-                    personalise advertisements, subject to their
-                    settings and applicable law.
+                    This website may display advertisements from
+                    advertising partners. These partners may use
+                    cookies or similar technologies to deliver,
+                    limit, measure, or personalise advertisements,
+                    subject to their settings and applicable law.
                 </p>
 
                 <p>
-                    Google's use of advertising cookies and related
-                    information is governed by Google's own privacy
-                    documentation and advertising controls.
+                    Advertising partners explain their use of
+                    cookies and related information in their own
+                    privacy notices and advertising controls.
                 </p>
 
                 <h3>4.2 Managing cookies</h3>
@@ -952,42 +948,24 @@ main a.button {
 
                 <ul>
                     <li>
-                        <strong>Google Firebase:</strong>
-                        for website authentication or related
-                        application functionality where enabled.
+                        <strong>Payment providers:</strong>
+                        to process transactions when you make a
+                        purchase or payment through our website.
                     </li>
 
                     <li>
-                        <strong>Google Firestore:</strong>
-                        for certain website content and data
-                        functions.
+                        <strong>Website service providers:</strong>
+                        to support sign-in, website content,
+                        contact forms, and other features.
                     </li>
 
                     <li>
-                        <strong>Supabase:</strong>
-                        for website news or related content
-                        functionality.
+                        <strong>Advertising partners:</strong>
+                        where advertisements are displayed.
                     </li>
 
                     <li>
-                        <strong>Paystack:</strong>
-                        where its payment services are used to
-                        process transactions.
-                    </li>
-
-                    <li>
-                        <strong>Formspree:</strong>
-                        where its service is used to submit contact
-                        or enquiry forms.
-                    </li>
-
-                    <li>
-                        <strong>Google AdSense:</strong>
-                        where advertising is displayed.
-                    </li>
-
-                    <li>
-                        <strong>Hosting and infrastructure providers:</strong>
+                        <strong>Hosting and support providers:</strong>
                         to deliver, secure, and maintain the website.
                     </li>
                 </ul>
@@ -1197,8 +1175,7 @@ main a.button {
                 <h2>13. Contact Us</h2>
 
                 <p>
-                    If you have questions about this Privacy
-                    Policy or wish to make a privacy request,
+                    If you have questions about this Privacy                    Policy or wish to make a privacy request,
                     contact Flexi Educational Consult:
                 </p>
 
