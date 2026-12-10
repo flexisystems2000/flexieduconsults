@@ -602,7 +602,7 @@ function renderQuestion() {
     const imageWrap = document.getElementById('correction-image-wrap');
     const questionImage = document.getElementById('correction-question-image');
     const imageUrl = q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image || null;
-    if (imageUrl && /^https?:\\/\\//i.test(imageUrl)) {
+    if (imageUrl && /^https?:\/\//i.test(imageUrl)) {
         questionImage.src = imageUrl;
         imageWrap.hidden = false;
         questionImage.onerror = () => { imageWrap.hidden = true; questionImage.removeAttribute('src'); };
