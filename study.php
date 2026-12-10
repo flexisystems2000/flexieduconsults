@@ -3269,11 +3269,11 @@ document.addEventListener('click', (e) => {
         if (Array.isArray(value)) value.forEach(item => extractYearValues(item, output));
         else if (value && typeof value === 'object') {
             Object.entries(value).forEach(([key, item]) => {
-                if (/^(19|20)\\d{2}$/.test(String(item))) output.add(String(item));
-                if (/^(19|20)\\d{2}$/.test(String(key))) output.add(String(key));
+                if (/^(19|20)\d{2}$/.test(String(item))) output.add(String(item));
+                if (/^(19|20)\d{2}$/.test(String(key))) output.add(String(key));
                 extractYearValues(item, output);
             });
-        } else if (/^(19|20)\\d{2}$/.test(String(value ?? ''))) output.add(String(value));
+        } else if (/^(19|20)\d{2}$/.test(String(value ?? ''))) output.add(String(value));
         return output;
     }
 
@@ -3312,7 +3312,7 @@ document.addEventListener('click', (e) => {
     function questionIdentity(question) {
         const clean = value => String(value ?? '').toLowerCase()
             .replace(/<[^>]*>/g, ' ')
-            .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\\s+/g, ' ');
+            .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
         return clean(question.question) + '|' + question.options.map(clean).join('|');
     }
 
@@ -3455,7 +3455,7 @@ document.addEventListener('click', (e) => {
                 const years = Array.from(new Set([
                     ...getAvailableYears(questions),
                     ...serverYears,
-                    ...serverQuestions.map(item => item.year).filter(year => /^(19|20)\\d{2}$/.test(String(year || '')))
+                    ...serverQuestions.map(item => item.year).filter(year => /^(19|20)\d{2}$/.test(String(year || '')))
                 ])).sort((a, b) => Number(b) - Number(a));
 
 
@@ -3878,7 +3878,7 @@ document.addEventListener('click', (e) => {
 
         const imageWrap = document.getElementById('studyQuestionImageWrap');
         const questionImage = document.getElementById('studyQuestionImage');
-        if (question.imageUrl && /^https?:\\/\\//i.test(question.imageUrl)) {
+        if (question.imageUrl && /^https?:\/\//i.test(question.imageUrl)) {
             questionImage.src = question.imageUrl;
             questionImage.hidden = false;
             imageWrap.hidden = false;
