@@ -148,6 +148,7 @@
         .passage-link-wrap { margin: -12px 0 20px; }
         .passage-link { appearance: none; border: 0; padding: 0; margin: 0; background: transparent; color: #0645ad; font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
         .passage-link:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; border-radius: 2px; }
+        .options-unavailable { margin: 12px 0; padding: 12px; color: #8a4b08; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; font-size: 0.9rem; }
         #passage-overlay { display: none; position: fixed; inset: 0; z-index: 1200; padding: 18px; background: rgba(0,0,0,0.72); align-items: center; justify-content: center; }
         #passage-overlay.is-open { display: flex; }
         .passage-card { width: 100%; max-width: 680px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: 14px; box-shadow: 0 18px 55px rgba(0,0,0,0.3); }
@@ -1183,39 +1184,49 @@ async function precacheQuestionImages(questions) {
     }
 }
 
+function normalizeOptionText(value) {
+    if (value === null || value === undefined) return '';
+    if (typeof value === 'object') return String(value.text ?? value.option ?? value.value ?? value.label ?? value.answer ?? '').trim();
+    return String(value).trim();
+}
+
+function readOptionSet(question) {
+    let source = question.options ?? question.option ?? question.choices ?? question.answer_options ?? question.answerOptions;
+    if (typeof source === 'string') {
+        const raw = source.trim();
+        if (raw.startsWith('{') || raw.startsWith('[')) {
+            try { source = JSON.parse(raw); } catch (_) { source = null; }
+        }
+    }
+    let values = [];
+    if (Array.isArray(source)) {
+        values = source.map(normalizeOptionText);
+    } else if (source && typeof source === 'object') {
+        values = ['A', 'B', 'C', 'D'].map(letter =>
+            normalizeOptionText(source[letter] ?? source[letter.toLowerCase()] ??
+                source['option' + letter] ?? source['option_' + letter.toLowerCase()])
+        );
+    }
+    if (!values.some(Boolean)) {
+        values = ['A', 'B', 'C', 'D'].map((letter, index) =>
+            normalizeOptionText(question['option' + (index + 1)] ??
+                question['option_' + letter.toLowerCase()] ??
+                question['choice_' + letter.toLowerCase()] ??
+                question['answer_' + letter.toLowerCase()])
+        );
+    }
+    // Preserve letter positions for incomplete records; do not fabricate choices.
+    return values.slice(0, 4);
+}
+
 function normalizeQuestions(rawQuestions) {
     const normalized = rawQuestions.map(q => {
-        let optionsArr = [];
-
-        // Parsing ALOC or Proxy options format: { a: "...", b: "...", c: "...", d: "..." }
-        if (q.option && typeof q.option === 'object') {
-            optionsArr = [
-                q.option.a || q.option.A || '',
-                q.option.b || q.option.B || '',
-                q.option.c || q.option.C || '',
-                q.option.d || q.option.D || ''
-            ];
-        } else if (q.options && typeof q.options === 'object' && !Array.isArray(q.options)) {
-            optionsArr = [
-                q.options.A || q.options.a || '',
-                q.options.B || q.options.b || '',
-                q.options.C || q.options.c || '',
-                q.options.D || q.options.d || ''
-            ];
-        } else if (Array.isArray(q.options)) {
-            optionsArr = q.options.map(opt => typeof opt === 'object' ? (opt.option || opt.text || '') : opt);
-        }
-
-        if (!optionsArr || optionsArr.length === 0 || optionsArr.every(o => !o)) {
-            optionsArr = ["Option A", "Option B", "Option C", "Option D"];
-        }
-
+        const optionsArr = readOptionSet(q);
         let answerKey = (q.correctAnswer || q.correct_answer || q.answer || q.correctOption || q.correct_option || q.answerKey || q.answer_key || q.solution || "A").toString().trim().toUpperCase();
         if (answerKey.length > 1) answerKey = answerKey.charAt(0);
-
         return {
             ...q,
-            question: q.question || q.text || q.q_text || q.section || "No question text provided.",
+            question: q.question || q.text || q.q_text || q.question_text || q.section || "No question text provided.",
             options: optionsArr,
             answer: answerKey,
             imageUrl: q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image || null,
@@ -1223,9 +1234,6 @@ function normalizeQuestions(rawQuestions) {
             explanation: q.explanation || q.solution_text || ''
         };
     });
-
-    // Warm the image cache while the exam is online; the normal renderer still
-    // uses the original URL if a host does not permit browser-side caching.
     precacheQuestionImages(normalized);
     return normalized;
 }
@@ -1338,26 +1346,30 @@ function renderQuestion() {
     }
     
     const letters = ['A','B','C','D'];
-    const optionsArray = q.options;
-    
-    // Pass options through formatMathText before injecting
-    document.getElementById('options-list').innerHTML = optionsArray.map((opt, i) => {
-        // Remove any source-supplied letter before adding the interface label once.
-        const cleanOption = String(opt ?? "").replace(/^\s*(?:\([A-D]\)|[A-D])\s*[.)\]:-]\s*/i, "");
-        return `
-        <div class="opt-row" onclick="selectOption('${letters[i]}')">
-            <div class="custom-radio ${userAnswers[currentSubject][currentQIndex] === letters[i] ? 'checked' : ''}"></div>
-            <span>${letters[i]}. ${formatMathText(cleanOption)}</span>
-        </div>
-    `;
-    }).join('');
+    const optionsArray = Array.isArray(q.options) ? q.options : [];
+    const optionsList = document.getElementById('options-list');
+    const visibleOptions = optionsArray.map((opt, i) => ({ opt, i })).filter(item => normalizeOptionText(item.opt));
 
-    // Trigger MathJax Typesetting on rendered elements
+    optionsList.innerHTML = visibleOptions.length
+        ? visibleOptions.map(({opt, i}) => {
+            const cleanOption = normalizeOptionText(opt).replace(/^\\s*(?:\\([A-D]\\)|[A-D])\\s*[.)\\]:-]\\s*/i, "");
+            return `
+                <div class="opt-row" onclick="selectOption('${letters[i]}')">
+                    <div class="custom-radio ${userAnswers[currentSubject][currentQIndex] === letters[i] ? 'checked' : ''}"></div>
+                    <span>${letters[i]}. ${formatMathText(cleanOption)}</span>
+                </div>
+            `;
+        }).join('')
+        : '<p class="options-unavailable">Answer options are not available for this question.</p>';
+
+    // MathJax is optional; options and passage controls must render without it.
     if (window.MathJax && window.MathJax.typesetPromise) {
         window.MathJax.typesetPromise([
             document.getElementById('q-text'),
-            document.getElementById('options-list')
+            optionsList
         ]).catch((err) => console.error("🔴 MathJax rendering error:", err));
+    }
+}
 
 window.openPassage = () => {
     const passage = String(window.currentComprehensionPassage || "").trim();
