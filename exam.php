@@ -475,7 +475,7 @@ let timerInterval;
 const totalDuration = (localStorage.getItem("examMode") === "Full" ? 120 : 50) * 60;
 let timeLeft = totalDuration;
 
-// 1. JAMB Subject Slugs (MyQuest API)
+// 1. JAMB subject identifiers (StarHub primary, MyQuest fallback, then Flexi bank).
 const SUBJECT_SLUG_MAP = {
     "Fine Art": "Fine Art",
     "Yoruba": "Yoruba",
@@ -495,7 +495,7 @@ const SUBJECT_SLUG_MAP = {
     "The Lekki Headmaster": "The Lekki Headmaster"
 };
 
-// 2. WAEC Subject Slugs (ALOC WASSCE API)
+// 2. WAEC subject identifiers (StarHub primary, ALOC fallback).
 const WAEC_SLUG_MAP = {
     "English Language": "english",
     "Use of English": "english",
@@ -518,7 +518,7 @@ const WAEC_SLUG_MAP = {
     "History": "history"
 };
 
-// 3. POST-UTME Subject Slugs (ALOC Post-UTME API)
+// 3. Post-UTME subject identifiers (StarHub primary, ALOC fallback).
 const POSTUTME_SLUG_MAP = {
     "English Language": "english",
     "Financial Accounting": "accounting",
