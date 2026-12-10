@@ -1352,7 +1352,7 @@ function renderQuestion() {
 
     optionsList.innerHTML = visibleOptions.length
         ? visibleOptions.map(({opt, i}) => {
-            const cleanOption = normalizeOptionText(opt).replace(/^\\s*(?:\\([A-D]\\)|[A-D])\\s*[.)\\]:-]\\s*/i, "");
+            const cleanOption = normalizeOptionText(opt).replace(/^\s*(?:\([A-D]\)|[A-D])\s*[.)\]:-]\s*/i, "");
             return `
                 <div class="opt-row" onclick="selectOption('${letters[i]}')">
                     <div class="custom-radio ${userAnswers[currentSubject][currentQIndex] === letters[i] ? 'checked' : ''}"></div>
@@ -1398,10 +1398,6 @@ window.closePassage = () => {
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") window.closePassage();
 });
-
-
-    }
-}
 
 function showSubjectMessage(message) {
     const questionText = document.getElementById('q-text');
