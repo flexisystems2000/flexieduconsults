@@ -688,35 +688,119 @@ async function fetchPostUtmeFromAloc(subjectKey) {
     }
 }
 
-// HELPER FUNCTION: Fetch a subject batch from the StarHub-first questions server.
-// The server keeps the legacy response aliases, so this page can continue reading data/questions.
+// Flexi's maintained JAMB bank supplements StarHub/MyQuest when a year
+// or subject has fewer than 40 valid questions on the question server.
+const FLEXI_LOCAL_QUESTION_BANK = {
+    "use of english": "use_of_english.json",
+    "english": "use_of_english.json",
+    "accounting": "accounting.json",
+    "financial accounting": "accounting.json",
+    "arabic": "arabic.json",
+    "arabic studies": "arabic.json",
+    "biology": "biology.json",
+    "chemistry": "chemistry.json",
+    "christian religious knowledge": "christian_religious_studies__crs_.json",
+    "christian religious studies": "christian_religious_studies__crs_.json",
+    "commerce": "commerce.json",
+    "computer studies": "computer_studies.json",
+    "computer science": "computer_studies.json",
+    "economics": "economics.json",
+    "fine art": "fine_art.json",
+    "fine arts": "fine_art.json",
+    "government": "government.json",
+    "literature in english": "literature_in_english.json",
+    "mathematics": "mathematics.json",
+    "physics": "physics.json",
+    "yoruba": "yoruba.json",
+    "the lekki headmaster": "the_lekki_headmaster.json"
+};
+
+function flexiBankSlug(value) {
+    return String(value || "").trim().toLowerCase().replace(/\\s+/g, " ");
+}
+
+function questionFingerprint(question) {
+    const clean = value => String(value ?? "").toLowerCase()
+        .replace(/<[^>]*>/g, " ")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .replace(/\\s+/g, " ");
+    return clean(question.question) + "|" + (question.options || []).map(clean).join("|");
+}
+
+async function fetchFlexiLocalQuestions(slug, year) {
+    const file = FLEXI_LOCAL_QUESTION_BANK[flexiBankSlug(slug)];
+    if (!file) return [];
+    const url = "https://raw.githubusercontent.com/flexisystems2000/Flexi-JAMB-CBT-App-/main/question_bank/" + encodeURIComponent(file);
+
+    try {
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) throw new Error("Flexi question bank HTTP " + response.status);
+        const data = await response.json();
+        const rows = Array.isArray(data) ? data : (data?.questions || data?.data || data?.items || []);
+        if (!Array.isArray(rows)) return [];
+        return normalizeQuestions(rows).filter(question =>
+            question.question &&
+            question.options.length > 0 &&
+            (!year || String(question.year || "") === String(year))
+        );
+    } catch (error) {
+        console.warn("Flexi local question-bank fallback failed:", slug, year, error);
+        return [];
+    }
+}
+
+// Combine StarHub/MyQuest with Flexi's existing JAMB bank.
+// Server questions keep priority; Flexi fills genuine shortages. Duplicates
+// are removed using the question text and option set, and the selected year is kept.
 async function fetchSingleSubjectApi(slug, year) {
     const examType = (localStorage.getItem("selectedExamType") || "JAMB").toUpperCase();
+    let serverQuestions = [];
+
     try {
         const response = await fetch(`${RENDER_SERVER_URL}/api/questions`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                exam: examType, 
-                exam_year_id: year, 
+            body: JSON.stringify({
+                exam: examType,
+                exam_year_id: year,
                 subject: slug,
                 count: 40,
-                page: 1 
+                page: 1
             })
         });
-
         if (response.ok) {
             const json = await response.json();
-            let rawQuestions = json.data?.questions || json.data || json.questions || json;
-
-            if (Array.isArray(rawQuestions) && rawQuestions.length > 0) {
-                return normalizeQuestions(rawQuestions);
-            }
+            const rawQuestions = json.data?.questions || json.data || json.questions || json;
+            if (Array.isArray(rawQuestions)) serverQuestions = normalizeQuestions(rawQuestions);
+        } else {
+            console.warn(`Question server returned HTTP ${response.status} for ${slug} (${year}).`);
         }
-    } catch (error) { 
-        console.warn(`🔴 Fetch attempt failed for ${slug} (${year}):`, error);
+    } catch (error) {
+        console.warn(`Question server request failed for ${slug} (${year}):`, error);
     }
-    return null;
+
+    let combined = [...serverQuestions];
+    if (combined.length < 40) {
+        const localQuestions = await fetchFlexiLocalQuestions(slug, year);
+        const seen = new Set(combined.map(questionFingerprint));
+        for (const question of localQuestions) {
+            const key = questionFingerprint(question);
+            if (!seen.has(key)) {
+                seen.add(key);
+                combined.push(question);
+            }
+            if (combined.length >= 40) break;
+        }
+    }
+
+    console.info("Mixed JAMB question sources:", {
+        subject: slug,
+        year,
+        serverCount: serverQuestions.length,
+        finalCount: combined.length
+    });
+    return combined.slice(0, 40);
 }
 
 // MAIN FETCH FUNCTION: Route JAMB vs WAEC vs Post-UTME
