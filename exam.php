@@ -1200,7 +1200,7 @@ function renderQuestion() {
     // Pass options through formatMathText before injecting
     document.getElementById('options-list').innerHTML = optionsArray.map((opt, i) => {
         // Remove any source-supplied letter before adding the interface label once.
-        const cleanOption = String(opt ?? "").replace(/^\\s*(?:\\([A-D]\\)|[A-D])\\s*[.)\\]:-]\\s*/i, "");
+        const cleanOption = String(opt ?? "").replace(/^\s*(?:\([A-D]\)|[A-D])\s*[.)\]:-]\s*/i, "");
         return `
         <div class="opt-row" onclick="selectOption('${letters[i]}')">
             <div class="custom-radio ${userAnswers[currentSubject][currentQIndex] === letters[i] ? 'checked' : ''}"></div>
