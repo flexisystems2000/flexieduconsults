@@ -142,6 +142,9 @@
             border-radius: 0 0 8px 8px;
         }
         .q-text { font-size: 1.1rem; line-height: 1.5; margin-bottom: 25px; font-weight: 500; min-height: 60px; color: #333; }
+        .question-image-wrap { display: none; margin: 0 0 22px; text-align: center; }
+        .question-image { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; }
+        .question-image-note { margin: 8px 0 0; color: #777; font-size: 0.75rem; }
         
         .opt-row { display: flex; align-items: center; padding: 14px 0; cursor: pointer; border-bottom: 1px solid #f2f2f2; }
         .custom-radio { width: 22px; height: 22px; border: 2px solid #555; border-radius: 50%; margin-right: 12px; position: relative; flex-shrink: 0; }
@@ -335,6 +338,7 @@
     <main class="main-scroll">
         <div id="question-area">
             <div class="q-text"><span id="q-idx">1.</span> <span id="q-text">Loading questions...</span></div>
+            <div id="question-image-wrap" class="question-image-wrap" aria-live="polite"></div>
             <div id="options-list"></div>
         </div>
 
@@ -684,7 +688,8 @@ async function fetchPostUtmeFromAloc(subjectKey) {
     }
 }
 
-// HELPER FUNCTION: Fetch single subject batch from API (JAMB via MyQuest)
+// HELPER FUNCTION: Fetch a subject batch from the StarHub-first questions server.
+// The server keeps the legacy response aliases, so this page can continue reading data/questions.
 async function fetchSingleSubjectApi(slug, year) {
     const examType = (localStorage.getItem("selectedExamType") || "JAMB").toUpperCase();
     try {
@@ -694,7 +699,8 @@ async function fetchSingleSubjectApi(slug, year) {
             body: JSON.stringify({ 
                 exam: examType, 
                 exam_year_id: year, 
-                subject: slug, 
+                subject: slug,
+                count: 40,
                 page: 1 
             })
         });
@@ -813,8 +819,69 @@ async function fetchQuestionsFromProxy(subjectName) {
     return generatePlaceholders(subjectName, selectedYear, 40);
 }
 
+// Browser-side image cache: downloaded question images remain available on this device
+// when the candidate later revisits the exam without an internet connection.
+const QUESTION_IMAGE_DB = 'flexi-cbt-question-images-v1';
+const QUESTION_IMAGE_STORE = 'images';
+let activeQuestionImageObjectUrl = null;
+
+function openQuestionImageDB() {
+    return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+        const request = indexedDB.open(QUESTION_IMAGE_DB, 1);
+        request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(QUESTION_IMAGE_STORE)) {
+                db.createObjectStore(QUESTION_IMAGE_STORE);
+            }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('Image cache could not open'));
+    });
+}
+
+async function getCachedQuestionImage(url) {
+    const db = await openQuestionImageDB();
+    return new Promise((resolve, reject) => {
+        const request = db.transaction(QUESTION_IMAGE_STORE, 'readonly')
+            .objectStore(QUESTION_IMAGE_STORE).get(url);
+        request.onsuccess = () => { db.close(); resolve(request.result || null); };
+        request.onerror = () => { db.close(); reject(request.error); };
+    });
+}
+
+async function cacheQuestionImage(url) {
+    if (!url || !navigator.onLine) return;
+    try {
+        const response = await fetch(url, { mode: 'cors', credentials: 'omit', cache: 'force-cache' });
+        if (!response.ok) throw new Error(`Image request failed: ${response.status}`);
+        const blob = await response.blob();
+        if (!blob.type.startsWith('image/')) return;
+        const db = await openQuestionImageDB();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(QUESTION_IMAGE_STORE, 'readwrite');
+            tx.objectStore(QUESTION_IMAGE_STORE).put(blob, url);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error || new Error('Image cache write aborted'));
+        });
+        db.close();
+    } catch (error) {
+        // Keep the online image URL usable even if the remote host disallows CORS caching.
+        console.warn('Question image could not be saved for offline use:', url, error);
+    }
+}
+
+async function precacheQuestionImages(questions) {
+    const urls = [...new Set((questions || []).map(q => q.imageUrl).filter(Boolean))];
+    // Small batches avoid opening too many simultaneous image requests on mobile data.
+    for (let i = 0; i < urls.length; i += 4) {
+        await Promise.allSettled(urls.slice(i, i + 4).map(cacheQuestionImage));
+    }
+}
+
 function normalizeQuestions(rawQuestions) {
-    return rawQuestions.map(q => {
+    const normalized = rawQuestions.map(q => {
         let optionsArr = [];
 
         // Parsing ALOC or Proxy options format: { a: "...", b: "...", c: "...", d: "..." }
@@ -844,11 +911,20 @@ function normalizeQuestions(rawQuestions) {
         if (answerKey.length > 1) answerKey = answerKey.charAt(0);
 
         return {
-            question: q.question || q.q_text || q.section || "No question text provided.",
+            ...q,
+            question: q.question || q.text || q.q_text || q.section || "No question text provided.",
             options: optionsArr,
-            answer: answerKey
+            answer: answerKey,
+            imageUrl: q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image || null,
+            questionNumber: q.questionNumber ?? q.question_number ?? q.number ?? null,
+            explanation: q.explanation || q.solution_text || ''
         };
     });
+
+    // Warm the image cache while the exam is online; the normal renderer still
+    // uses the original URL if a host does not permit browser-side caching.
+    precacheQuestionImages(normalized);
+    return normalized;
 }
 
 function generatePlaceholders(sub, yr, count = 40) {
@@ -903,6 +979,39 @@ function renderQuestion() {
     
     // Pass question text through formatMathText before injecting
     document.getElementById('q-text').innerHTML = formatMathText(q.question);
+
+    // Render question diagrams/photos supplied by StarHub or the fallback providers.
+    const imageWrap = document.getElementById('question-image-wrap');
+    imageWrap.replaceChildren();
+    if (activeQuestionImageObjectUrl) {
+        URL.revokeObjectURL(activeQuestionImageObjectUrl);
+        activeQuestionImageObjectUrl = null;
+    }
+    const imageUrl = q.imageUrl || q.image_url || q.image || null;
+    if (imageUrl && /^https?:\\/\\//i.test(imageUrl)) {
+        const image = document.createElement('img');
+        image.className = 'question-image';
+        image.alt = `Illustration for question ${q.questionNumber || currentQIndex + 1}`;
+        image.loading = 'eager';
+        imageWrap.appendChild(image);
+        imageWrap.style.display = 'block';
+
+        getCachedQuestionImage(imageUrl).then(cachedBlob => {
+            if (cachedBlob) {
+                activeQuestionImageObjectUrl = URL.createObjectURL(cachedBlob);
+                image.src = activeQuestionImageObjectUrl;
+            } else {
+                image.src = imageUrl;
+            }
+        }).catch(() => { image.src = imageUrl; });
+        cacheQuestionImage(imageUrl);
+        image.onerror = () => {
+            imageWrap.style.display = 'none';
+            imageWrap.replaceChildren();
+        };
+    } else {
+        imageWrap.style.display = 'none';
+    }
     
     const letters = ['A','B','C','D'];
     const optionsArray = q.options;
