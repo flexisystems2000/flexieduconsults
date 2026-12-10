@@ -500,6 +500,84 @@ if ($isDetailPage) {
                 }
             }
         }
+
+        // StarHub-first question feed, supplemented by the existing Flexi
+        // novel question bank so the practice set can reach up to 40 items.
+        $serverPayload = json_encode([
+            'exam' => 'JAMB',
+            'subject' => 'The Lekki Headmaster',
+            'count' => 40
+        ]);
+
+        $serverContext = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'header' =>
+                    "Content-Type: application/json\r\n" .
+                    "Accept: application/json\r\n" .
+                    "User-Agent: Flexi-Educational-Consult\r\n",
+                'content' => $serverPayload,
+                'timeout' => 15,
+                'ignore_errors' => true
+            ]
+        ]);
+
+        $serverBody = @file_get_contents(
+            'https://jamb-questions-server.onrender.com/api/questions',
+            false,
+            $serverContext
+        );
+
+        if ($serverBody !== false && trim($serverBody) !== '') {
+            $serverDecoded = json_decode($serverBody, true);
+            $serverRows = [];
+
+            if (is_array($serverDecoded)) {
+                if (isset($serverDecoded['data']) && is_array($serverDecoded['data'])) {
+                    $serverRows = $serverDecoded['data'];
+                } elseif (isset($serverDecoded['questions']) && is_array($serverDecoded['questions'])) {
+                    $serverRows = $serverDecoded['questions'];
+                }
+            }
+
+            $mergedQuestions = [];
+            $seenQuestions = [];
+
+            foreach (array_merge($serverRows, $currentQuestions) as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+
+                $questionText = trim((string)($item['question'] ?? $item['text'] ?? ''));
+                $options = $item['options'] ?? [];
+
+                if ($questionText === '' || !is_array($options) || count($options) < 2) {
+                    continue;
+                }
+
+                $fingerprint = strtolower(
+                    preg_replace('/\s+/u', ' ', strip_tags($questionText))
+                ) . '|' . json_encode($options, JSON_UNESCAPED_UNICODE);
+
+                if (isset($seenQuestions[$fingerprint])) {
+                    continue;
+                }
+
+                $seenQuestions[$fingerprint] = true;
+                $mergedQuestions[] = $item;
+
+                if (count($mergedQuestions) >= 40) {
+                    break;
+                }
+            }
+
+            if (!empty($mergedQuestions)) {
+                $currentQuestions = $mergedQuestions;
+                if (count($currentQuestions) > 1) {
+                    shuffle($currentQuestions);
+                }
+            }
+        }
     }
 }
 
@@ -1519,6 +1597,9 @@ header {
         8px;
 }
 
+
+.novel-question-image-wrap { margin: 0 0 18px; text-align: center; }
+.novel-question-image { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; }
 
 .question-text {
 
@@ -3121,6 +3202,9 @@ header {
                     id="novelQuestionText">
                 </div>
 
+                <div id="novelQuestionImageWrap" class="novel-question-image-wrap" hidden>
+                    <img id="novelQuestionImage" class="novel-question-image" alt="Question illustration">
+                </div>
 
                 <div
                     class="options"
@@ -3858,6 +3942,22 @@ window.FLEXI_NOVEL_QUESTIONS =
                 '<br>'
             );
 
+
+        const imageWrap = document.getElementById('novelQuestionImageWrap');
+        const questionImage = document.getElementById('novelQuestionImage');
+        const imageUrl = question.imageUrl || question.image_url || question.image ||
+            question.questionImage || question.question_image || null;
+        if (imageUrl && /^https?:\\/\\//i.test(imageUrl)) {
+            questionImage.src = imageUrl;
+            imageWrap.hidden = false;
+            questionImage.onerror = () => {
+                imageWrap.hidden = true;
+                questionImage.removeAttribute('src');
+            };
+        } else {
+            imageWrap.hidden = true;
+            questionImage.removeAttribute('src');
+        }
 
         // Clear old options.
         optionsContainer.innerHTML =
