@@ -751,6 +751,100 @@ function flexiBankSlug(value) {
     return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+
+// StarHub's historical JAMB novel tags live in a separate metadata overlay.
+// Apply them by question ID so the server response remains the source of the
+// question text/options while the overlay supplies reliable novel classification.
+const JAMB_NOVEL_METADATA_URL = "https://raw.githubusercontent.com/flexisystems2000/StarHub-WAEC-Mock/main/metadata/jamb-novel-tags.json";
+let jambNovelMetadataPromise = null;
+
+async function applyJambNovelMetadata(rows) {
+    if (!Array.isArray(rows) || rows.length === 0) return rows || [];
+
+    if (!jambNovelMetadataPromise) {
+        jambNovelMetadataPromise = fetch(JAMB_NOVEL_METADATA_URL, { cache: "force-cache" })
+            .then(response => {
+                if (!response.ok) throw new Error("Novel metadata HTTP " + response.status);
+                return response.json();
+            })
+            .then(document => {
+                const index = new Map();
+                const years = document?.years || {};
+
+                Object.entries(years).forEach(([yearKey, yearData]) => {
+                    const novelTitle = String(yearData?.novelTitle || "").trim();
+                    const topic = novelTitle.toLowerCase() === "sweet sixteen"
+                        ? "sweet-sixteen"
+                        : novelTitle.toLowerCase() === "the last days at forcados high school"
+                            ? "the-last-days-at-forcados-high-school"
+                            : novelTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+                    const year = Number(yearData?.year || yearKey);
+                    const baseMetadata = {
+                        topic,
+                        subtopic: "jamb-prescribed-novel",
+                        novelTitle,
+                        novelYear: year,
+                        tags: ["english-language", "jamb", "jamb-novel", topic].filter(Boolean)
+                    };
+                    const records = yearData?.records || {};
+
+                    // Support both the original 2015 array and the keyed 2016/2020 records.
+                    if (Array.isArray(records)) {
+                        records.forEach(record => {
+                            if (record?.id) index.set(String(record.id), baseMetadata);
+                        });
+                    } else if (records && typeof records === "object") {
+                        Object.entries(records).forEach(([id, record]) => {
+                            const supplied = record?.metadata || record || {};
+                            index.set(String(id), {
+                                ...baseMetadata,
+                                ...supplied,
+                                tags: [...new Set([
+                                    ...(baseMetadata.tags || []),
+                                    ...(Array.isArray(supplied.tags) ? supplied.tags : [])
+                                ])]
+                            });
+                        });
+                    }
+                });
+
+                return index;
+            })
+            .catch(error => {
+                console.warn("Could not load StarHub JAMB novel metadata overlay:", error);
+                return new Map();
+            });
+    }
+
+    const metadataIndex = await jambNovelMetadataPromise;
+    return rows.map(question => {
+        const id = String(question?.id ?? question?.questionId ?? "").trim();
+        const overlay = metadataIndex.get(id);
+        if (!overlay) return question;
+
+        const existing = question.metadata && typeof question.metadata === "object"
+            ? question.metadata
+            : {};
+        const metadata = {
+            ...existing,
+            ...overlay,
+            tags: [...new Set([
+                ...(Array.isArray(existing.tags) ? existing.tags : []),
+                ...(overlay.tags || [])
+            ])]
+        };
+
+        return {
+            ...question,
+            topic: overlay.topic || question.topic,
+            subtopic: overlay.subtopic || question.subtopic,
+            novelTitle: overlay.novelTitle || question.novelTitle,
+            novelYear: overlay.novelYear || question.novelYear,
+            metadata
+        };
+    });
+}
+
 function questionFingerprint(question) {
     const clean = value => String(value ?? "").toLowerCase()
         .replace(/<[^>]*>/g, " ")
@@ -804,7 +898,7 @@ async function fetchSingleSubjectApi(slug, year) {
         if (response.ok) {
             const json = await response.json();
             const rawQuestions = json.data?.questions || json.data || json.questions || json;
-            if (Array.isArray(rawQuestions)) serverQuestions = normalizeQuestions(rawQuestions);
+            if (Array.isArray(rawQuestions)) serverQuestions = await applyJambNovelMetadata(normalizeQuestions(rawQuestions));
         } else {
             console.warn(`Question server returned HTTP ${response.status} for ${slug} (${year}).`);
         }
@@ -844,7 +938,7 @@ async function fetchSingleSubjectApi(slug, year) {
                 if (broadResponse.ok) {
                     const broadJson = await broadResponse.json();
                     const broadRows = broadJson.data?.questions || broadJson.data || broadJson.questions || broadJson;
-                    if (Array.isArray(broadRows)) broadServerQuestions = normalizeQuestions(broadRows);
+                    if (Array.isArray(broadRows)) broadServerQuestions = await applyJambNovelMetadata(normalizeQuestions(broadRows));
                 }
 
                 const broadLocalQuestions = await fetchFlexiLocalQuestions(slug, null);
