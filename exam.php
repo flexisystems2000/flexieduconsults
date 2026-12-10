@@ -145,6 +145,17 @@
         .question-image-wrap { display: none; margin: 0 0 22px; text-align: center; }
         .question-image { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; }
         .question-image-note { margin: 8px 0 0; color: #777; font-size: 0.75rem; }
+        .passage-link-wrap { margin: -12px 0 20px; }
+        .passage-link { appearance: none; border: 0; padding: 0; margin: 0; background: transparent; color: #0645ad; font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+        .passage-link:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; border-radius: 2px; }
+        #passage-overlay { display: none; position: fixed; inset: 0; z-index: 1200; padding: 18px; background: rgba(0,0,0,0.72); align-items: center; justify-content: center; }
+        #passage-overlay.is-open { display: flex; }
+        .passage-card { width: 100%; max-width: 680px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: 14px; box-shadow: 0 18px 55px rgba(0,0,0,0.3); }
+        .passage-card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; color: #fff; background: var(--blue); }
+        .passage-card-header h2 { margin: 0; font-size: 1rem; }
+        .passage-close { border: 0; background: transparent; color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer; padding: 2px 6px; }
+        #passage-content { overflow-y: auto; padding: 20px; color: #263238; font-size: 1rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+        @media (max-width: 480px) { #passage-overlay { padding: 10px; } .passage-card { max-height: 90vh; } #passage-content { padding: 16px; font-size: 0.95rem; } }
         
         .opt-row { display: flex; align-items: center; padding: 14px 0; cursor: pointer; border-bottom: 1px solid #f2f2f2; }
         .custom-radio { width: 22px; height: 22px; border: 2px solid #555; border-radius: 50%; margin-right: 12px; position: relative; flex-shrink: 0; }
@@ -420,6 +431,16 @@
         &copy; <span id="current-year"></span> Flexi Educational Consult. All Rights Reserved.
     </div>
 </footer>
+
+<div id="passage-overlay" onclick="if(event.target === this) closePassage()" aria-hidden="true">
+    <section class="passage-card" role="dialog" aria-modal="true" aria-labelledby="passage-title">
+        <header class="passage-card-header">
+            <h2 id="passage-title">Comprehension Passage</h2>
+            <button type="button" class="passage-close" onclick="closePassage()" aria-label="Close passage">&times;</button>
+        </header>
+        <div id="passage-content"></div>
+    </section>
+</div>
 
 <div id="calc-overlay">
     <div class="calc-card">
@@ -1260,6 +1281,29 @@ function renderQuestion() {
     // Pass question text through formatMathText before injecting
     document.getElementById('q-text').innerHTML = formatMathText(q.question);
 
+    // Comprehension passages are stored in the question's section field.
+    // Show only an underlined text link; the passage itself opens in a pop-up card.
+    const passageText = String(
+        q.passage || q.comprehensionPassage || q.comprehension_passage ||
+        q.section || q.metadata?.passage || q.metadata?.section || ""
+    ).trim();
+    const passageLinkId = "passage-link-wrap";
+    let passageLink = document.getElementById(passageLinkId);
+    if (!passageLink) {
+        passageLink = document.createElement("div");
+        passageLink.id = passageLinkId;
+        passageLink.className = "passage-link-wrap";
+        document.getElementById("q-text").parentElement.insertBefore(
+            passageLink,
+            document.getElementById("question-image-wrap")
+        );
+    }
+    passageLink.innerHTML = passageText
+        ? '<button type="button" class="passage-link" onclick="openPassage()">View passage</button>'
+        : "";
+    window.currentComprehensionPassage = passageText;
+    closePassage();
+
     // Render question diagrams/photos supplied by StarHub or the fallback providers.
     const imageWrap = document.getElementById('question-image-wrap');
     imageWrap.replaceChildren();
@@ -1314,6 +1358,36 @@ function renderQuestion() {
             document.getElementById('q-text'),
             document.getElementById('options-list')
         ]).catch((err) => console.error("🔴 MathJax rendering error:", err));
+
+window.openPassage = () => {
+    const passage = String(window.currentComprehensionPassage || "").trim();
+    if (!passage) return;
+    const overlay = document.getElementById("passage-overlay");
+    const content = document.getElementById("passage-content");
+    content.textContent = passage;
+    overlay.classList.add("is-open");
+    overlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    if (window.MathJax?.typesetPromise) {
+        window.MathJax.typesetPromise([content]).catch(error =>
+            console.error("Passage MathJax rendering error:", error)
+        );
+    }
+};
+
+window.closePassage = () => {
+    const overlay = document.getElementById("passage-overlay");
+    if (!overlay) return;
+    overlay.classList.remove("is-open");
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+};
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") window.closePassage();
+});
+
+
     }
 }
 
@@ -1326,6 +1400,10 @@ function showSubjectMessage(message) {
     if (optionsList) optionsList.innerHTML = '';
     if (numGrid) numGrid.innerHTML = '';
     if (imageWrap) { imageWrap.replaceChildren(); imageWrap.style.display = 'none'; }
+    const passageLink = document.getElementById('passage-link-wrap');
+    if (passageLink) passageLink.innerHTML = '';
+    window.currentComprehensionPassage = '';
+    closePassage();
 }
 
 function renderGrid() {
