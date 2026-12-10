@@ -171,6 +171,8 @@
         .q-status-tag.wrong { background: var(--wrong-bg); color: var(--wrong-border); border: 1px solid var(--wrong-border); }
         .q-status-tag.omitted { background: var(--omitted-bg); color: var(--omitted-border); border: 1px solid var(--omitted-border); }
 
+        .correction-image-wrap { margin: 0 0 20px; text-align: center; }
+        .correction-question-image { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; }
         .q-text { font-size: 1.1rem; line-height: 1.5; margin-bottom: 20px; font-weight: 500; min-height: 60px; color: #333; }
         
         /* CORRECTIONS OPTIONS */
@@ -410,6 +412,7 @@
                 <span id="q-status-tag" class="q-status-tag">STATUS</span>
             </div>
             <div class="q-text" id="q-text">Loading question review...</div>
+            <div id="correction-image-wrap" class="correction-image-wrap" hidden><img id="correction-question-image" class="correction-question-image" alt="Question illustration"></div>
             <div id="options-list"></div>
         </div>
 
@@ -595,6 +598,18 @@ function renderQuestion() {
 
     document.getElementById('q-idx').innerText = `Question ${currentQIndex + 1} of ${qList.length}`;
     document.getElementById('q-text').innerHTML = formatMathText(q.question);
+
+    const imageWrap = document.getElementById('correction-image-wrap');
+    const questionImage = document.getElementById('correction-question-image');
+    const imageUrl = q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image || null;
+    if (imageUrl && /^https?:\\/\\//i.test(imageUrl)) {
+        questionImage.src = imageUrl;
+        imageWrap.hidden = false;
+        questionImage.onerror = () => { imageWrap.hidden = true; questionImage.removeAttribute('src'); };
+    } else {
+        imageWrap.hidden = true;
+        questionImage.removeAttribute('src');
+    }
 
     // Status Badge
     const tag = document.getElementById('q-status-tag');
