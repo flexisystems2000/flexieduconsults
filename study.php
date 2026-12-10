@@ -2266,7 +2266,7 @@ header {
 
         <p class="page-description">
             Select a subject and examination year to practise
-            questions from the Flexi JAMB CBT question bank.
+            questions from StarHub and the Flexi JAMB question bank.
         </p>
 
     </section>
@@ -3448,7 +3448,7 @@ document.addEventListener('click', (e) => {
             try {
 
                 setStatus(
-                    'Loading the available years from the Flexi JAMB CBT question bank...',
+                    'Loading available years from StarHub and the Flexi question bank...',
                     'loading'
                 );
 
