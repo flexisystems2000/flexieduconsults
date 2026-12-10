@@ -1003,7 +1003,9 @@ foreach ($subjectMap as $key => $item) {
             margin-bottom: 10px;
         }
 
-        .question-text {
+        .study-question-image-wrap { margin: 0 0 18px; text-align: center; }
+.study-question-image { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; }
+.question-text {
 
             font-size:
                 clamp(
@@ -2569,6 +2571,9 @@ header {
                 Loading question...
             </div>
 
+            <div id="studyQuestionImageWrap" class="study-question-image-wrap" hidden>
+                <img id="studyQuestionImage" class="study-question-image" alt="Question illustration">
+            </div>
 
             <div
                 class="options"
@@ -3093,6 +3098,10 @@ document.addEventListener('click', (e) => {
         <?= json_encode($rawBaseUrl) ?>;
 
 
+    const RENDER_SERVER_URL =
+        'https://jamb-questions-server.onrender.com';
+
+
     const REPOSITORY_URL =
         <?= json_encode($repoUrl) ?>;
 
@@ -3242,96 +3251,83 @@ document.addEventListener('click', (e) => {
        FETCH ACTUAL FLEXI QUESTION BANK
        ========================================================= */
 
-    async function fetchQuestionBank(
-        subjectKey
-    ) {
+    async function fetchQuestionBank(subjectKey) {
+        const subject = SUBJECT_MAP[subjectKey];
+        if (!subject) throw new Error('The selected subject is not available.');
+        const url = RAW_BASE_URL + encodeURIComponent(subject.file);
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) throw new Error('The Flexi question bank could not be loaded. HTTP ' + response.status);
+        const data = await response.json();
+        if (Array.isArray(data)) return data;
+        if (data && Array.isArray(data.questions)) return data.questions;
+        if (data && Array.isArray(data.data)) return data.data;
+        if (data && Array.isArray(data.items)) return data.items;
+        throw new Error('The selected question bank has an unsupported format.');
+    }
 
-        const subject =
-            SUBJECT_MAP[subjectKey];
+    function extractYearValues(value, output = new Set()) {
+        if (Array.isArray(value)) value.forEach(item => extractYearValues(item, output));
+        else if (value && typeof value === 'object') {
+            Object.entries(value).forEach(([key, item]) => {
+                if (/^(19|20)\\d{2}$/.test(String(item))) output.add(String(item));
+                if (/^(19|20)\\d{2}$/.test(String(key))) output.add(String(key));
+                extractYearValues(item, output);
+            });
+        } else if (/^(19|20)\\d{2}$/.test(String(value ?? ''))) output.add(String(value));
+        return output;
+    }
 
-        if (!subject) {
-
-            throw new Error(
-                'The selected subject is not available.'
-            );
+    async function fetchServerYears() {
+        try {
+            const response = await fetch(RENDER_SERVER_URL + '/api/years', { cache: 'no-store' });
+            if (!response.ok) return [];
+            return Array.from(extractYearValues(await response.json()));
+        } catch (error) {
+            console.warn('Could not load server year metadata:', error);
+            return [];
         }
+    }
 
-
-        const url =
-            RAW_BASE_URL +
-            encodeURIComponent(
-                subject.file
-            );
-
-
-        const response =
-            await fetch(
-                url,
-                {
-                    cache: 'no-store'
-                }
-            );
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                'The Flexi CBT question bank could not be loaded. HTTP ' +
-                response.status
-            );
+    async function fetchStarHubQuestions(subjectKey, year) {
+        const subject = SUBJECT_MAP[subjectKey];
+        if (!subject) return [];
+        try {
+            const payload = { exam: 'JAMB', subject: subject.label, count: 40 };
+            if (year && year !== 'ALL') payload.exam_year_id = year;
+            const response = await fetch(RENDER_SERVER_URL + '/api/questions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) throw new Error('Question server HTTP ' + response.status);
+            const json = await response.json();
+            const rows = json.data?.questions || json.data || json.questions || [];
+            return Array.isArray(rows) ? rows.map(normaliseQuestion) : [];
+        } catch (error) {
+            console.warn('StarHub question request failed:', error);
+            return [];
         }
+    }
 
+    function questionIdentity(question) {
+        const clean = value => String(value ?? '').toLowerCase()
+            .replace(/<[^>]*>/g, ' ')
+            .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\\s+/g, ' ');
+        return clean(question.question) + '|' + question.options.map(clean).join('|');
+    }
 
-        const data =
-            await response.json();
-
-
-        /*
-         * The repository currently stores the question bank
-         * as an array. The extra checks make this tolerant of
-         * a future object wrapper without changing the source.
-         */
-
-        if (Array.isArray(data)) {
-
-            return data;
-
-        }
-
-
-        if (
-            data &&
-            Array.isArray(data.questions)
-        ) {
-
-            return data.questions;
-
-        }
-
-
-        if (
-            data &&
-            Array.isArray(data.data)
-        ) {
-
-            return data.data;
-
-        }
-
-
-        if (
-            data &&
-            Array.isArray(data.items)
-        ) {
-
-            return data.items;
-
-        }
-
-
-        throw new Error(
-            'The selected question bank has an unsupported format.'
-        );
+    function combineQuestionSources(primary, secondary, year, limit = 40) {
+        const combined = [];
+        const seen = new Set();
+        [primary, secondary].forEach(source => source.forEach(question => {
+            if (!question.question || !question.options.length) return;
+            if (year !== 'ALL' && question.year !== year) return;
+            const key = questionIdentity(question);
+            if (seen.has(key)) return;
+            seen.add(key);
+            combined.push(question);
+        }));
+        return combined.slice(0, limit);
     }
 
 
@@ -3339,62 +3335,26 @@ document.addEventListener('click', (e) => {
        NORMALISE QUESTION
        ========================================================= */
 
-    function normaliseQuestion(
-        item
-    ) {
-
-        const question =
-            String(
-                item?.question ??
-                item?.text ??
-                ''
-            ).trim();
-
-
-        let options =
-            item?.options;
-
-
-        if (!Array.isArray(options)) {
-
-            options = [];
-
+    function normaliseQuestion(item) {
+        const question = String(item?.question ?? item?.text ?? item?.q_text ?? item?.section ?? '').trim();
+        const sourceOptions = item?.options ?? item?.option ?? [];
+        let options = [];
+        if (Array.isArray(sourceOptions)) {
+            options = sourceOptions.map(option => String(typeof option === 'object' ? (option.option ?? option.text ?? '') : option));
+        } else if (sourceOptions && typeof sourceOptions === 'object') {
+            options = ['A', 'B', 'C', 'D'].map(letter => String(sourceOptions[letter] ?? sourceOptions[letter.toLowerCase()] ?? ''));
         }
-
-
-        options =
-            options.map(
-                option =>
-                    String(option)
-            );
-
-
-        let answer =
-            item?.answer ??
-            item?.correctAnswer ??
-            item?.correct ??
-            '';
-
-
-        answer =
-            String(answer)
-                .trim()
-                .toUpperCase();
-
-
-        const year =
-            String(
-                item?.year ??
-                ''
-            ).trim();
-
-
+        options = options.filter(option => option.trim() !== '');
+        let answer = String(item?.answer ?? item?.correctAnswer ?? item?.correct_answer ?? item?.correct_option ?? item?.correct ?? item?.solution ?? '').trim().toUpperCase();
+        if (answer.length > 1) answer = answer.charAt(0);
         return {
+            ...item,
             question,
             options,
             answer,
-            year,
-            raw: item
+            year: String(item?.year ?? item?.examYear ?? item?.exam_year ?? '').trim(),
+            imageUrl: item?.imageUrl ?? item?.image_url ?? item?.image ?? item?.questionImage ?? item?.question_image ?? null,
+            explanation: item?.explanation ?? item?.solution_text ?? ''
         };
     }
 
@@ -3486,16 +3446,17 @@ document.addEventListener('click', (e) => {
                 );
 
 
-                const questions =
-                    await fetchQuestionBank(
-                        subjectKey
-                    );
+                const [questions, serverYears, serverQuestions] = await Promise.all([
+                    fetchQuestionBank(subjectKey),
+                    fetchServerYears(),
+                    fetchStarHubQuestions(subjectKey, 'ALL')
+                ]);
 
-
-                const years =
-                    getAvailableYears(
-                        questions
-                    );
+                const years = Array.from(new Set([
+                    ...getAvailableYears(questions),
+                    ...serverYears,
+                    ...serverQuestions.map(item => item.year).filter(year => /^(19|20)\\d{2}$/.test(String(year || '')))
+                ])).sort((a, b) => Number(b) - Number(a));
 
 
                 yearSelect.innerHTML =
@@ -3628,62 +3589,29 @@ document.addEventListener('click', (e) => {
 
 
                 setStatus(
-                    'Fetching the selected questions from the Flexi JAMB CBT App repository...',
+                    'Combining StarHub and Flexi question-bank questions for the selected year...',
                     'loading'
                 );
 
+                const [rawQuestions, serverQuestions] = await Promise.all([
+                    fetchQuestionBank(subjectKey),
+                    fetchStarHubQuestions(subjectKey, selectedYear)
+                ]);
+                const localQuestions = rawQuestions.map(normaliseQuestion);
+                let questions = combineQuestionSources(serverQuestions, localQuestions, selectedYear, 40);
 
-                const rawQuestions =
-                    await fetchQuestionBank(
-                        subjectKey
-                    );
-
-
-                let questions =
-                    rawQuestions.map(
-                        normaliseQuestion
-                    ).filter(
-                        item =>
-                            item.question &&
-                            item.options.length > 0
-                    );
-
-
-                if (
-                    selectedYear !== 'ALL'
-                ) {
-
-                    questions =
-                        questions.filter(
-                            item =>
-                                item.year ===
-                                selectedYear
-                        );
-
+                if (questions.length === 0) {
+                    throw new Error('No valid questions were found for this subject and year across StarHub and the Flexi question bank.');
                 }
 
-
-                if (
-                    questions.length === 0
-                ) {
-
-                    throw new Error(
-                        'No questions were found for the selected subject and year.'
-                    );
-
-                }
-
-
-                /*
-                 * Preserve the repository questions.
-                 * We only shuffle the order presented in the
-                 * simulator; the source data is not changed.
-                 */
-
-                questions =
-                    shuffleArray(
-                        questions
-                    );
+                console.info('Flexi mixed question set:', {
+                    subject: SUBJECT_MAP[subjectKey].label,
+                    year: selectedYear,
+                    serverCount: serverQuestions.length,
+                    localBankCount: localQuestions.length,
+                    finalCount: questions.length
+                });
+                questions = shuffleArray(questions);
 
 
                 currentQuestions =
@@ -3709,10 +3637,8 @@ document.addEventListener('click', (e) => {
 
 
                 simulatorMeta.textContent =
-                    selectedYear === 'ALL'
-                        ? 'All available years • Flexi CBT Past Questions'
-                        : selectedYear +
-                          ' JAMB • Flexi CBT Past Questions';
+                    (selectedYear === 'ALL' ? 'All available years' : selectedYear + ' JAMB') +
+                    ' • StarHub + Flexi question bank • ' + questions.length + ' questions';
 
 
                 simulatorSection.classList.add(
@@ -3950,6 +3876,17 @@ document.addEventListener('click', (e) => {
                 question.question
             );
 
+        const imageWrap = document.getElementById('studyQuestionImageWrap');
+        const questionImage = document.getElementById('studyQuestionImage');
+        if (question.imageUrl && /^https?:\\/\\//i.test(question.imageUrl)) {
+            questionImage.src = question.imageUrl;
+            questionImage.hidden = false;
+            imageWrap.hidden = false;
+            questionImage.onerror = () => { imageWrap.hidden = true; questionImage.removeAttribute('src'); };
+        } else {
+            imageWrap.hidden = true;
+            questionImage.removeAttribute('src');
+        }
 
         optionsContainer.innerHTML =
             '';
