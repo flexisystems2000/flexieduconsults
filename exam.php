@@ -787,10 +787,12 @@ async function fetchSingleSubjectApi(slug, year) {
     }
 
     let combined = [...serverQuestions];
+    const seen = new Set(combined.map(questionFingerprint));
+
     if (combined.length < 40 && (examType === 'JAMB' || examType === 'UTME')) {
-        const localQuestions = await fetchFlexiLocalQuestions(slug, year);
-        const seen = new Set(combined.map(questionFingerprint));
-        for (const question of localQuestions) {
+        // First fill from the same examination year.
+        const sameYearQuestions = await fetchFlexiLocalQuestions(slug, year);
+        for (const question of sameYearQuestions) {
             const key = questionFingerprint(question);
             if (!seen.has(key)) {
                 seen.add(key);
@@ -798,13 +800,60 @@ async function fetchSingleSubjectApi(slug, year) {
             }
             if (combined.length >= 40) break;
         }
+
+        // If that year still has fewer than 40, top up from other available
+        // years rather than inventing questions or leaving empty slots.
+        if (combined.length < 40) {
+            try {
+                const broadResponse = await fetch(`${RENDER_SERVER_URL}/api/questions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        exam: examType,
+                        subject: slug,
+                        count: 40
+                    })
+                });
+                let broadServerQuestions = [];
+                if (broadResponse.ok) {
+                    const broadJson = await broadResponse.json();
+                    const broadRows = broadJson.data?.questions || broadJson.data || broadJson.questions || broadJson;
+                    if (Array.isArray(broadRows)) broadServerQuestions = normalizeQuestions(broadRows);
+                }
+
+                const broadLocalQuestions = await fetchFlexiLocalQuestions(slug, null);
+                for (const question of [...broadServerQuestions, ...broadLocalQuestions]) {
+                    const key = questionFingerprint(question);
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        combined.push(question);
+                    }
+                    if (combined.length >= 40) break;
+                }
+            } catch (error) {
+                console.warn(`Cross-year question fallback failed for ${slug}:`, error);
+            }
+        }
     }
+
+    // Interleave questions from the selected and fallback years.
+    for (let i = combined.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [combined[i], combined[j]] = [combined[j], combined[i]];
+    }
+
+    const yearMix = combined.reduce((counts, question) => {
+        const questionYear = String(question.year || 'Year not tagged');
+        counts[questionYear] = (counts[questionYear] || 0) + 1;
+        return counts;
+    }, {});
 
     console.info("Mixed JAMB question sources:", {
         subject: slug,
-        year,
+        requestedYear: year,
         serverCount: serverQuestions.length,
-        finalCount: combined.length
+        finalCount: combined.length,
+        yearMix
     });
     return combined.slice(0, 40);
 }
