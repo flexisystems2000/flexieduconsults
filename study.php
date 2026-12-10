@@ -3294,7 +3294,89 @@ document.addEventListener('click', (e) => {
         christian_religious_studies: 'Christian Religious Knowledge'
     };
 
-    async function fetchStarHubQuestions(subjectKey, year) {
+    
+// Apply StarHub's historical JAMB novel metadata overlay by stable question ID.
+const JAMB_NOVEL_METADATA_URL = "https://raw.githubusercontent.com/flexisystems2000/StarHub-WAEC-Mock/main/metadata/jamb-novel-tags.json";
+let jambNovelMetadataPromise = null;
+
+async function applyJambNovelMetadata(rows) {
+    if (!Array.isArray(rows) || rows.length === 0) return rows || [];
+
+    if (!jambNovelMetadataPromise) {
+        jambNovelMetadataPromise = fetch(JAMB_NOVEL_METADATA_URL, { cache: "force-cache" })
+            .then(response => {
+                if (!response.ok) throw new Error("Novel metadata HTTP " + response.status);
+                return response.json();
+            })
+            .then(document => {
+                const index = new Map();
+                Object.entries(document?.years || {}).forEach(([yearKey, yearData]) => {
+                    const novelTitle = String(yearData?.novelTitle || "").trim();
+                    const topic = novelTitle.toLowerCase() === "sweet sixteen"
+                        ? "sweet-sixteen"
+                        : novelTitle.toLowerCase() === "the last days at forcados high school"
+                            ? "the-last-days-at-forcados-high-school"
+                            : novelTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+                    const baseMetadata = {
+                        topic,
+                        subtopic: "jamb-prescribed-novel",
+                        novelTitle,
+                        novelYear: Number(yearData?.year || yearKey),
+                        tags: ["english-language", "jamb", "jamb-novel", topic].filter(Boolean)
+                    };
+                    const records = yearData?.records || {};
+                    if (Array.isArray(records)) {
+                        records.forEach(record => {
+                            if (record?.id) index.set(String(record.id), baseMetadata);
+                        });
+                    } else if (records && typeof records === "object") {
+                        Object.entries(records).forEach(([id, record]) => {
+                            const supplied = record?.metadata || record || {};
+                            index.set(String(id), {
+                                ...baseMetadata,
+                                ...supplied,
+                                tags: [...new Set([
+                                    ...(baseMetadata.tags || []),
+                                    ...(Array.isArray(supplied.tags) ? supplied.tags : [])
+                                ])]
+                            });
+                        });
+                    }
+                });
+                return index;
+            })
+            .catch(error => {
+                console.warn("Could not load StarHub JAMB novel metadata overlay:", error);
+                return new Map();
+            });
+    }
+
+    const metadataIndex = await jambNovelMetadataPromise;
+    return rows.map(question => {
+        const id = String(question?.id ?? question?.questionId ?? "").trim();
+        const overlay = metadataIndex.get(id);
+        if (!overlay) return question;
+        const existing = question.metadata && typeof question.metadata === "object" ? question.metadata : {};
+        const metadata = {
+            ...existing,
+            ...overlay,
+            tags: [...new Set([
+                ...(Array.isArray(existing.tags) ? existing.tags : []),
+                ...(overlay.tags || [])
+            ])]
+        };
+        return {
+            ...question,
+            topic: overlay.topic || question.topic,
+            subtopic: overlay.subtopic || question.subtopic,
+            novelTitle: overlay.novelTitle || question.novelTitle,
+            novelYear: overlay.novelYear || question.novelYear,
+            metadata
+        };
+    });
+}
+
+async function fetchStarHubQuestions(subjectKey, year) {
         const subject = SUBJECT_MAP[subjectKey];
         if (!subject) return [];
         try {
@@ -3309,7 +3391,7 @@ document.addEventListener('click', (e) => {
             if (!response.ok) throw new Error('Question server HTTP ' + response.status);
             const json = await response.json();
             const rows = json.data?.questions || json.data || json.questions || [];
-            return Array.isArray(rows) ? rows.map(normaliseQuestion) : [];
+            return Array.isArray(rows) ? await applyJambNovelMetadata(rows.map(normaliseQuestion)) : [];
         } catch (error) {
             console.warn('StarHub question request failed:', error);
             return [];
