@@ -3295,7 +3295,8 @@ document.addEventListener('click', (e) => {
     };
 
     
-// Apply StarHub's historical JAMB novel metadata overlay by stable question ID.
+// Apply the complete StarHub JAMB novel metadata schema by stable question ID.
+// Supports year-level novel metadata, array records, and keyed records with nested metadata.
 const JAMB_NOVEL_METADATA_URL = "https://raw.githubusercontent.com/flexisystems2000/StarHub-WAEC-Mock/main/metadata/jamb-novel-tags.json";
 let jambNovelMetadataPromise = null;
 
@@ -3303,46 +3304,56 @@ async function applyJambNovelMetadata(rows) {
     if (!Array.isArray(rows) || rows.length === 0) return rows || [];
 
     if (!jambNovelMetadataPromise) {
-        jambNovelMetadataPromise = fetch(JAMB_NOVEL_METADATA_URL, { cache: "force-cache" })
+        jambNovelMetadataPromise = fetch(JAMB_NOVEL_METADATA_URL, { cache: "no-store" })
             .then(response => {
                 if (!response.ok) throw new Error("Novel metadata HTTP " + response.status);
                 return response.json();
             })
             .then(document => {
                 const index = new Map();
+
                 Object.entries(document?.years || {}).forEach(([yearKey, yearData]) => {
-                    const novelTitle = String(yearData?.novelTitle || "").trim();
-                    const topic = novelTitle.toLowerCase() === "sweet sixteen"
-                        ? "sweet-sixteen"
-                        : novelTitle.toLowerCase() === "the last days at forcados high school"
-                            ? "the-last-days-at-forcados-high-school"
-                            : novelTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-                    const baseMetadata = {
-                        topic,
-                        subtopic: "jamb-prescribed-novel",
-                        novelTitle,
-                        novelYear: Number(yearData?.year || yearKey),
-                        tags: ["english-language", "jamb", "jamb-novel", topic].filter(Boolean)
-                    };
                     const records = yearData?.records || {};
+                    const subjectTag = String(yearData?.subject || "english-language")
+                        .trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+                    const year = Number(yearData?.year || yearKey);
+
+                    const addRecord = (id, record) => {
+                        if (!id) return;
+                        const supplied = record?.metadata && typeof record.metadata === "object"
+                            ? record.metadata
+                            : (record && typeof record === "object" ? record : {});
+                        const novelTitle = String(supplied.novelTitle || yearData?.novelTitle || "").trim();
+                        const topic = String(supplied.topic || novelTitle.toLowerCase()
+                            .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).trim();
+                        const tags = [
+                            subjectTag,
+                            "jamb",
+                            "jamb-novel",
+                            topic,
+                            ...(Array.isArray(supplied.tags) ? supplied.tags : [])
+                        ].filter(Boolean);
+
+                        index.set(String(id).trim(), {
+                            ...supplied,
+                            topic: topic || supplied.topic,
+                            subtopic: supplied.subtopic || (subjectTag === "english-language"
+                                ? "jamb-prescribed-novel"
+                                : "jamb-novel"),
+                            novelTitle: novelTitle || supplied.novelTitle,
+                            novelYear: Number(supplied.novelYear || year) || year,
+                            author: supplied.author || yearData?.author,
+                            tags: [...new Set(tags)]
+                        });
+                    };
+
                     if (Array.isArray(records)) {
-                        records.forEach(record => {
-                            if (record?.id) index.set(String(record.id), baseMetadata);
-                        });
+                        records.forEach(record => addRecord(record?.id || record?.questionId, record));
                     } else if (records && typeof records === "object") {
-                        Object.entries(records).forEach(([id, record]) => {
-                            const supplied = record?.metadata || record || {};
-                            index.set(String(id), {
-                                ...baseMetadata,
-                                ...supplied,
-                                tags: [...new Set([
-                                    ...(baseMetadata.tags || []),
-                                    ...(Array.isArray(supplied.tags) ? supplied.tags : [])
-                                ])]
-                            });
-                        });
+                        Object.entries(records).forEach(([id, record]) => addRecord(id, record));
                     }
                 });
+
                 return index;
             })
             .catch(error => {
@@ -3356,7 +3367,10 @@ async function applyJambNovelMetadata(rows) {
         const id = String(question?.id ?? question?.questionId ?? "").trim();
         const overlay = metadataIndex.get(id);
         if (!overlay) return question;
-        const existing = question.metadata && typeof question.metadata === "object" ? question.metadata : {};
+
+        const existing = question.metadata && typeof question.metadata === "object"
+            ? question.metadata
+            : {};
         const metadata = {
             ...existing,
             ...overlay,
@@ -3365,12 +3379,15 @@ async function applyJambNovelMetadata(rows) {
                 ...(overlay.tags || [])
             ])]
         };
+
         return {
             ...question,
             topic: overlay.topic || question.topic,
             subtopic: overlay.subtopic || question.subtopic,
             novelTitle: overlay.novelTitle || question.novelTitle,
             novelYear: overlay.novelYear || question.novelYear,
+            author: overlay.author || question.author,
+            tags: metadata.tags,
             metadata
         };
     });
