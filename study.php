@@ -3288,11 +3288,18 @@ document.addEventListener('click', (e) => {
         }
     }
 
+    const STARHUB_SUBJECT_ALIASES = {
+        arabic: 'Arabic Studies',
+        fine_art: 'Fine Art',
+        christian_religious_studies: 'Christian Religious Knowledge'
+    };
+
     async function fetchStarHubQuestions(subjectKey, year) {
         const subject = SUBJECT_MAP[subjectKey];
         if (!subject) return [];
         try {
-            const payload = { exam: 'JAMB', subject: subject.label, count: 40 };
+            const serverSubject = STARHUB_SUBJECT_ALIASES[subjectKey] || subject.label;
+            const payload = { exam: 'JAMB', subject: serverSubject, count: 40 };
             if (year && year !== 'ALL') payload.exam_year_id = year;
             const response = await fetch(RENDER_SERVER_URL + '/api/questions', {
                 method: 'POST',
