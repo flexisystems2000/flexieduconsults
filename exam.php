@@ -722,7 +722,7 @@ const FLEXI_LOCAL_QUESTION_BANK = {
 };
 
 function flexiBankSlug(value) {
-    return String(value || "").trim().toLowerCase().replace(/\\s+/g, " ");
+    return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 function questionFingerprint(question) {
@@ -730,7 +730,7 @@ function questionFingerprint(question) {
         .replace(/<[^>]*>/g, " ")
         .replace(/[^a-z0-9]+/g, " ")
         .trim()
-        .replace(/\\s+/g, " ");
+        .replace(/\s+/g, " ");
     return clean(question.question) + "|" + (question.options || []).map(clean).join("|");
 }
 
