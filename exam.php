@@ -567,7 +567,12 @@ async function startEngine() {
     // Load ONLY the first subject
     examData[currentSubject] = await fetchQuestionsFromProxy(currentSubject);
 
-    // Start exam immediately
+    if (!examData[currentSubject] || examData[currentSubject].length === 0) {
+        showSubjectMessage(`No verified questions are currently available for ${displaySubjectMap[currentSubject] || currentSubject}. Try another subject or year.`);
+        return;
+    }
+
+    // Start the timed exam only after real questions have loaded.
     runTimer();
     updateUI();
 
@@ -584,9 +589,10 @@ async function startEngine() {
         // Refresh tabs so user can access it
         renderSubjectTabs(subjects);
 
-        // If user is currently viewing this subject
+        // If user is currently viewing this subject, show its state.
         if (currentSubject === sub) {
-            updateUI();
+            if (examData[sub] && examData[sub].length) updateUI();
+            else showSubjectMessage(`No verified questions are currently available for ${displaySubjectMap[sub] || sub}.`);
         }
     });
 }
@@ -781,7 +787,7 @@ async function fetchSingleSubjectApi(slug, year) {
     }
 
     let combined = [...serverQuestions];
-    if (combined.length < 40) {
+    if (combined.length < 40 && (examType === 'JAMB' || examType === 'UTME')) {
         const localQuestions = await fetchFlexiLocalQuestions(slug, year);
         const seen = new Set(combined.map(questionFingerprint));
         for (const question of localQuestions) {
@@ -818,8 +824,8 @@ async function fetchQuestionsFromProxy(subjectName) {
             return postUtmeQuestions.slice(0, 40);
         }
 
-        console.warn(`⚠️ Could not fetch Post-UTME questions for ${subjectName}. Using placeholders.`);
-        return generatePlaceholders(subjectName, "Post-UTME", 40);
+        console.warn(`⚠️ No Post-UTME questions are currently available for ${subjectName}.`);
+        return [];
     }
 
     // ===========================
@@ -834,19 +840,9 @@ async function fetchQuestionsFromProxy(subjectName) {
             subjectName === "English Language"
         ) {
 
-            console.log("📚 Loading WAEC English from MyQuest...");
-
-            let englishQuestions = await fetchSingleSubjectApi(
-                "Use of English",
-                getRandomYear()
-            );
-
-            if (englishQuestions && englishQuestions.length > 0) {
-                return englishQuestions.slice(0, 40);
-            }
-
-            console.warn("⚠️ MyQuest failed for English.");
-            return generatePlaceholders("English Language", "WAEC", 40);
+            console.log("📚 Loading WAEC English through the WAEC question route...");
+            const englishQuestions = await fetchWaecFromAloc("English Language");
+            return englishQuestions ? englishQuestions.slice(0, 40) : [];
         }
 
         // Every other WAEC subject uses ALOC WASSCE
@@ -856,8 +852,8 @@ async function fetchQuestionsFromProxy(subjectName) {
             return waecQuestions.slice(0, 40);
         }
 
-        console.warn(`⚠️ Could not fetch WAEC questions for ${subjectName}. Using placeholders.`);
-        return generatePlaceholders(subjectName, "WAEC", 40);
+        console.warn(`⚠️ No WAEC questions are currently available for ${subjectName}.`);
+        return [];
     }
 
     // ===========================
@@ -872,17 +868,8 @@ async function fetchQuestionsFromProxy(subjectName) {
         let lekkiQuestions = await fetchSingleSubjectApi("The Lekki Headmaster", lekkiYear);
 
         // Fallbacks if API returns incomplete arrays
-        if (!englishQuestions || englishQuestions.length === 0) {
-            englishQuestions = generatePlaceholders("Use of English", selectedYear, 40);
-        } else {
-            englishQuestions = englishQuestions.slice(0, 40);
-        }
-
-        if (!lekkiQuestions || lekkiQuestions.length === 0) {
-            lekkiQuestions = generatePlaceholders("The Lekki Headmaster", lekkiYear, 20);
-        } else {
-            lekkiQuestions = lekkiQuestions.slice(0, 20);
-        }
+        englishQuestions = (englishQuestions || []).slice(0, 40);
+        lekkiQuestions = (lekkiQuestions || []).slice(0, 20);
 
         const combined = [...englishQuestions, ...lekkiQuestions];
         console.log(`🟢 Successfully merged ${combined.length} questions for Use of English in original order.`);
@@ -899,8 +886,8 @@ async function fetchQuestionsFromProxy(subjectName) {
         return electiveQuestions.slice(0, 40);
     }
 
-    console.warn(`⚠️ Could not fetch API questions for ${subjectName}. Using placeholders.`);
-    return generatePlaceholders(subjectName, selectedYear, 40);
+    console.warn(`⚠️ No JAMB questions are currently available for ${subjectName} (${selectedYear}).`);
+    return [];
 }
 
 // Browser-side image cache: downloaded question images remain available on this device
@@ -1011,12 +998,9 @@ function normalizeQuestions(rawQuestions) {
     return normalized;
 }
 
-function generatePlaceholders(sub, yr, count = 40) {
-    return Array.from({ length: count }, (_, i) => ({
-        question: `[Empty] Question ${i+1} for ${displaySubjectMap[sub] || sub}. Questions (${yr}) are currently unavailable.`,
-        options: ["Option A", "Option B", "Option C", "Option D"],
-        answer: "A"
-    }));
+function generatePlaceholders(sub, yr) {
+    console.warn(`No real questions available for ${sub} (${yr}); placeholder questions are disabled.`);
+    return [];
 }
 
 function renderSubjectTabs(subjects) {
@@ -1117,6 +1101,17 @@ function renderQuestion() {
     }
 }
 
+function showSubjectMessage(message) {
+    const questionText = document.getElementById('q-text');
+    const optionsList = document.getElementById('options-list');
+    const numGrid = document.getElementById('num-grid');
+    const imageWrap = document.getElementById('question-image-wrap');
+    if (questionText) questionText.textContent = message;
+    if (optionsList) optionsList.innerHTML = '';
+    if (numGrid) numGrid.innerHTML = '';
+    if (imageWrap) { imageWrap.replaceChildren(); imageWrap.style.display = 'none'; }
+}
+
 function renderGrid() {
     const qList = examData[currentSubject] || [];
     const grid = document.getElementById('num-grid');
@@ -1154,15 +1149,13 @@ window.switchSubject = (sub) => {
         [...new Set(JSON.parse(localStorage.getItem("userSubjectKeys")) || [])]
     );
 
-    if (!examData[sub]) {
+    if (!Array.isArray(examData[sub])) {
+        showSubjectMessage('Loading questions... Please wait.');
+        return;
+    }
 
-        document.getElementById("q-text").innerHTML =
-            "Loading questions... Please wait.";
-
-        document.getElementById("options-list").innerHTML = "";
-
-        document.getElementById("num-grid").innerHTML = "";
-
+    if (examData[sub].length === 0) {
+        showSubjectMessage(`No verified questions are currently available for ${displaySubjectMap[sub] || sub}.`);
         return;
     }
 
