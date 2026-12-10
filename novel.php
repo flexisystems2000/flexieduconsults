@@ -517,7 +517,7 @@ if ($isDetailPage) {
                     "Accept: application/json\r\n" .
                     "User-Agent: Flexi-Educational-Consult\r\n",
                 'content' => $serverPayload,
-                'timeout' => 15,
+                'timeout' => 8,
                 'ignore_errors' => true
             ]
         ]);
@@ -3947,7 +3947,7 @@ window.FLEXI_NOVEL_QUESTIONS =
         const questionImage = document.getElementById('novelQuestionImage');
         const imageUrl = question.imageUrl || question.image_url || question.image ||
             question.questionImage || question.question_image || null;
-        if (imageUrl && /^https?:\\/\\//i.test(imageUrl)) {
+        if (imageUrl && /^https?:\/\//i.test(imageUrl)) {
             questionImage.src = imageUrl;
             imageWrap.hidden = false;
             questionImage.onerror = () => {
