@@ -408,7 +408,7 @@ if ($isDetailPage) {
     // SPECIAL CASE:
     // THE LEKKI HEADMASTER PRACTICE QUESTIONS
     //
-    // They come from the Flexi JAMB CBT App repository.
+    // StarHub is primary; the Flexi JAMB CBT App bank supplements shortages.
     // ========================================================
     if (
         !empty($currentBook['special_practice']) &&
