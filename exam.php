@@ -485,14 +485,13 @@ const SUBJECT_SLUG_MAP = {
     "Literature in English": "Literature in English",
     "Commerce": "Commerce",
     "Mathematics": "Mathematics",
-    "Use of English": "Use of English",
+    "Use of English": "english-language",
     "Government": "Government",
     "Accounting": "Accounting",
     "Christian Religious Knowledge": "Christian Religious Knowledge",
     "Computer Studies": "Computer Studies",
     "Arabic Studies": "Arabic Studies",
-    "Chemistry": "Chemistry",
-    "The Lekki Headmaster": "The Lekki Headmaster"
+    "Chemistry": "Chemistry"
 };
 
 // 2. WAEC subject identifiers (StarHub primary, ALOC fallback).
@@ -545,14 +544,46 @@ onAuthStateChanged(auth, (user) => {
     }
 });
 
+function normalizeSubjectLabel(value) {
+    return String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+const CANONICAL_SUBJECT_LABELS = {
+    mathematics: "Mathematics", maths: "Mathematics", math: "Mathematics",
+    biology: "Biology", civiceducation: "Civic Education",
+    useofenglish: "Use of English", english: "Use of English",
+    englishlanguage: "English Language", chemistry: "Chemistry",
+    physics: "Physics", economics: "Economics", government: "Government",
+    commerce: "Commerce", accounting: "Accounting", financialaccounting: "Financial Accounting",
+    geography: "Geography", literatureinenglish: "Literature in English",
+    christianreligiousknowledge: "Christian Religious Knowledge",
+    christianreligiousstudies: "Christian Religious Studies",
+    arabic: "Arabic Studies", arabicstudies: "Arabic Studies",
+    yoruba: "Yoruba", fineart: "Fine Art", computerstudies: "Computer Studies"
+};
+
+function resolveSubjectLabel(subjectKey, storedLabel) {
+    const key = normalizeSubjectLabel(subjectKey);
+    const canonical = CANONICAL_SUBJECT_LABELS[key];
+    const stored = String(storedLabel || "").trim();
+    if (canonical && stored && normalizeSubjectLabel(stored) !== normalizeSubjectLabel(canonical)) {
+        console.warn("Ignoring stale subject label:", { subjectKey, storedLabel: stored, expected: canonical });
+        return canonical;
+    }
+    return stored || canonical || subjectKey;
+}
+
 async function startEngine() {
     const rawSubjects = JSON.parse(localStorage.getItem("userSubjectKeys")) || ["Use of English"];
     const subjectLabels = JSON.parse(localStorage.getItem("userSubjectLabels")) || [];
-    const subjects = [...new Set(rawSubjects)];
+    const subjects = [];
 
-    // Map labels
-    subjects.forEach((sub, i) => {
-        displaySubjectMap[sub] = subjectLabels[i] || sub;
+    // Pair subject keys with their original labels before deduplicating cached keys.
+    rawSubjects.forEach((sub, originalIndex) => {
+        if (!subjects.includes(sub)) subjects.push(sub);
+        if (displaySubjectMap[sub] === undefined) {
+            displaySubjectMap[sub] = resolveSubjectLabel(sub, subjectLabels[originalIndex]);
+        }
         userAnswers[sub] = {};
         visitedQuestions[sub] = new Set();
     });
@@ -599,12 +630,6 @@ async function startEngine() {
 
 function getRandomYear() {
     const validYears = ["2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016"];
-    const randomIndex = Math.floor(Math.random() * validYears.length);
-    return validYears[randomIndex];
-}
-
-function getRandomLekkiYear() {
-    const validYears = ["2025", "2024"];
     const randomIndex = Math.floor(Math.random() * validYears.length);
     return validYears[randomIndex];
 }
@@ -699,6 +724,8 @@ async function fetchPostUtmeFromAloc(subjectKey) {
 const FLEXI_LOCAL_QUESTION_BANK = {
     "use of english": "use_of_english.json",
     "english": "use_of_english.json",
+    "english-language": "use_of_english.json",
+    "english language": "use_of_english.json",
     "accounting": "accounting.json",
     "financial accounting": "accounting.json",
     "arabic": "arabic.json",
@@ -717,8 +744,7 @@ const FLEXI_LOCAL_QUESTION_BANK = {
     "literature in english": "literature_in_english.json",
     "mathematics": "mathematics.json",
     "physics": "physics.json",
-    "yoruba": "yoruba.json",
-    "the lekki headmaster": "the_lekki_headmaster.json"
+    "yoruba": "yoruba.json"
 };
 
 function flexiBankSlug(value) {
@@ -858,6 +884,35 @@ async function fetchSingleSubjectApi(slug, year) {
     return combined.slice(0, 40);
 }
 
+// Fetch only the 2027 JAMB prescribed novel questions from StarHub.
+async function fetchWoundsToWingsQuestions() {
+    try {
+        const response = await fetch(`${RENDER_SERVER_URL}/api/questions`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                exam: "JAMB",
+                subject: "english-language",
+                year: 2027,
+                topic: "wounds-to-wings",
+                count: 20,
+                page: 1
+            })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const json = await response.json();
+        const rows = json.data?.questions || json.data || json.questions || [];
+        if (!Array.isArray(rows)) return [];
+        const novelRows = rows.filter(q =>
+            String(q.topic || q.metadata?.topic || "").toLowerCase().replace(/_/g, "-") === "wounds-to-wings"
+        );
+        return normalizeQuestions(novelRows).slice(0, 20);
+    } catch (error) {
+        console.error("Wounds to Wings JAMB novel fetch failed:", error);
+        return [];
+    }
+}
+
 // MAIN FETCH FUNCTION: Route JAMB vs WAEC vs Post-UTME
 async function fetchQuestionsFromProxy(subjectName) {
     const rawExamType = (localStorage.getItem("selectedExamType") || "JAMB").toUpperCase();
@@ -908,20 +963,28 @@ async function fetchQuestionsFromProxy(subjectName) {
     // ===========================
     // 3. JAMB EXAM LOGIC
     // ===========================
-    // Special Handling for Use of English (40 General + 20 Lekki Headmaster)
-    if (subjectName === "Use of English" || subjectName === "english") {
-        const lekkiYear = getRandomLekkiYear();
-        console.log(`📡 Fetching English Special (40 General [Year: ${selectedYear}] + 20 Lekki Headmaster [Year: ${lekkiYear}])...`);
-        
-        let englishQuestions = await fetchSingleSubjectApi("Use of English", selectedYear);
-        let lekkiQuestions = await fetchSingleSubjectApi("The Lekki Headmaster", lekkiYear);
+    // JAMB English: 40 general English questions + 20 Wounds to Wings novel questions.
+    const normalizedSubjectName = String(subjectName || "").toLowerCase().replace(/[^a-z]/g, "");
+    if (["useofenglish", "english", "englishlanguage"].includes(normalizedSubjectName)) {
+        console.log(`📡 Fetching JAMB English (40 general questions [Year: ${selectedYear}] + 20 Wounds to Wings [2027])...`);
 
-        // Fallbacks if API returns incomplete arrays
-        englishQuestions = (englishQuestions || []).slice(0, 40);
-        lekkiQuestions = (lekkiQuestions || []).slice(0, 20);
+        const [englishRows, novelRows] = await Promise.all([
+            fetchSingleSubjectApi("english-language", selectedYear),
+            fetchWoundsToWingsQuestions()
+        ]);
 
-        const combined = [...englishQuestions, ...lekkiQuestions];
-        console.log(`🟢 Successfully merged ${combined.length} questions for Use of English in original order.`);
+        // StarHub stores the novel as a topic under english-language. Keep it out of the general set.
+        const englishQuestions = (englishRows || [])
+            .filter(q => String(q.topic || q.metadata?.topic || "").toLowerCase().replace(/_/g, "-") !== "wounds-to-wings")
+            .slice(0, 40);
+        const woundsQuestions = (novelRows || []).slice(0, 20);
+        const combined = [...englishQuestions, ...woundsQuestions];
+
+        console.log("🟢 JAMB English assembled:", {
+            generalEnglish: englishQuestions.length,
+            woundsToWings: woundsQuestions.length,
+            total: combined.length
+        });
         return combined;
     }
 
@@ -1027,7 +1090,7 @@ function normalizeQuestions(rawQuestions) {
             optionsArr = ["Option A", "Option B", "Option C", "Option D"];
         }
 
-        let answerKey = (q.correct_answer || q.answer || q.correct_option || q.solution || "A").toString().trim().toUpperCase();
+        let answerKey = (q.correctAnswer || q.correct_answer || q.answer || q.correctOption || q.correct_option || q.answerKey || q.answer_key || q.solution || "A").toString().trim().toUpperCase();
         if (answerKey.length > 1) answerKey = answerKey.charAt(0);
 
         return {
@@ -1060,6 +1123,7 @@ function renderSubjectTabs(subjects) {
 }
 
 function updateUI() {
+    renderSubjectTabs(Object.keys(displaySubjectMap));
     visitedQuestions[currentSubject]?.add(currentQIndex);
     renderQuestion();
     renderGrid();
@@ -1134,12 +1198,16 @@ function renderQuestion() {
     const optionsArray = q.options;
     
     // Pass options through formatMathText before injecting
-    document.getElementById('options-list').innerHTML = optionsArray.map((opt, i) => `
+    document.getElementById('options-list').innerHTML = optionsArray.map((opt, i) => {
+        // Remove any source-supplied letter before adding the interface label once.
+        const cleanOption = String(opt ?? "").replace(/^\\s*(?:\\([A-D]\\)|[A-D])\\s*[.)\\]:-]\\s*/i, "");
+        return `
         <div class="opt-row" onclick="selectOption('${letters[i]}')">
             <div class="custom-radio ${userAnswers[currentSubject][currentQIndex] === letters[i] ? 'checked' : ''}"></div>
-            <span>${letters[i]}. ${formatMathText(opt)}</span>
+            <span>${letters[i]}. ${formatMathText(cleanOption)}</span>
         </div>
-    `).join('');
+    `;
+    }).join('');
 
     // Trigger MathJax Typesetting on rendered elements
     if (window.MathJax && window.MathJax.typesetPromise) {
