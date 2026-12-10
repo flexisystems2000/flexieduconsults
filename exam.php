@@ -988,7 +988,7 @@ function renderQuestion() {
         activeQuestionImageObjectUrl = null;
     }
     const imageUrl = q.imageUrl || q.image_url || q.image || null;
-    if (imageUrl && /^https?:\\/\\//i.test(imageUrl)) {
+    if (imageUrl && /^https?:\/\//i.test(imageUrl)) {
         const image = document.createElement('img');
         image.className = 'question-image';
         image.alt = `Illustration for question ${q.questionNumber || currentQIndex + 1}`;
