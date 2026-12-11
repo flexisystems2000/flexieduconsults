@@ -1338,10 +1338,10 @@ function renderQuestion() {
         passageLink = document.createElement("div");
         passageLink.id = passageLinkId;
         passageLink.className = "passage-link-wrap";
-        document.getElementById("q-text").parentElement.insertBefore(
-            passageLink,
-            document.getElementById("question-image-wrap")
-        );
+        const questionImageWrap = document.getElementById("question-image-wrap");
+        // q-text is inside .q-text, while question-image-wrap is its sibling
+        // under #question-area. insertBefore must be called on their shared parent.
+        questionImageWrap.parentElement.insertBefore(passageLink, questionImageWrap);
     }
     passageLink.innerHTML = passageText
         ? '<button type="button" class="passage-link" onclick="openPassage()">View passage</button>'
