@@ -1499,12 +1499,43 @@ function renderQuestion() {
     }
 }
 
+// Render passage markup safely. Some database passages store HTML entities
+// such as &lt;br&gt; and &#91; as text; decode one layer, then whitelist only
+// harmless formatting tags so paragraph breaks display without enabling scripts.
+function renderSafePassage(target, rawPassage) {
+    const decoder = document.createElement("textarea");
+    decoder.innerHTML = String(rawPassage || "");
+    const decoded = decoder.value;
+    const parsed = new DOMParser().parseFromString(decoded, "text/html");
+    const allowedTags = new Set(["BR", "P", "STRONG", "B", "EM", "I", "U", "SUB", "SUP"]);
+
+    const copySafeNode = node => {
+        if (node.nodeType === Node.TEXT_NODE) {
+            return document.createTextNode(node.nodeValue || "");
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+
+        if (!allowedTags.has(node.tagName)) {
+            const fragment = document.createDocumentFragment();
+            node.childNodes.forEach(child => fragment.appendChild(copySafeNode(child)));
+            return fragment;
+        }
+
+        const safe = document.createElement(node.tagName.toLowerCase());
+        node.childNodes.forEach(child => safe.appendChild(copySafeNode(child)));
+        return safe;
+    };
+
+    target.replaceChildren();
+    parsed.body.childNodes.forEach(node => target.appendChild(copySafeNode(node)));
+}
+
 window.openPassage = () => {
     const passage = String(window.currentComprehensionPassage || "").trim();
     if (!passage) return;
     const overlay = document.getElementById("passage-overlay");
     const content = document.getElementById("passage-content");
-    content.textContent = passage;
+    renderSafePassage(content, passage);
     overlay.classList.add("is-open");
     overlay.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
