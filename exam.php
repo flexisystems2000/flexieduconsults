@@ -915,6 +915,35 @@ async function fetchFlexiLocalQuestions(slug, year) {
 // Combine StarHub/MyQuest with Flexi's existing JAMB bank.
 // Server questions keep priority; Flexi fills genuine shortages. Duplicates
 // are removed using the question text and option set, and the selected year is kept.
+// Fetch a topic across all years. The server supports topic filtering and caps
+// requests at 100, which is enough to retrieve the complete current comprehension set.
+async function fetchJambTopicQuestions(slug, topic, count = 100) {
+    try {
+        const { response, data: json } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                exam: "JAMB",
+                subject: slug,
+                topic,
+                count: Math.min(Math.max(Number(count) || 100, 1), 100),
+                page: 1
+            })
+        }, 12000);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const rows = json.data?.questions || json.data || json.questions || [];
+        if (!Array.isArray(rows)) return [];
+        return normalizeQuestions(rows).filter(question =>
+            question.question &&
+            Array.isArray(question.options) &&
+            question.options.filter(Boolean).length === 4
+        );
+    } catch (error) {
+        console.error(`JAMB topic fetch failed for ${slug}/${topic}:`, error);
+        return [];
+    }
+}
+
 async function fetchSingleSubjectApi(slug, year) {
     const examType = (localStorage.getItem("selectedExamType") || "JAMB").toUpperCase();
     let serverQuestions = [];
@@ -1102,26 +1131,74 @@ async function fetchQuestionsFromProxy(subjectName) {
     // ===========================
     // 3. JAMB EXAM LOGIC
     // ===========================
-    // JAMB English: 40 general English questions + 20 Wounds to Wings novel questions.
+    // JAMB English: one complete available comprehension passage group,
+    // exactly 15 Wounds to Wings questions, then normal English to reach 60.
     const normalizedSubjectName = String(subjectName || "").toLowerCase().replace(/[^a-z]/g, "");
     if (["useofenglish", "english", "englishlanguage"].includes(normalizedSubjectName)) {
-        console.log(`📡 Fetching JAMB English (40 general questions [Year: ${selectedYear}] + 20 Wounds to Wings [2027])...`);
+        console.log(`📡 Fetching JAMB English: comprehension + 15 Wounds to Wings + normal English [Year: ${selectedYear}]...`);
 
-        const [englishRows, novelRows] = await Promise.all([
+        const [englishRows, comprehensionRows, novelRows] = await Promise.all([
             fetchSingleSubjectApi("english-language", selectedYear),
+            fetchJambTopicQuestions("english-language", "comprehension", 100),
             fetchWoundsToWingsQuestions()
         ]);
 
-        // StarHub stores the novel as a topic under english-language. Keep it out of the general set.
-        const englishQuestions = (englishRows || [])
-            .filter(q => String(q.topic || q.metadata?.topic || "").toLowerCase().replace(/_/g, "-") !== "wounds-to-wings")
-            .slice(0, 40);
-        const woundsQuestions = (novelRows || []).slice(0, 20);
-        const combined = [...englishQuestions, ...woundsQuestions];
+        const topicOf = q => String(q.topic || q.metadata?.topic || "")
+            .toLowerCase().replace(/_/g, "-").trim();
+        const validComprehension = (comprehensionRows || []).filter(q =>
+            topicOf(q) === "comprehension" &&
+            q.hasPassage === true &&
+            String(q.passage || q.comprehensionPassage || q.comprehension_passage || q.section || q.metadata?.passage || "").trim()
+        );
+
+        // Keep all questions belonging to one actual passage together. The
+        // number selected is taken from that passage group's real DB count.
+        const passageGroups = new Map();
+        for (const q of validComprehension) {
+            const group = String(q.category || q.passageId || q.passage_id || "comprehension").trim();
+            if (!passageGroups.has(group)) passageGroups.set(group, []);
+            passageGroups.get(group).push(q);
+        }
+        const availablePassageGroups = [...passageGroups.entries()]
+            .filter(([, rows]) => rows.length > 0);
+        const selectedPassageGroup = availablePassageGroups.length
+            ? availablePassageGroups[Math.floor(Math.random() * availablePassageGroups.length)]
+            : null;
+        const comprehensionQuestions = selectedPassageGroup
+            ? selectedPassageGroup[1].slice().sort((a, b) =>
+                Number(a.questionNumber || 0) - Number(b.questionNumber || 0)
+            )
+            : [];
+
+        const woundsQuestions = (novelRows || [])
+            .filter(q => topicOf(q) === "wounds-to-wings")
+            .slice(0, 15);
+
+        // Do not allow other novels, literature topics, or comprehension
+        // records to leak into the ordinary English section.
+        const normalEnglish = (englishRows || []).filter(q => {
+            const topic = topicOf(q);
+            return topic !== "comprehension" &&
+                topic !== "wounds-to-wings" &&
+                !topic.includes("novel") &&
+                !topic.includes("literature") &&
+                q.hasPassage !== true;
+        });
+
+        const normalNeeded = Math.max(0, 60 - comprehensionQuestions.length - woundsQuestions.length);
+        const normalQuestions = normalEnglish.slice(0, normalNeeded);
+        const combined = [
+            ...comprehensionQuestions,
+            ...woundsQuestions,
+            ...normalQuestions
+        ];
 
         console.log("🟢 JAMB English assembled:", {
-            generalEnglish: englishQuestions.length,
+            comprehensionPassageGroup: selectedPassageGroup?.[0] || "none",
+            availableComprehensionQuestions: validComprehension.length,
+            selectedComprehensionQuestions: comprehensionQuestions.length,
             woundsToWings: woundsQuestions.length,
+            normalEnglish: normalQuestions.length,
             total: combined.length
         });
         return combined;
@@ -1326,12 +1403,19 @@ function renderQuestion() {
     // Pass question text through formatMathText before injecting
     document.getElementById('q-text').innerHTML = formatMathText(q.question);
 
-    // Comprehension passages are stored in the question's section field.
-    // Show only an underlined text link; the passage itself opens in a pop-up card.
-    const passageText = String(
+    // Only explicitly tagged JAMB comprehension records with a passage may
+    // display the passage link. Other subjects and novel/chapter section labels
+    // must never be interpreted as reading passages.
+    const questionTopic = String(q.topic || q.metadata?.topic || "")
+        .toLowerCase().replace(/_/g, "-").trim();
+    const isComprehensionQuestion =
+        currentSubject === "Use Of English" &&
+        questionTopic === "comprehension" &&
+        q.hasPassage === true;
+    const passageText = isComprehensionQuestion ? String(
         q.passage || q.comprehensionPassage || q.comprehension_passage ||
-        q.section || q.metadata?.passage || q.metadata?.section || ""
-    ).trim();
+        q.section || q.metadata?.passage || ""
+    ).trim() : "";
     const passageLinkId = "passage-link-wrap";
     let passageLink = document.getElementById(passageLinkId);
     if (!passageLink) {
