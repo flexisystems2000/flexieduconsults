@@ -1376,7 +1376,7 @@ function readOptionSet(question) {
 function normalizeQuestions(rawQuestions) {
     const normalized = rawQuestions.map(q => {
         const optionsArr = readOptionSet(q);
-        let answerKey = (q.correctAnswer || q.correct_answer || q.answer || q.correctOption || q.correct_option || q.answerKey || q.answer_key || q.solution || "A").toString().trim().toUpperCase();
+        let answerKey = (q.correctAnswer || q.correct_answer || q.answer || q.correctOption || q.correct_option || q.answerKey || q.answer_key || q.solution || "").toString().trim().toUpperCase();
         if (answerKey.length > 1) answerKey = answerKey.charAt(0);
         return {
             ...q,
