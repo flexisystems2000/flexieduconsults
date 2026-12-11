@@ -172,16 +172,23 @@
         .q-status-tag.omitted { background: var(--omitted-bg); color: var(--omitted-border); border: 1px solid var(--omitted-border); }
 
         .correction-explanation { white-space: pre-wrap; line-height: 1.6; color: #334155; background: #f8fafc; border-left: 4px solid var(--green); border-radius: 8px; padding: 14px; margin-top: 18px; }
-        .ai-review-panel { margin-top: 14px; padding: 14px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fbff; }
-        .ai-review-title { margin: 0 0 8px; color: var(--blue); font-size: .95rem; }
-        .ai-review-button { width: 100%; border: 0; border-radius: 8px; padding: 12px 14px; background: var(--blue); color: #fff; font-weight: 700; cursor: pointer; }
-        .ai-review-button:disabled { opacity: .6; cursor: wait; }
-        .ai-review-status { margin: 10px 0 0; color: #475569; font-size: .85rem; line-height: 1.5; }
-        .ai-review-result { margin-top: 12px; padding-top: 12px; border-top: 1px solid #dbe3ec; }
-        .ai-review-answer { font-weight: 700; color: var(--blue); margin-bottom: 8px; }
-        .ai-review-explanation { white-space: pre-wrap; line-height: 1.6; color: #263445; }
-        .ai-option-explanation { margin-top: 8px; padding: 9px; background: #fff; border-radius: 7px; font-size: .9rem; line-height: 1.5; }
-        .ai-review-warning { margin-top: 10px; padding: 10px; border-radius: 7px; background: #fff7ed; color: #9a3412; font-size: .85rem; line-height: 1.5; }
+        .ai-review-panel { margin-top: 14px; padding: 15px; border: 1px solid #cbd5e1; border-radius: 14px; background: linear-gradient(145deg,#f8fbff,#eef5ff); }
+        .ai-review-heading { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+        .jarvis-mark { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; border-radius:11px; color:#fff; background:linear-gradient(145deg,#073b70,#1686bd); box-shadow:0 3px 12px #0b5b9333; }
+        .jarvis-mark svg { width:22px; height:22px; }
+        .ai-review-title { margin:0; color:var(--blue); font-size:.98rem; }
+        .ai-review-subtitle { margin:2px 0 0; color:#64748b; font-size:.75rem; }
+        .ai-review-status { display:flex; align-items:center; gap:9px; margin:12px 0 0; color:#475569; font-size:.9rem; line-height:1.5; }
+        .jarvis-spinner { width:17px; height:17px; flex:0 0 17px; border:2px solid #bfdbfe; border-top-color:#0878b9; border-radius:50%; animation:jarvisSpin .8s linear infinite; }
+        @keyframes jarvisSpin { to { transform:rotate(360deg); } }
+        .ai-review-result { margin-top:12px; padding-top:12px; border-top:1px solid #dbe3ec; }
+        .ai-review-answer { font-weight:700; color:var(--blue); margin-bottom:8px; font-size:1rem; }
+        .ai-review-explanation { white-space:pre-wrap; line-height:1.65; color:#263445; margin:8px 0; }
+        .ai-option-details { margin-top:12px; padding:10px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:9px; color:#334155; }
+        .ai-option-details summary { cursor:pointer; color:var(--blue); font-weight:700; }
+        .ai-option-explanation { margin-top:8px; padding-top:8px; border-top:1px solid #edf2f7; font-size:.88rem; line-height:1.5; }
+        .ai-review-meta { color:#64748b; font-size:.72rem; margin-top:8px; }
+        .ai-review-warning { margin-top:10px; padding:10px; border-radius:7px; background:#fff7ed; color:#9a3412; font-size:.85rem; line-height:1.5; }
 
         .correction-image-wrap { margin: 0 0 20px; text-align: center; }
         .correction-question-image { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; }
@@ -767,8 +774,8 @@ function renderQuestion() {
         aiPanel.className = "ai-review-panel";
         explanationBox.insertAdjacentElement("afterend", aiPanel);
     }
-    aiPanel.innerHTML = '<h3 class="ai-review-title">AI-generated answer & explanation</h3>' +
-        '<p class="ai-review-status" id="ai-review-status">Generating an independent answer and explanation for this question...</p>' +
+    aiPanel.innerHTML = '<div class="ai-review-heading"><div class="jarvis-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l1.7 5.5 5.5 1.7-5.5 1.7-1.7 5.5-1.7-5.5-5.5-1.7 5.5-1.7L12 2.8z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg></div><div><h3 class="ai-review-title">Jarvis AI</h3><p class="ai-review-subtitle">Independent question analysis</p></div></div>' +
+        '<p class="ai-review-status" id="ai-review-status"><span class="jarvis-spinner" aria-hidden="true"></span><span>Jarvis AI is thinking...</span></p>' +
         '<div class="ai-review-result" id="ai-review-result" hidden></div>';
 
     if (aiReviewCache.has(aiReviewKey)) {
@@ -810,9 +817,7 @@ function displayAIReview(data, reviewKey) {
 
     const storedAnswer = getCorrectionAnswer((examData[currentSubject] || [])[currentQIndex]);
     const aiAnswer = normalizeCorrectionLetter(data.answer);
-    status.textContent = "Independent result received from " +
-        String(data.provider || "AI provider") + (data.model ? " (" + data.model + ")" : "") +
-        ". Confidence: " + Math.round(Number(data.confidence || 0) * 100) + "%.";
+    status.innerHTML = '<span aria-hidden="true">✓</span><span>Jarvis AI has finished analysing this question.</span>';
     resultBox.hidden = false;
     resultBox.replaceChildren();
 
@@ -828,12 +833,24 @@ function displayAIReview(data, reviewKey) {
 
     const optionExplanations = data.optionExplanations && typeof data.optionExplanations === "object"
         ? data.optionExplanations : {};
-    Object.keys(optionExplanations).forEach(letter => {
-        const item = document.createElement("div");
-        item.className = "ai-option-explanation";
-        item.textContent = String(letter).toUpperCase() + ": " + String(optionExplanations[letter] || "");
-        resultBox.appendChild(item);
-    });
+    if (Object.keys(optionExplanations).length) {
+        const details = document.createElement("details");
+        details.className = "ai-option-details";
+        const summary = document.createElement("summary");
+        summary.textContent = "Why the other options are right or wrong";
+        details.appendChild(summary);
+        Object.keys(optionExplanations).forEach(letter => {
+            const item = document.createElement("div");
+            item.className = "ai-option-explanation";
+            item.textContent = String(letter).toUpperCase() + ": " + String(optionExplanations[letter] || "");
+            details.appendChild(item);
+        });
+        resultBox.appendChild(details);
+    }
+    const meta = document.createElement("div");
+    meta.className = "ai-review-meta";
+    meta.textContent = "Model: " + String(data.provider || "AI") + (data.model ? " · " + data.model : "") + " · Confidence: " + Math.round(Number(data.confidence || 0) * 100) + "%";
+    resultBox.appendChild(meta);
 
     if (storedAnswer && aiAnswer && storedAnswer !== aiAnswer) {
         const warning = document.createElement("div");
@@ -863,7 +880,6 @@ function displayAIReview(data, reviewKey) {
 
 async function requestAIReview(q, subject, questionIndex) {
     const reviewKey = subject + ":" + questionIndex;
-    const button = document.getElementById("ai-review-button");
     const status = document.getElementById("ai-review-status");
     if (aiReviewCache.has(reviewKey)) {
         displayAIReview(aiReviewCache.get(reviewKey), reviewKey);
@@ -883,10 +899,6 @@ async function requestAIReview(q, subject, questionIndex) {
     }
 
     aiReviewPending.add(reviewKey);
-    if (button) {
-        button.disabled = true;
-        button.textContent = "Checking question...";
-    }
     if (status) status.textContent = "Connecting to the AI explanation service. This may take a little while if the server is waking up.";
 
     try {
@@ -898,7 +910,8 @@ async function requestAIReview(q, subject, questionIndex) {
                 options,
                 passage: getReviewPassage(q),
                 instruction: String(q.instruction || q.sectionInstruction || ""),
-                subject: String(q.subject || subject || "")
+                subject: String(q.subject || subject || ""),
+                imageUrl: q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image || null
             })
         });
 
