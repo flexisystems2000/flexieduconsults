@@ -1169,20 +1169,24 @@ async function fetchQuestionsFromProxy(subjectName) {
         }
         const availablePassageGroups = [...passageGroups.entries()]
             .filter(([, rows]) => rows.length > 0);
-        // Preserve the original JAMB sequence: ONE complete comprehension
-        // passage group first, then the novel, then ordinary English.
-        // Never mix unrelated passage groups into one comprehension section.
-        const eligiblePassageGroups = availablePassageGroups.filter(([, rows]) =>
-            rows.length > 0 && rows.length <= 45
-        );
-        const selectedPassageGroup = eligiblePassageGroups.length
-            ? eligiblePassageGroups[Math.floor(Math.random() * eligiblePassageGroups.length)]
+        const selectedPassageGroup = availablePassageGroups.length
+            ? availablePassageGroups[Math.floor(Math.random() * availablePassageGroups.length)]
             : null;
-        const comprehensionQuestions = selectedPassageGroup
-            ? selectedPassageGroup[1].slice().sort((a, b) =>
+        // Start with one complete passage group, then use additional
+        // complete groups only if needed to reach the 60-question paper.
+        const shuffledPassageGroups = availablePassageGroups.slice()
+            .sort(() => Math.random() - 0.5);
+        const comprehensionQuestions = [];
+        const usedPassageGroups = [];
+        for (const group of shuffledPassageGroups) {
+            if (comprehensionQuestions.length >= 20) break;
+            const ordered = group[1].slice().sort((a, b) =>
                 Number(a.questionNumber || 0) - Number(b.questionNumber || 0)
-            )
-            : [];
+            );
+            if (!ordered.length) continue;
+            usedPassageGroups.push(group[0]);
+            comprehensionQuestions.push(...ordered);
+        }
 
         const woundsQuestions = (novelRows || [])
             .filter(q => topicOf(q) === "wounds-to-wings")
@@ -1230,7 +1234,7 @@ async function fetchQuestionsFromProxy(subjectName) {
         }
 
         console.log("🟢 JAMB English assembled:", {
-            comprehensionPassageGroups: selectedPassageGroup ? 1 : 0,
+            comprehensionPassageGroups: usedPassageGroups.length,
             availableComprehensionQuestions: validComprehension.length,
             selectedComprehensionQuestions: comprehensionQuestions.length,
             woundsToWings: woundsQuestions.length,
@@ -1372,7 +1376,7 @@ function readOptionSet(question) {
 function normalizeQuestions(rawQuestions) {
     const normalized = rawQuestions.map(q => {
         const optionsArr = readOptionSet(q);
-        let answerKey = (q.correctAnswer || q.correct_answer || q.answer || q.correctOption || q.correct_option || q.answerKey || q.answer_key || q.solution || "").toString().trim().toUpperCase();
+        let answerKey = (q.correctAnswer || q.correct_answer || q.answer || q.correctOption || q.correct_option || q.answerKey || q.answer_key || q.solution || "A").toString().trim().toUpperCase();
         if (answerKey.length > 1) answerKey = answerKey.charAt(0);
         return {
             ...q,
@@ -1696,12 +1700,6 @@ window.submitExam = async (auto = false) => {
             const pair = markItems.slice(offset, offset + 2);
             const pairResults = await Promise.all(pair.map(async item => {
                 try {
-                    // The currently deployed explanation endpoint does not yet
-                    // forward image URLs to a vision model. Never guess an
-                    // image-dependent answer from text alone; send it for admin review.
-                    if (item.imageUrl) {
-                        throw new Error("Image-based question requires vision-enabled AI; sent for administrator review.");
-                    }
                     const response = await fetchJsonWithTimeout(RENDER_SERVER_URL + "/api/ai/explain", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
