@@ -1139,7 +1139,7 @@ async function fetchQuestionsFromProxy(subjectName) {
         console.log(`📡 Fetching JAMB English: comprehension + 15 Wounds to Wings + normal English [Year: ${selectedYear}]...`);
 
         const [englishRows, comprehensionRows, novelRows] = await Promise.all([
-            fetchSingleSubjectApi("english-language", selectedYear, 45),
+            fetchSingleSubjectApi("english-language", selectedYear, 100),
             fetchJambTopicQuestions("english-language", "comprehension", 65),
             fetchWoundsToWingsQuestions()
         ]);
