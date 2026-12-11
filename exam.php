@@ -757,6 +757,16 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 12000) {
     }
 }
 
+// Match the deployed JAMB API: GET /api/questions with limit/year query parameters.
+async function fetchJambServerQuestions(params = {}, timeoutMs = 45000) {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== "") query.set(key, String(value));
+    });
+    return fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions?${query.toString()}`,
+        { method: "GET", headers: { Accept: "application/json" } }, timeoutMs);
+}
+
 // Flexi's maintained JAMB bank supplements StarHub/MyQuest when a year
 // or subject has fewer than 40 valid questions on the question server.
 const FLEXI_LOCAL_QUESTION_BANK = {
@@ -922,16 +932,9 @@ async function fetchFlexiLocalQuestions(slug, year) {
 // requests at 100, which is enough to retrieve the complete current comprehension set.
 async function fetchJambTopicQuestions(slug, topic, count = 65) {
     try {
-        const { response, data: json } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                exam: "JAMB",
-                subject: slug,
-                topic,
-                count: Math.min(Math.max(Number(count) || 100, 1), 100),
-                page: 1
-            })
+        const { response, data: json } = await fetchJambServerQuestions({
+            exam: "JAMB", subject: slug, topic,
+            limit: Math.min(Math.max(Number(count) || 100, 1), 100), page: 1
         }, 45000);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const rows = json.data?.questions || json.data || json.questions || [];
@@ -953,16 +956,8 @@ async function fetchSingleSubjectApi(slug, year, targetCount = 40) {
     let serverQuestions = [];
 
     try {
-        const { response, data: json } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                exam: examType,
-                exam_year_id: year,
-                subject: slug,
-                count: targetCount,
-                page: 1
-            })
+        const { response, data: json } = await fetchJambServerQuestions({
+            exam: examType, year, subject: slug, limit: targetCount, page: 1
         }, 45000);
         if (response.ok) {
             const rawQuestions = json.data?.questions || json.data || json.questions || json;
@@ -998,14 +993,8 @@ async function fetchSingleSubjectApi(slug, year, targetCount = 40) {
         // years rather than inventing questions or leaving empty slots.
         if (combined.length < targetCount) {
             try {
-                const { response: broadResponse, data: broadJson } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        exam: examType,
-                        subject: slug,
-                        count: targetCount
-                    })
+                const { response: broadResponse, data: broadJson } = await fetchJambServerQuestions({
+                    exam: examType, subject: slug, limit: targetCount
                 }, 45000);
                 let broadServerQuestions = [];
                 if (broadResponse.ok) {
@@ -1058,27 +1047,29 @@ async function fetchSingleSubjectApi(slug, year, targetCount = 40) {
 // Fetch only the 2027 JAMB prescribed novel questions from StarHub.
 async function fetchWoundsToWingsQuestions() {
     try {
-        const { response, data: json } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                exam: "JAMB",
-                subject: "english-language",
-                year: 2027,
-                topic: "wounds-to-wings",
-                count: 20,
-                page: 1
-            })
-        }, 12000);
+        // Apply the maintained StarHub novel metadata by stable question ID.
+        // The API topic filter alone misses records classified only in metadata.
+        const { response, data: json } = await fetchJambServerQuestions({
+            exam: "JAMB", subject: "english-language", year: 2027, limit: 100, page: 1
+        }, 45000);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const rows = json.data?.questions || json.data || json.questions || [];
+        const rows = json.questions || json.data?.questions || json.data || json.items || [];
         if (!Array.isArray(rows)) return [];
-        const novelRows = rows.filter(q =>
-            String(q.topic || q.metadata?.topic || "").toLowerCase().replace(/_/g, "-") === "wounds-to-wings"
+        const taggedRows = await applyJambNovelMetadata(rows);
+        const isWounds = q => {
+            const m = q.metadata && typeof q.metadata === "object" ? q.metadata : {};
+            const labels = [
+                q.topic, q.subtopic, q.novelTitle, m.topic, m.subtopic, m.novelTitle,
+                ...(Array.isArray(q.tags) ? q.tags : []),
+                ...(Array.isArray(m.tags) ? m.tags : [])
+            ].filter(Boolean).join(" ").toLowerCase().replace(/[_-]+/g, " ");
+            return labels.includes("wounds to the wings") || labels.includes("wounds to wings");
+        };
+        const novelRows = normalizeQuestions(taggedRows.filter(isWounds)).filter(q =>
+            q.question && Array.isArray(q.options) && q.options.filter(Boolean).length === 4
         );
-        return normalizeQuestions(novelRows).filter(question =>
-            question.question && question.options.filter(Boolean).length === 4
-        ).slice(0, 20);
+        console.info("Wounds to the Wings retrieval:", { sourceRows: rows.length, novelRows: novelRows.length });
+        return novelRows.slice(0, 15);
     } catch (error) {
         console.error("Wounds to Wings JAMB novel fetch failed:", error);
         return [];
