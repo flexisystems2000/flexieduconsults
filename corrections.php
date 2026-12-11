@@ -763,8 +763,8 @@ function renderQuestion() {
         explanationBox.className = "correction-explanation";
         optionsContainer.insertAdjacentElement("afterend", explanationBox);
     }
-    explanationBox.textContent = explanation ? String(explanation) :
-        "No saved explanation is available yet. You can request an independent AI explanation below.";
+    explanationBox.textContent = explanation ? String(explanation) : "";
+    explanationBox.hidden = !explanation;
 
     const aiReviewKey = currentSubject + ":" + currentQIndex;
     let aiPanel = document.getElementById("ai-review-panel");
