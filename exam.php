@@ -935,9 +935,9 @@ async function fetchSingleSubjectApi(slug, year) {
             const rawQuestions = json.data?.questions || json.data || json.questions || json;
             if (Array.isArray(rawQuestions)) {
                 const normalized = normalizeQuestions(rawQuestions);
-                serverQuestions = await applyJambNovelMetadata(normalized.filter(question =>
+                serverQuestions = normalized.filter(question =>
                     question.question && question.options.filter(Boolean).length === 4
-                ));
+                );
             }
         } else {
             console.warn(`Question server returned HTTP ${response.status} for ${slug} (${year}).`);
@@ -979,9 +979,9 @@ async function fetchSingleSubjectApi(slug, year) {
                     const broadRows = broadJson.data?.questions || broadJson.data || broadJson.questions || broadJson;
                     if (Array.isArray(broadRows)) {
                         const normalized = normalizeQuestions(broadRows);
-                        broadServerQuestions = await applyJambNovelMetadata(normalized.filter(question =>
+                        broadServerQuestions = normalized.filter(question =>
                             question.question && question.options.filter(Boolean).length === 4
-                        ));
+                        );
                     }
                 }
 
@@ -1209,32 +1209,51 @@ function normalizeOptionText(value) {
 }
 
 function readOptionSet(question) {
-    let source = question.options ?? question.option ?? question.choices ?? question.answer_options ?? question.answerOptions;
-    if (typeof source === 'string') {
-        const raw = source.trim();
-        if (raw.startsWith('{') || raw.startsWith('[')) {
-            try { source = JSON.parse(raw); } catch (_) { source = null; }
+    // Some providers send an empty "options" field alongside a populated
+    // "option" field. Do not let the empty field hide the real choices.
+    const sources = [
+        question.options,
+        question.option,
+        question.choices,
+        question.answer_options,
+        question.answerOptions
+    ];
+    for (let source of sources) {
+        if (typeof source === 'string') {
+            const raw = source.trim();
+            if (raw.startsWith('{') || raw.startsWith('[')) {
+                try { source = JSON.parse(raw); } catch (_) { continue; }
+            } else {
+                continue;
+            }
         }
+        let values = [];
+        if (Array.isArray(source)) {
+            values = source.map(normalizeOptionText);
+        } else if (source && typeof source === 'object') {
+            const nested = source.options || source.option || source.choices;
+            if (nested && nested !== source) {
+                source = nested;
+                if (Array.isArray(source)) values = source.map(normalizeOptionText);
+            }
+            if (!values.length && source && typeof source === 'object') {
+                values = ['A', 'B', 'C', 'D'].map(letter =>
+                    normalizeOptionText(source[letter] ?? source[letter.toLowerCase()] ??
+                        source['option' + letter] ?? source['option_' + letter.toLowerCase()])
+                );
+            }
+        }
+        if (values.some(Boolean)) return values.slice(0, 4);
     }
-    let values = [];
-    if (Array.isArray(source)) {
-        values = source.map(normalizeOptionText);
-    } else if (source && typeof source === 'object') {
-        values = ['A', 'B', 'C', 'D'].map(letter =>
-            normalizeOptionText(source[letter] ?? source[letter.toLowerCase()] ??
-                source['option' + letter] ?? source['option_' + letter.toLowerCase()])
-        );
-    }
-    if (!values.some(Boolean)) {
-        values = ['A', 'B', 'C', 'D'].map((letter, index) =>
-            normalizeOptionText(question['option' + (index + 1)] ??
-                question['option_' + letter.toLowerCase()] ??
-                question['choice_' + letter.toLowerCase()] ??
-                question['answer_' + letter.toLowerCase()])
-        );
-    }
-    // Preserve letter positions for incomplete records; do not fabricate choices.
-    return values.slice(0, 4);
+
+    const directValues = ['A', 'B', 'C', 'D'].map((letter, index) =>
+        normalizeOptionText(question['option' + (index + 1)] ??
+            question['option_' + letter.toLowerCase()] ??
+            question['choice_' + letter.toLowerCase()] ??
+            question['answer_' + letter.toLowerCase()])
+    );
+    // Preserve letter positions for incomplete records; never invent choices.
+    return directValues.slice(0, 4);
 }
 
 function normalizeQuestions(rawQuestions) {
