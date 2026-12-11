@@ -633,16 +633,57 @@ function formatMathText(text) {
     return text;
 }
 
+function normalizeCorrectionLetter(value) {
+    if (value && typeof value === "object") {
+        value = value.option ?? value.answer ?? value.correctAnswer ??
+            value.correct_answer ?? value.value ?? "";
+    }
+    const match = String(value ?? "").trim().match(/^(?:option\s*)?([A-E])(?:[\s.):\-]|$)/i);
+    return match ? match[1].toUpperCase() : "";
+}
+
+function getCorrectionAnswer(question) {
+    return normalizeCorrectionLetter(
+        question.answer ?? question.correctAnswer ?? question.correct_answer ??
+        question.correctOption ?? question.correct_option ??
+        question.answerKey ?? question.answer_key ?? question.solution
+    );
+}
+
+function getCorrectionOptions(question) {
+    let source = question.options ?? question.option ?? question.choices ??
+        question.answer_options ?? question.answerOptions ?? [];
+    if (typeof source === "string") {
+        try { source = JSON.parse(source); } catch (_) { source = []; }
+    }
+    if (Array.isArray(source)) return source.slice(0, 5);
+    if (source && typeof source === "object") {
+        const nested = source.options ?? source.option ?? source.choices;
+        if (Array.isArray(nested)) return nested.slice(0, 5);
+        return optionKeys.map(letter =>
+            source[letter] ?? source[letter.toLowerCase()] ??
+            source["option" + letter] ?? source["option_" + letter.toLowerCase()] ?? ""
+        ).slice(0, 5);
+    }
+    return optionKeys.map((letter, index) =>
+        question["option" + (index + 1)] ?? question["option_" + letter.toLowerCase()] ??
+        question["choice_" + letter.toLowerCase()] ?? ""
+    ).filter(value => value !== "");
+}
+
 function renderQuestion() {
     const qList = examData[currentSubject] || [];
     if (qList.length === 0) return;
 
     const q = qList[currentQIndex];
-    const userPick = (userAnswers[currentSubject] || {})[currentQIndex];
-    const correctPick = String(q.answer || q.correctAnswer || q.correct_answer || "").trim().toUpperCase();
+    if (!q) return;
+    const userPick = normalizeCorrectionLetter((userAnswers[currentSubject] || {})[currentQIndex]);
+    const correctPick = getCorrectionAnswer(q);
+    const options = getCorrectionOptions(q);
 
-    document.getElementById('q-idx').innerText = `Question ${currentQIndex + 1} of ${qList.length}`;
-    document.getElementById('q-text').innerHTML = formatMathText(q.question || q.text || q.q_text || "Question text unavailable.");
+    document.getElementById('q-idx').innerText = "Question " + (currentQIndex + 1) + " of " + qList.length;
+    document.getElementById('q-text').innerText =
+        q.question || q.text || q.q_text || q.question_text || "Question text unavailable.";
 
     const imageWrap = document.getElementById('correction-image-wrap');
     const questionImage = document.getElementById('correction-question-image');
@@ -656,9 +697,11 @@ function renderQuestion() {
         questionImage.removeAttribute('src');
     }
 
-    // Status Badge
     const tag = document.getElementById('q-status-tag');
-    if (!userPick) {
+    if (!correctPick) {
+        tag.innerText = "Answer key unavailable";
+        tag.className = "q-status-tag omitted";
+    } else if (!userPick) {
         tag.innerText = "Omitted";
         tag.className = "q-status-tag omitted";
     } else if (userPick === correctPick) {
@@ -669,36 +712,46 @@ function renderQuestion() {
         tag.className = "q-status-tag wrong";
     }
 
-    // Options rendering
     const optionsContainer = document.getElementById('options-list');
-    const reviewOptions = Array.isArray(q.options) ? q.options : [];
-    optionsContainer.innerHTML = reviewOptions.map((optText, i) => {
+    optionsContainer.innerHTML = options.map((optText, i) => {
         const letter = optionKeys[i];
-        let rowClass = "";
-        let badgeHTML = "";
+        const isCorrect = letter === correctPick;
+        const isUserWrong = letter === userPick && userPick !== correctPick;
+        const rowClass = isCorrect ? "is-correct" : (isUserWrong ? "is-wrong-pick" : "");
+        const badgeHTML = isCorrect
+            ? '<span class="opt-badge">Correct Answer</span>'
+            : (isUserWrong ? '<span class="opt-badge">Your Answer</span>' : "");
 
-        if (letter === correctPick) {
-            rowClass = "is-correct";
-            badgeHTML = `<span class="opt-badge">Correct Answer</span>`;
-        } else if (letter === userPick && userPick !== correctPick) {
-            rowClass = "is-wrong-pick";
-            badgeHTML = `<span class="opt-badge">Your Answer</span>`;
-        }
-
-        return `
-            <div class="opt-row ${rowClass}">
-                <div style="flex-grow: 1;">
-                    <strong>${letter}.</strong> ${formatMathText(optText)} ${badgeHTML}
-                </div>
-            </div>
-        `;
+        return '<div class="opt-row ' + rowClass + '">' +
+            '<div style="flex-grow: 1;"><strong>' + letter + '.</strong> ' +
+            formatMathText(String(optText ?? "")) + ' ' + badgeHTML + '</div></div>';
     }).join('');
 
-    // MathJax Typesetting
+    if (!correctPick && !options.length) {
+        optionsContainer.innerHTML = '<p class="review-data-warning">The saved question does not contain an answer key or answer options.</p>';
+    } else if (!options.length) {
+        optionsContainer.innerHTML = '<p class="review-data-warning">Correct answer: <strong>' + correctPick + '</strong>. Answer options were not included in the saved question.</p>';
+    } else if (!correctPick) {
+        optionsContainer.insertAdjacentHTML('beforeend', '<p class="review-data-warning">The correct answer is not available in this saved record.</p>');
+    }
+
+    const explanation = q.explanation || q.solution_text || q.solution_explanation ||
+        q.answerExplanation || q.answer_explanation || "";
+    let explanationBox = document.getElementById("correction-explanation");
+    if (!explanationBox) {
+        explanationBox = document.createElement("div");
+        explanationBox.id = "correction-explanation";
+        explanationBox.className = "correction-explanation";
+        optionsContainer.insertAdjacentElement("afterend", explanationBox);
+    }
+    explanationBox.textContent = explanation ? String(explanation) :
+        "Answer key shown above. A written explanation is not available in the current question database.";
+
     if (window.MathJax && window.MathJax.typesetPromise) {
         window.MathJax.typesetPromise([
             document.getElementById('q-text'),
-            document.getElementById('options-list')
+            document.getElementById('options-list'),
+            explanationBox
         ]).catch(err => console.error("MathJax error:", err));
     }
 }
