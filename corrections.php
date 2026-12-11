@@ -762,11 +762,12 @@ function renderGrid() {
     const grid = document.getElementById('num-grid');
 
     grid.innerHTML = qList.map((q, i) => {
-        const userPick = subAnswers[i];
+        const userPick = normalizeCorrectionLetter(subAnswers[i]);
+        const correctPick = getCorrectionAnswer(q);
         let statusClass = "grid-omitted";
 
         if (userPick) {
-            statusClass = (userPick === q.answer) ? "grid-correct" : "grid-wrong";
+            statusClass = (correctPick && userPick === correctPick) ? "grid-correct" : "grid-wrong";
         }
 
         const isCurrent = (i === currentQIndex) ? "current" : "";
