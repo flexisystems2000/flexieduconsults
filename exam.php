@@ -966,7 +966,7 @@ async function fetchSingleSubjectApi(slug, year, targetCount = 40) {
             if (year) params.set("year", String(year));
             const { response, data: json } = await fetchJsonWithTimeout(
                 RENDER_SERVER_URL + "/api/questions?" + params.toString(),
-                { method: "GET" }, 45000
+                { method: "GET" }, 12000
             );
             if (!response.ok) {
                 console.warn("Question server returned HTTP " + response.status + " for " + subject + ".");
@@ -1172,16 +1172,19 @@ async function fetchQuestionsFromProxy(subjectName) {
         // are compulsory: if the initial all-years search has no complete group,
         // search historical JAMB years until a real passage group is found.
         const fetchPassageGroupFromAnyYear = async type => {
-            // Search historical years concurrently. The old sequential loop could
-            // hold the exam on "Loading questions..." for many minutes.
-            const years = Array.from({ length: 28 }, (_, index) => 2000 + index);
-            const results = await Promise.allSettled(years.map(async year => {
+            // No year filter means the server searches the complete StarHub bank.
+            // This is both faster and more reliable than issuing 28 parallel
+            // requests, each of which would reload the full question database.
+            const subtopic = type === "cloze"
+                ? "cloze-test"
+                : "reading-comprehension";
+            try {
                 const params = new URLSearchParams({
                     exam: "JAMB",
-                    subject: "Use of English",
+                    subject: "english-language",
                     topic: "comprehension",
-                    subtopic: type === "cloze" ? "cloze-test" : "reading-comprehension",
-                    year: String(year),
+                    subtopic,
+                    hasPassage: "true",
                     limit: "100",
                     page: "1"
                 });
@@ -1189,24 +1192,26 @@ async function fetchQuestionsFromProxy(subjectName) {
                     RENDER_SERVER_URL + "/api/questions?" + params.toString(),
                     { method: "GET" }, 12000
                 );
-                if (!response.ok) return { year, group: [] };
+                if (!response.ok) {
+                    throw new Error("HTTP " + response.status);
+                }
                 const raw = json.questions || json.data?.questions || json.data || [];
                 const rows = Array.isArray(raw) ? normalizeQuestions(raw) : [];
-                return { year, group: choosePassageGroup(rows, type) };
-            }));
-            const available = results
-                .filter(result => result.status === "fulfilled" && result.value.group.length)
-                .map(result => result.value)
-                .sort((a, b) => a.year - b.year);
-            if (!available.length) {
-                console.warn("No " + type + " passage group returned by the server for JAMB years 2000-2027.");
+                const group = choosePassageGroup(rows, type);
+                if (!group.length) {
+                    console.warn("No " + type + " passage group returned by the server across all JAMB years.");
+                    return [];
+                }
+                console.info("JAMB English passage fallback:", {
+                    section: type,
+                    passageYear: group[0]?.year || "historical JAMB year",
+                    questionCount: group.length
+                });
+                return group;
+            } catch (error) {
+                console.warn("All-years passage fallback failed for " + type + ":", error);
                 return [];
             }
-            const selected = available[0];
-            console.info("JAMB English passage fallback:", {
-                section: type, passageYear: selected.year, questionCount: selected.group.length
-            });
-            return selected.group;
         };
 
         if (!comprehensionQuestions.length) {
