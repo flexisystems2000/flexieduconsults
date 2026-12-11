@@ -917,7 +917,7 @@ async function fetchFlexiLocalQuestions(slug, year) {
 // are removed using the question text and option set, and the selected year is kept.
 // Fetch a topic across all years. The server supports topic filtering and caps
 // requests at 100, which is enough to retrieve the complete current comprehension set.
-async function fetchJambTopicQuestions(slug, topic, count = 100, year = null) {
+async function fetchJambTopicQuestions(slug, topic, count = 100, year = null, subtopic = null) {
     const isEnglish = /english/i.test(String(slug));
     const subjects = isEnglish ? ["Use of English", "English Language", "english-language"] : [slug];
     const merged = [];
@@ -929,6 +929,7 @@ async function fetchJambTopicQuestions(slug, topic, count = 100, year = null) {
             const params = new URLSearchParams({ exam: "JAMB", topic, limit: String(max), page: "1" });
             if (subject) params.set("subject", subject);
             if (year) params.set("year", String(year));
+            if (subtopic) params.set("subtopic", subtopic);
             const { response, data: json } = await fetchJsonWithTimeout(
                 RENDER_SERVER_URL + "/api/questions?" + params.toString(),
                 { method: "GET" }, 12000
@@ -1122,8 +1123,8 @@ async function fetchQuestionsFromProxy(subjectName) {
 
         const [englishRows, comprehensionRows, clozeRows, novelRows] = await Promise.all([
             fetchSingleSubjectApi("english-language", selectedYear, 100),
-            fetchJambTopicQuestions("english-language", "comprehension", 100),
-            fetchJambTopicQuestions("english-language", "cloze", 100),
+            fetchJambTopicQuestions("english-language", "comprehension", 100, null, "reading-comprehension"),
+            fetchJambTopicQuestions("english-language", "comprehension", 100, null, "cloze-test"),
             fetchWoundsToWingsQuestions()
         ]);
 
@@ -1179,6 +1180,7 @@ async function fetchQuestionsFromProxy(subjectName) {
                     exam: "JAMB",
                     subject: "Use of English",
                     topic: "comprehension",
+                    subtopic: type === "cloze" ? "cloze-test" : "reading-comprehension",
                     year: String(year),
                     limit: "100",
                     page: "1"
