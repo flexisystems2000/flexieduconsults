@@ -1132,7 +1132,8 @@ async function fetchQuestionsFromProxy(subjectName) {
         const passageOf = q => String(
             q.passage || q.comprehension || q.comprehensionPassage ||
             q.comprehension_passage || q.passageText || q.passage_text ||
-            q.sectionPassage || q.metadata?.passage || ""
+            q.sectionPassage || q.metadata?.passage ||
+            (String(q.section || "").trim().length > 200 ? q.section : "") || ""
         ).trim();
         const orderQuestions = rows => rows.slice().sort((a, b) =>
             Number(a.questionNumber || a.question_number || a.number || 0) -
@@ -1142,10 +1143,14 @@ async function fetchQuestionsFromProxy(subjectName) {
         const choosePassageGroup = (rows, type) => {
             const matching = (rows || []).filter(question => {
                 const topic = topicOf(question);
+                const subtopic = String(question.subtopic || question.metadata?.subtopic || "").toLowerCase();
+                const passage = passageOf(question);
+                const isCloze = /cloze|gap.?fill/i.test(subtopic) ||
+                    /passage below has gaps numbered|choose the option that best completes the gap/i.test(passage);
                 const matchesTopic = type === "comprehension"
-                    ? topic === "comprehension" || topic.startsWith("comprehension-")
-                    : topic.includes("cloze");
-                return matchesTopic && Boolean(passageOf(question));
+                    ? (topic === "comprehension" || topic.startsWith("comprehension-")) && !isCloze
+                    : isCloze || topic.includes("cloze");
+                return matchesTopic && Boolean(passage);
             });
             const groups = new Map();
             for (const question of matching) {
@@ -1159,9 +1164,40 @@ async function fetchQuestionsFromProxy(subjectName) {
             return orderQuestions(selected[1]);
         };
 
-        const comprehensionQuestions = choosePassageGroup(comprehensionRows, "comprehension");
+        let comprehensionQuestions = choosePassageGroup(comprehensionRows, "comprehension");
+        let clozeQuestions = choosePassageGroup(clozeRows, "cloze");
+
+        // The selected exam year is for the ordinary questions. Passage sections
+        // are compulsory: if the initial all-years search has no complete group,
+        // search historical JAMB years until a real passage group is found.
+        const fetchPassageGroupFromAnyYear = async type => {
+            for (let year = 2000; year <= 2027; year++) {
+                try {
+                    const rows = await fetchJambTopicQuestions(
+                        "english-language", "comprehension", 100, year
+                    );
+                    const group = choosePassageGroup(rows, type);
+                    if (group.length) {
+                        console.info("JAMB English passage fallback:", {
+                            section: type, passageYear: year, questionCount: group.length
+                        });
+                        return group;
+                    }
+                } catch (error) {
+                    console.warn("Passage fallback failed for " + type + " (" + year + "):", error);
+                }
+            }
+            return [];
+        };
+
+        if (!comprehensionQuestions.length) {
+            comprehensionQuestions = await fetchPassageGroupFromAnyYear("comprehension");
+        }
+        if (!clozeQuestions.length) {
+            clozeQuestions = await fetchPassageGroupFromAnyYear("cloze");
+        }
+
         const woundsQuestions = (novelRows || []).slice(0, 15);
-        const clozeQuestions = choosePassageGroup(clozeRows, "cloze");
 
         const used = new Set([
             ...comprehensionQuestions, ...woundsQuestions, ...clozeQuestions
@@ -1382,13 +1418,16 @@ function normalizeQuestions(rawQuestions) {
         if (answerKey.length > 1) answerKey = answerKey.charAt(0);
         const rawQuestion = q.question || q.text || q.q_text || q.question_text || q.section || "No question text provided.";
         const inline = splitInlinePassageQuestion(rawQuestion, q.instruction || q.sectionInstruction || q.metadata?.instruction || "");
-        const explicitPassage = q.passage || q.comprehension || q.comprehensionPassage || q.comprehension_passage || q.passageText || q.passage_text || q.sectionPassage || q.metadata?.passage || null;
+        const sectionText = String(q.section || q.sectionPassage || "").trim();
+        const explicitPassage = q.passage || q.comprehension || q.comprehensionPassage || q.comprehension_passage || q.passageText || q.passage_text || q.sectionPassage || q.metadata?.passage || (sectionText.length > 200 ? sectionText : null);
         const passage = explicitPassage || inline.passage || null;
-        const topic = q.topic || q.topicName || q.metadata?.topic || q.sectionType || inline.kind || "";
+        const subtopic = q.subtopic || q.metadata?.subtopic || "";
+        const topic = q.topic || q.topicName || q.metadata?.topic || q.sectionType || (/cloze/i.test(String(subtopic)) ? "cloze" : inline.kind) || "";
         return {
             ...q,
             question: inline.passage ? inline.question : rawQuestion,
             topic,
+            subtopic,
             passage,
             instruction: q.instruction || q.sectionInstruction || q.metadata?.instruction || null,
             hasPassage: Boolean(q.hasPassage === true || q.has_passage === true || passage),
