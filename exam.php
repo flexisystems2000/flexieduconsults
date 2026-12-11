@@ -665,7 +665,7 @@ async function fetchWaecFromAloc(subjectKey) {
     try {
         console.log(`📡 Fetching WAEC questions from Proxy for [${slug}]...`);
 
-        const response = await fetch(`${RENDER_SERVER_URL}/api/waec-questions`, {
+        const response = await fetchWithTimeout(`${RENDER_SERVER_URL}/api/waec-questions`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -675,7 +675,7 @@ async function fetchWaecFromAloc(subjectKey) {
                 count: 40,
                 type: "wassce"
             })
-        });
+        }, 12000);
 
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
@@ -708,7 +708,7 @@ async function fetchPostUtmeFromAloc(subjectKey) {
     try {
         console.log(`📡 Fetching Post-UTME questions from Proxy for [${slug}]...`);
 
-        const response = await fetch(`${RENDER_SERVER_URL}/api/post-utme-questions`, {
+        const response = await fetchWithTimeout(`${RENDER_SERVER_URL}/api/post-utme-questions`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -717,7 +717,7 @@ async function fetchPostUtmeFromAloc(subjectKey) {
                 subject: slug,
                 count: 40
             })
-        });
+        }, 12000);
 
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
@@ -1021,7 +1021,7 @@ async function fetchSingleSubjectApi(slug, year) {
 // Fetch only the 2027 JAMB prescribed novel questions from StarHub.
 async function fetchWoundsToWingsQuestions() {
     try {
-        const response = await fetch(`${RENDER_SERVER_URL}/api/questions`, {
+        const response = await fetchWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -1032,7 +1032,7 @@ async function fetchWoundsToWingsQuestions() {
                 count: 20,
                 page: 1
             })
-        });
+        }, 12000);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const json = await response.json();
         const rows = json.data?.questions || json.data || json.questions || [];
