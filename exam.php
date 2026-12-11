@@ -1001,9 +1001,9 @@ async function fetchSingleSubjectApi(slug, year, targetCount = 40) {
                     body: JSON.stringify({
                         exam: examType,
                         subject: slug,
-                        count: 40
+                        count: targetCount
                     })
-                }, 12000);
+                }, 45000);
                 let broadServerQuestions = [];
                 if (broadResponse.ok) {
                     const broadRows = broadJson.data?.questions || broadJson.data || broadJson.questions || broadJson;
