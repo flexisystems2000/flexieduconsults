@@ -917,70 +917,79 @@ async function fetchFlexiLocalQuestions(slug, year) {
 // are removed using the question text and option set, and the selected year is kept.
 // Fetch a topic across all years. The server supports topic filtering and caps
 // requests at 100, which is enough to retrieve the complete current comprehension set.
-async function fetchJambTopicQuestions(slug, topic, count = 65) {
-    try {
-        const { response, data: json } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                exam: "JAMB",
-                subject: slug,
-                topic,
-                count: Math.min(Math.max(Number(count) || 100, 1), 100),
-                page: 1
-            })
-        }, 45000);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const rows = json.data?.questions || json.data || json.questions || [];
-        if (!Array.isArray(rows)) return [];
-        return normalizeQuestions(rows).filter(question =>
-            question.question &&
-            Array.isArray(question.options) &&
-            question.options.filter(Boolean).length === 4
-        );
-    } catch (error) {
-        console.error(`JAMB topic fetch failed for ${slug}/${topic}:`, error);
-        return [];
+async function fetchJambTopicQuestions(slug, topic, count = 100, year = null) {
+    const isEnglish = /english/i.test(String(slug));
+    const subjects = isEnglish ? ["Use of English", "English Language", "english-language"] : [slug];
+    const merged = [];
+    const seen = new Set();
+    const max = Math.min(Math.max(Number(count) || 100, 1), 100);
+
+    for (const subject of [...subjects, null]) {
+        try {
+            const params = new URLSearchParams({ exam: "JAMB", topic, limit: String(max), page: "1" });
+            if (subject) params.set("subject", subject);
+            if (year) params.set("year", String(year));
+            const { response, data: json } = await fetchJsonWithTimeout(
+                RENDER_SERVER_URL + "/api/questions?" + params.toString(),
+                { method: "GET" }, 45000
+            );
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const rows = json.questions || json.data?.questions || json.data || [];
+            if (!Array.isArray(rows)) continue;
+            for (const question of normalizeQuestions(rows)) {
+                const key = questionFingerprint(question);
+                if (question.question && question.options.filter(Boolean).length === 4 && !seen.has(key)) {
+                    seen.add(key);
+                    merged.push(question);
+                }
+            }
+            if (merged.length >= max) break;
+        } catch (error) {
+            console.warn("JAMB topic fetch failed for " + (subject || "all subjects") + "/" + topic + ":", error);
+        }
     }
+    return merged.slice(0, max);
 }
 
 async function fetchSingleSubjectApi(slug, year, targetCount = 40) {
     targetCount = Math.min(Math.max(Number(targetCount) || 40, 1), 100);
     const examType = (localStorage.getItem("selectedExamType") || "JAMB").toUpperCase();
+    const isEnglish = /english/i.test(String(slug));
+    const subjects = isEnglish ? ["Use of English", "English Language", "english-language"] : [slug];
     let serverQuestions = [];
+    const seenServer = new Set();
 
-    try {
-        const { response, data: json } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                exam: examType,
-                exam_year_id: year,
-                subject: slug,
-                count: targetCount,
-                page: 1
-            })
-        }, 45000);
-        if (response.ok) {
-            const rawQuestions = json.data?.questions || json.data || json.questions || json;
-            if (Array.isArray(rawQuestions)) {
-                const normalized = normalizeQuestions(rawQuestions);
-                serverQuestions = normalized.filter(question =>
-                    question.question && question.options.filter(Boolean).length === 4
-                );
+    for (const subject of subjects) {
+        try {
+            const params = new URLSearchParams({ exam: examType, subject, limit: String(targetCount), page: "1" });
+            if (year) params.set("year", String(year));
+            const { response, data: json } = await fetchJsonWithTimeout(
+                RENDER_SERVER_URL + "/api/questions?" + params.toString(),
+                { method: "GET" }, 45000
+            );
+            if (!response.ok) {
+                console.warn("Question server returned HTTP " + response.status + " for " + subject + ".");
+                continue;
             }
-        } else {
-            console.warn(`Question server returned HTTP ${response.status} for ${slug} (${year}).`);
+            const rawQuestions = json.questions || json.data?.questions || json.data || [];
+            if (!Array.isArray(rawQuestions)) continue;
+            for (const question of normalizeQuestions(rawQuestions)) {
+                const key = questionFingerprint(question);
+                if (question.question && question.options.filter(Boolean).length === 4 && !seenServer.has(key)) {
+                    seenServer.add(key);
+                    serverQuestions.push(question);
+                }
+            }
+            if (serverQuestions.length >= targetCount) break;
+        } catch (error) {
+            console.warn("Question server request failed for " + subject + " (" + year + "):", error);
         }
-    } catch (error) {
-        console.warn(`Question server request failed for ${slug} (${year}):`, error);
     }
 
     let combined = [...serverQuestions];
     const seen = new Set(combined.map(questionFingerprint));
 
-    if (combined.length < targetCount && (examType === 'JAMB' || examType === 'UTME')) {
-        // First fill from the same examination year.
+    if (combined.length < targetCount && (examType === "JAMB" || examType === "UTME")) {
         const sameYearQuestions = await fetchFlexiLocalQuestions(slug, year);
         for (const question of sameYearQuestions) {
             const key = questionFingerprint(question);
@@ -991,30 +1000,22 @@ async function fetchSingleSubjectApi(slug, year, targetCount = 40) {
             if (combined.length >= targetCount) break;
         }
 
-        // If that year still has fewer than 40, top up from other available
-        // years rather than inventing questions or leaving empty slots.
         if (combined.length < targetCount) {
             try {
-                const { response: broadResponse, data: broadJson } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        exam: examType,
-                        subject: slug,
-                        count: targetCount
-                    })
-                }, 45000);
+                const broadParams = new URLSearchParams({ exam: examType, subject: isEnglish ? "Use of English" : slug, limit: String(targetCount) });
+                const { response: broadResponse, data: broadJson } = await fetchJsonWithTimeout(
+                    RENDER_SERVER_URL + "/api/questions?" + broadParams.toString(),
+                    { method: "GET" }, 45000
+                );
                 let broadServerQuestions = [];
                 if (broadResponse.ok) {
-                    const broadRows = broadJson.data?.questions || broadJson.data || broadJson.questions || broadJson;
+                    const broadRows = broadJson.questions || broadJson.data?.questions || broadJson.data || [];
                     if (Array.isArray(broadRows)) {
-                        const normalized = normalizeQuestions(broadRows);
-                        broadServerQuestions = normalized.filter(question =>
+                        broadServerQuestions = normalizeQuestions(broadRows).filter(question =>
                             question.question && question.options.filter(Boolean).length === 4
                         );
                     }
                 }
-
                 const broadLocalQuestions = await fetchFlexiLocalQuestions(slug, null);
                 for (const question of [...broadServerQuestions, ...broadLocalQuestions]) {
                     const key = questionFingerprint(question);
@@ -1025,29 +1026,23 @@ async function fetchSingleSubjectApi(slug, year, targetCount = 40) {
                     if (combined.length >= targetCount) break;
                 }
             } catch (error) {
-                console.warn(`Cross-year question fallback failed for ${slug}:`, error);
+                console.warn("Cross-year question fallback failed for " + slug + ":", error);
             }
         }
     }
 
-    // Interleave questions from the selected and fallback years.
     for (let i = combined.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [combined[i], combined[j]] = [combined[j], combined[i]];
     }
-
     const yearMix = combined.reduce((counts, question) => {
-        const questionYear = String(question.year || 'Year not tagged');
+        const questionYear = String(question.year || "Year not tagged");
         counts[questionYear] = (counts[questionYear] || 0) + 1;
         return counts;
     }, {});
-
     console.info("Mixed JAMB question sources:", {
-        subject: slug,
-        requestedYear: year,
-        serverCount: serverQuestions.length,
-        finalCount: combined.length,
-        yearMix
+        subject: slug, requestedYear: year, serverCount: serverQuestions.length,
+        finalCount: combined.length, yearMix
     });
     return combined.slice(0, targetCount);
 }
@@ -1055,27 +1050,15 @@ async function fetchSingleSubjectApi(slug, year, targetCount = 40) {
 // Fetch only the 2027 JAMB prescribed novel questions from StarHub.
 async function fetchWoundsToWingsQuestions() {
     try {
-        const { response, data: json } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                exam: "JAMB",
-                subject: "english-language",
-                year: 2027,
-                topic: "wounds-to-wings",
-                count: 20,
-                page: 1
-            })
-        }, 12000);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const rows = json.data?.questions || json.data || json.questions || [];
-        if (!Array.isArray(rows)) return [];
-        const novelRows = rows.filter(q =>
-            String(q.topic || q.metadata?.topic || "").toLowerCase().replace(/_/g, "-") === "wounds-to-wings"
-        );
-        return normalizeQuestions(novelRows).filter(question =>
+        // Novel tagging is maintained in the StarHub metadata overlay by question ID.
+        // The questions API itself does not generate this topic tag.
+        const rows = await fetchSingleSubjectApi("english-language", 2027, 100);
+        const tagged = await applyJambNovelMetadata(rows || []);
+        return tagged.filter(question =>
+            String(question.topic || question.metadata?.topic || "")
+                .toLowerCase().replace(/[_\s]+/g, "-").trim().includes("wounds-to-wings") &&
             question.question && question.options.filter(Boolean).length === 4
-        ).slice(0, 20);
+        ).slice(0, 15);
     } catch (error) {
         console.error("Wounds to Wings JAMB novel fetch failed:", error);
         return [];
@@ -1132,77 +1115,95 @@ async function fetchQuestionsFromProxy(subjectName) {
     // ===========================
     // 3. JAMB EXAM LOGIC
     // ===========================
-    // JAMB English: one complete available comprehension passage group,
-    // exactly 15 Wounds to Wings questions, then normal English to reach 60.
+    // JAMB English: comprehension, prescribed novel, cloze, then ordinary English.
     const normalizedSubjectName = String(subjectName || "").toLowerCase().replace(/[^a-z]/g, "");
     if (["useofenglish", "english", "englishlanguage"].includes(normalizedSubjectName)) {
-        console.log(`📡 Fetching JAMB English: comprehension + 15 Wounds to Wings + normal English [Year: ${selectedYear}]...`);
+        console.log("Fetching JAMB English: comprehension + Wounds to the Wings + cloze + normal English [Year: " + selectedYear + "]...");
 
-        const [englishRows, comprehensionRows, novelRows] = await Promise.all([
-            fetchSingleSubjectApi("english-language", selectedYear, 45),
-            fetchJambTopicQuestions("english-language", "comprehension", 65),
+        const [englishRows, comprehensionRows, clozeRows, novelRows] = await Promise.all([
+            fetchSingleSubjectApi("english-language", selectedYear, 100),
+            fetchJambTopicQuestions("english-language", "comprehension", 100),
+            fetchJambTopicQuestions("english-language", "cloze", 100),
             fetchWoundsToWingsQuestions()
         ]);
 
-        const topicOf = q => String(q.topic || q.metadata?.topic || "")
-            .toLowerCase().replace(/_/g, "-").trim();
-        const validComprehension = (comprehensionRows || []).filter(q =>
-            topicOf(q) === "comprehension" &&
-            q.hasPassage === true &&
-            String(q.passage || q.comprehensionPassage || q.comprehension_passage || q.section || q.metadata?.passage || "").trim()
+        const topicOf = q => String(q.topic || q.metadata?.topic || q.sectionType || "")
+            .toLowerCase().replace(/[_\s]+/g, "-").trim();
+        const passageOf = q => String(
+            q.passage || q.comprehension || q.comprehensionPassage ||
+            q.comprehension_passage || q.passageText || q.passage_text ||
+            q.sectionPassage || q.metadata?.passage || ""
+        ).trim();
+        const orderQuestions = rows => rows.slice().sort((a, b) =>
+            Number(a.questionNumber || a.question_number || a.number || 0) -
+            Number(b.questionNumber || b.question_number || b.number || 0)
         );
 
-        // Group by the actual passage text, not category: categories repeat
-        // across years and are not unique passage identifiers.
-        const passageGroups = new Map();
-        for (const q of validComprehension) {
-            const passageText = String(
-                q.passage || q.comprehensionPassage || q.comprehension_passage ||
-                q.section || q.metadata?.passage || ""
-            ).trim();
-            if (!passageText) continue;
-            if (!passageGroups.has(passageText)) passageGroups.set(passageText, []);
-            passageGroups.get(passageText).push(q);
-        }
-        const availablePassageGroups = [...passageGroups.entries()]
-            .filter(([, rows]) => rows.length > 0);
-        const selectedPassageGroup = availablePassageGroups.length
-            ? availablePassageGroups[Math.floor(Math.random() * availablePassageGroups.length)]
-            : null;
-        const comprehensionQuestions = selectedPassageGroup
-            ? selectedPassageGroup[1].slice().sort((a, b) =>
-                Number(a.questionNumber || 0) - Number(b.questionNumber || 0)
-            )
-            : [];
+        const choosePassageGroup = (rows, type) => {
+            const matching = (rows || []).filter(question => {
+                const topic = topicOf(question);
+                const matchesTopic = type === "comprehension"
+                    ? topic === "comprehension" || topic.startsWith("comprehension-")
+                    : topic.includes("cloze");
+                return matchesTopic && Boolean(passageOf(question));
+            });
+            const groups = new Map();
+            for (const question of matching) {
+                const passage = passageOf(question);
+                if (!groups.has(passage)) groups.set(passage, []);
+                groups.get(passage).push(question);
+            }
+            const available = [...groups.entries()].filter(([, group]) => group.length);
+            if (!available.length) return [];
+            const selected = available[Math.floor(Math.random() * available.length)];
+            return orderQuestions(selected[1]);
+        };
 
-        const woundsQuestions = (novelRows || [])
-            .filter(q => topicOf(q) === "wounds-to-wings")
-            .slice(0, 15);
+        const comprehensionQuestions = choosePassageGroup(comprehensionRows, "comprehension");
+        const woundsQuestions = (novelRows || []).slice(0, 15);
+        const clozeQuestions = choosePassageGroup(clozeRows, "cloze");
 
-        // Do not allow other novels, literature topics, or comprehension
-        // records to leak into the ordinary English section.
-        const normalEnglish = (englishRows || []).filter(q => {
-            const topic = topicOf(q);
-            return topic !== "comprehension" &&
-                topic !== "wounds-to-wings" &&
+        const used = new Set([
+            ...comprehensionQuestions, ...woundsQuestions, ...clozeQuestions
+        ].map(questionFingerprint));
+
+        const normalEnglish = (englishRows || []).filter(question => {
+            const topic = topicOf(question);
+            return !used.has(questionFingerprint(question)) &&
+                !topic.includes("comprehension") &&
+                !topic.includes("cloze") &&
+                !topic.includes("wounds-to-wings") &&
                 !topic.includes("novel") &&
                 !topic.includes("literature") &&
-                q.hasPassage !== true;
+                !passageOf(question);
         });
 
-        const normalNeeded = Math.max(0, 60 - comprehensionQuestions.length - woundsQuestions.length);
+        const normalNeeded = Math.max(
+            0, 60 - comprehensionQuestions.length - woundsQuestions.length - clozeQuestions.length
+        );
         const normalQuestions = normalEnglish.slice(0, normalNeeded);
-        const combined = [
+        let combined = [
             ...comprehensionQuestions,
             ...woundsQuestions,
+            ...clozeQuestions,
             ...normalQuestions
-        ];
+        ].slice(0, 60);
 
-        console.log("🟢 JAMB English assembled:", {
-            comprehensionPassageGroup: selectedPassageGroup?.[0] || "none",
-            availableComprehensionQuestions: validComprehension.length,
-            selectedComprehensionQuestions: comprehensionQuestions.length,
+        // Top up from unused valid English questions if a special section is short.
+        if (combined.length < 60) {
+            const existing = new Set(combined.map(questionFingerprint));
+            const topUp = (englishRows || []).filter(question => {
+                const key = questionFingerprint(question);
+                return !existing.has(key) && question.question &&
+                    Array.isArray(question.options) && question.options.filter(Boolean).length === 4;
+            });
+            combined = combined.concat(topUp).slice(0, 60);
+        }
+
+        console.info("JAMB English assembly:", {
+            comprehension: comprehensionQuestions.length,
             woundsToWings: woundsQuestions.length,
+            cloze: clozeQuestions.length,
             normalEnglish: normalQuestions.length,
             total: combined.length
         });
@@ -1346,6 +1347,10 @@ function normalizeQuestions(rawQuestions) {
         return {
             ...q,
             question: q.question || q.text || q.q_text || q.question_text || q.section || "No question text provided.",
+            topic: q.topic || q.topicName || q.metadata?.topic || q.sectionType || "",
+            passage: q.passage || q.comprehension || q.comprehensionPassage || q.comprehension_passage || q.passageText || q.passage_text || q.sectionPassage || q.metadata?.passage || null,
+            hasPassage: Boolean(q.hasPassage === true || q.has_passage === true || q.passage || q.comprehension || q.comprehensionPassage || q.comprehension_passage || q.passageText || q.passage_text || q.sectionPassage || q.metadata?.passage),
+            metadata: q.metadata && typeof q.metadata === "object" ? q.metadata : {},
             options: optionsArr,
             answer: answerKey,
             imageUrl: q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image || null,
@@ -1415,13 +1420,18 @@ function renderQuestion() {
         .toLowerCase().replace(/_/g, "-").trim();
     const normalizedCurrentSubject = String(currentSubject || "").toLowerCase().replace(/[^a-z]/g, "");
     const isEnglishSubject = ["useofenglish", "english", "englishlanguage"].includes(normalizedCurrentSubject);
-    const isComprehensionQuestion =
+    const isPassageQuestion =
         isEnglishSubject &&
-        questionTopic === "comprehension" &&
-        q.hasPassage === true;
-    const passageText = isComprehensionQuestion ? String(
-        q.passage || q.comprehensionPassage || q.comprehension_passage ||
-        q.section || q.metadata?.passage || ""
+        (questionTopic === "comprehension" ||
+         questionTopic.startsWith("comprehension-") ||
+         questionTopic.includes("cloze")) &&
+        Boolean(q.passage || q.comprehension || q.comprehensionPassage ||
+            q.comprehension_passage || q.passageText || q.passage_text ||
+            q.sectionPassage || q.metadata?.passage);
+    const passageText = isPassageQuestion ? String(
+        q.passage || q.comprehension || q.comprehensionPassage ||
+        q.comprehension_passage || q.passageText || q.passage_text ||
+        q.sectionPassage || q.metadata?.passage || ""
     ).trim() : "";
     const passageLinkId = "passage-link-wrap";
     let passageLink = document.getElementById(passageLinkId);
