@@ -634,18 +634,20 @@ async function startEngine() {
     // Load remaining subjects in background
     subjects.slice(1).forEach(async (sub) => {
         console.log(`📡 Background loading ${sub}...`);
-
-        examData[sub] = await fetchQuestionsFromProxy(sub);
-
-        console.log(`🟢 ${sub} ready.`);
-
-        // Refresh tabs so user can access it
-        renderSubjectTabs(subjects);
-
-        // If user is currently viewing this subject, show its state.
-        if (currentSubject === sub) {
-            if (examData[sub] && examData[sub].length) updateUI();
-            else showSubjectMessage(`No verified questions are currently available for ${displaySubjectMap[sub] || sub}.`);
+        try {
+            examData[sub] = await fetchQuestionsFromProxy(sub);
+        } catch (error) {
+            console.error(`🔴 Background question loading failed for ${sub}:`, error);
+            examData[sub] = [];
+        } finally {
+            // A subject must never remain undefined after its background load settles.
+            if (!Array.isArray(examData[sub])) examData[sub] = [];
+            console.log(`🟢 ${sub} load finished (${examData[sub].length} questions).`);
+            renderSubjectTabs(subjects);
+            if (currentSubject === sub) {
+                if (examData[sub].length) updateUI();
+                else showSubjectMessage(`No verified questions are currently available for ${displaySubjectMap[sub] || sub}. Please try again later.`);
+            }
         }
     });
 }
@@ -741,6 +743,17 @@ async function fetchPostUtmeFromAloc(subjectKey) {
     }
 }
 
+// Bound network waits so a slow provider cannot leave a subject on its loading screen forever.
+async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+        clearTimeout(timeoutId);
+    }
+}
+
 // Flexi's maintained JAMB bank supplements StarHub/MyQuest when a year
 // or subject has fewer than 40 valid questions on the question server.
 const FLEXI_LOCAL_QUESTION_BANK = {
@@ -783,7 +796,7 @@ async function applyJambNovelMetadata(rows) {
     if (!Array.isArray(rows) || rows.length === 0) return rows || [];
 
     if (!jambNovelMetadataPromise) {
-        jambNovelMetadataPromise = fetch(JAMB_NOVEL_METADATA_URL, { cache: "no-store" })
+        jambNovelMetadataPromise = fetchWithTimeout(JAMB_NOVEL_METADATA_URL, { cache: "no-store" }, 10000)
             .then(response => {
                 if (!response.ok) throw new Error("Novel metadata HTTP " + response.status);
                 return response.json();
@@ -887,7 +900,7 @@ async function fetchFlexiLocalQuestions(slug, year) {
     const url = "https://raw.githubusercontent.com/flexisystems2000/Flexi-JAMB-CBT-App-/main/question_bank/" + encodeURIComponent(file);
 
     try {
-        const response = await fetch(url, { cache: "no-store" });
+        const response = await fetchWithTimeout(url, { cache: "no-store" }, 12000);
         if (!response.ok) throw new Error("Flexi question bank HTTP " + response.status);
         const data = await response.json();
         const rows = Array.isArray(data) ? data : (data?.questions || data?.data || data?.items || []);
@@ -911,7 +924,7 @@ async function fetchSingleSubjectApi(slug, year) {
     let serverQuestions = [];
 
     try {
-        const response = await fetch(`${RENDER_SERVER_URL}/api/questions`, {
+        const response = await fetchWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -921,7 +934,7 @@ async function fetchSingleSubjectApi(slug, year) {
                 count: 40,
                 page: 1
             })
-        });
+        }, 12000);
         if (response.ok) {
             const json = await response.json();
             const rawQuestions = json.data?.questions || json.data || json.questions || json;
@@ -960,7 +973,7 @@ async function fetchSingleSubjectApi(slug, year) {
                         subject: slug,
                         count: 40
                     })
-                });
+                }, 12000);
                 let broadServerQuestions = [];
                 if (broadResponse.ok) {
                     const broadJson = await broadResponse.json();
