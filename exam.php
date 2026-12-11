@@ -929,7 +929,10 @@ async function fetchJambTopicQuestions(slug, topic, count = 100, year = null, su
             const params = new URLSearchParams({ exam: "JAMB", topic, limit: String(max), page: "1" });
             if (subject) params.set("subject", subject);
             if (year) params.set("year", String(year));
-            if (subtopic) params.set("subtopic", subtopic);
+            if (subtopic) {
+                params.set("subtopic", subtopic);
+                params.set("hasPassage", "true");
+            }
             const { response, data: json } = await fetchJsonWithTimeout(
                 RENDER_SERVER_URL + "/api/questions?" + params.toString(),
                 { method: "GET" }, 12000
