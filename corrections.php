@@ -552,6 +552,51 @@ function loadReviewData() {
             return;
         }
 
+        // Normalize both the exam's prepared records and raw database-shaped
+        // records. StarHub stores options as {A,B,C,D} and the key as
+        // correctAnswer; the review UI needs an array and a normalized answer.
+        const normalizeReviewQuestion = q => {
+            if (!q || typeof q !== "object") return null;
+            const rawOptions = q.options ?? q.option ?? q.choices ?? q.answer_options ?? q.answerOptions ?? [];
+            let options = [];
+            if (Array.isArray(rawOptions)) {
+                options = rawOptions;
+            } else if (typeof rawOptions === "string") {
+                try {
+                    const parsed = JSON.parse(rawOptions);
+                    options = Array.isArray(parsed)
+                        ? parsed
+                        : ["A", "B", "C", "D"].map(letter => parsed?.[letter] ?? parsed?.[letter.toLowerCase()] ?? "");
+                } catch (_) {
+                    options = [];
+                }
+            } else if (rawOptions && typeof rawOptions === "object") {
+                options = ["A", "B", "C", "D"].map(letter =>
+                    rawOptions[letter] ?? rawOptions[letter.toLowerCase()] ??
+                    rawOptions["option" + letter] ?? rawOptions["option_" + letter.toLowerCase()] ?? ""
+                );
+            }
+
+            let answer = String(
+                q.answer ?? q.correctAnswer ?? q.correct_answer ??
+                q.correctOption ?? q.correct_option ?? q.answerKey ?? q.answer_key ?? ""
+            ).trim().toUpperCase();
+            if (answer.length > 1) answer = answer.charAt(0);
+
+            return {
+                ...q,
+                question: q.question ?? q.text ?? q.q_text ?? q.question_text ?? "",
+                options,
+                answer,
+                explanation: q.explanation ?? q.solution_text ?? q.solution ?? ""
+            };
+        };
+
+        Object.keys(examData).forEach(subject => {
+            const rows = Array.isArray(examData[subject]) ? examData[subject] : [];
+            examData[subject] = rows.map(normalizeReviewQuestion).filter(Boolean);
+        });
+
         currentSubject = subjects[0];
         renderSubjectTabs(subjects);
         updateUI();
@@ -594,10 +639,10 @@ function renderQuestion() {
 
     const q = qList[currentQIndex];
     const userPick = (userAnswers[currentSubject] || {})[currentQIndex];
-    const correctPick = q.answer;
+    const correctPick = String(q.answer || q.correctAnswer || q.correct_answer || "").trim().toUpperCase();
 
     document.getElementById('q-idx').innerText = `Question ${currentQIndex + 1} of ${qList.length}`;
-    document.getElementById('q-text').innerHTML = formatMathText(q.question);
+    document.getElementById('q-text').innerHTML = formatMathText(q.question || q.text || q.q_text || "Question text unavailable.");
 
     const imageWrap = document.getElementById('correction-image-wrap');
     const questionImage = document.getElementById('correction-question-image');
@@ -626,7 +671,8 @@ function renderQuestion() {
 
     // Options rendering
     const optionsContainer = document.getElementById('options-list');
-    optionsContainer.innerHTML = q.options.map((optText, i) => {
+    const reviewOptions = Array.isArray(q.options) ? q.options : [];
+    optionsContainer.innerHTML = reviewOptions.map((optText, i) => {
         const letter = optionKeys[i];
         let rowClass = "";
         let badgeHTML = "";
