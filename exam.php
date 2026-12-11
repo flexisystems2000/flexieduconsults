@@ -1700,6 +1700,12 @@ window.submitExam = async (auto = false) => {
             const pair = markItems.slice(offset, offset + 2);
             const pairResults = await Promise.all(pair.map(async item => {
                 try {
+                    // The currently deployed explanation endpoint does not yet
+                    // forward image URLs to a vision model. Never guess an
+                    // image-dependent answer from text alone; send it for admin review.
+                    if (item.imageUrl) {
+                        throw new Error("Image-based question requires vision-enabled AI; sent for administrator review.");
+                    }
                     const response = await fetchJsonWithTimeout(RENDER_SERVER_URL + "/api/ai/explain", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
