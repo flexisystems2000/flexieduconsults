@@ -187,7 +187,6 @@
         .ai-option-details { margin-top:12px; padding:10px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:9px; color:#334155; }
         .ai-option-details summary { cursor:pointer; color:var(--blue); font-weight:700; }
         .ai-option-explanation { margin-top:8px; padding-top:8px; border-top:1px solid #edf2f7; font-size:.88rem; line-height:1.5; }
-        .ai-review-meta { color:#64748b; font-size:.72rem; margin-top:8px; }
         .ai-review-warning { margin-top:10px; padding:10px; border-radius:7px; background:#fff7ed; color:#9a3412; font-size:.85rem; line-height:1.5; }
 
         .correction-image-wrap { margin: 0 0 20px; text-align: center; }
@@ -847,10 +846,6 @@ function displayAIReview(data, reviewKey) {
         });
         resultBox.appendChild(details);
     }
-    const meta = document.createElement("div");
-    meta.className = "ai-review-meta";
-    meta.textContent = "Model: " + String(data.provider || "AI") + (data.model ? " · " + data.model : "") + " · Confidence: " + Math.round(Number(data.confidence || 0) * 100) + "%";
-    resultBox.appendChild(meta);
 
     if (storedAnswer && aiAnswer && storedAnswer !== aiAnswer) {
         const warning = document.createElement("div");
