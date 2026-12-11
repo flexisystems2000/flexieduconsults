@@ -471,20 +471,23 @@ window.addEventListener('unhandledrejection', (event) => {
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
   
 const RENDER_SERVER_URL = "https://jamb-questions-server.onrender.com"; 
 
 const firebaseConfig = {
     apiKey: "AIzaSyA0bM6pk1T1peGSS7quvFPEMOMuplnNRNM",
     authDomain: "waec2026jamb2027.firebaseapp.com",
+    databaseURL: "https://waec2026jamb2027-default-rtdb.firebaseio.com",
     projectId: "waec2026jamb2027",
 };
   
-let app, auth;
+let app, auth, database;
 
 try {
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
+    database = getDatabase(app);
     console.log("🟢 Firebase initialized successfully.");
 } catch (err) {
     console.error("🔴 Firebase Initialization Error:", err);
@@ -1169,11 +1172,21 @@ async function fetchQuestionsFromProxy(subjectName) {
         const selectedPassageGroup = availablePassageGroups.length
             ? availablePassageGroups[Math.floor(Math.random() * availablePassageGroups.length)]
             : null;
-        const comprehensionQuestions = selectedPassageGroup
-            ? selectedPassageGroup[1].slice().sort((a, b) =>
+        // Start with one complete passage group, then use additional
+        // complete groups only if needed to reach the 60-question paper.
+        const shuffledPassageGroups = availablePassageGroups.slice()
+            .sort(() => Math.random() - 0.5);
+        const comprehensionQuestions = [];
+        const usedPassageGroups = [];
+        for (const group of shuffledPassageGroups) {
+            if (comprehensionQuestions.length >= 20) break;
+            const ordered = group[1].slice().sort((a, b) =>
                 Number(a.questionNumber || 0) - Number(b.questionNumber || 0)
-            )
-            : [];
+            );
+            if (!ordered.length) continue;
+            usedPassageGroups.push(group[0]);
+            comprehensionQuestions.push(...ordered);
+        }
 
         const woundsQuestions = (novelRows || [])
             .filter(q => topicOf(q) === "wounds-to-wings")
@@ -1192,18 +1205,40 @@ async function fetchQuestionsFromProxy(subjectName) {
 
         const normalNeeded = Math.max(0, 60 - comprehensionQuestions.length - woundsQuestions.length);
         const normalQuestions = normalEnglish.slice(0, normalNeeded);
-        const combined = [
+        let combined = [
             ...comprehensionQuestions,
             ...woundsQuestions,
             ...normalQuestions
         ];
 
+        // If the selected-year ordinary pool is short, broaden the ordinary
+        // English pool across available years, preserving deduplication.
+        if (combined.length < 60) {
+            const broadEnglish = await fetchSingleSubjectApi("english-language", null, 100);
+            const seenEnglish = new Set(normalEnglish.map(questionFingerprint));
+            const extraNormal = (broadEnglish || []).filter(q => {
+                const topic = topicOf(q);
+                return topic !== "comprehension" && topic !== "wounds-to-wings" &&
+                    !topic.includes("novel") && !topic.includes("literature") &&
+                    q.hasPassage !== true && !seenEnglish.has(questionFingerprint(q));
+            });
+            combined.push(...extraNormal.slice(0, 60 - combined.length));
+        }
+
+        if (combined.length !== 60) {
+            console.error("JAMB English cannot start: fewer than 60 unique valid questions.", {
+                total: combined.length, comprehension: comprehensionQuestions.length,
+                novel: woundsQuestions.length, normal: normalQuestions.length
+            });
+            throw new Error("Only " + combined.length + " valid Use of English questions are available. The 60-question paper cannot start until the question bank has enough passage, novel and ordinary questions.");
+        }
+
         console.log("🟢 JAMB English assembled:", {
-            comprehensionPassageGroup: selectedPassageGroup?.[0] || "none",
+            comprehensionPassageGroups: usedPassageGroups.length,
             availableComprehensionQuestions: validComprehension.length,
             selectedComprehensionQuestions: comprehensionQuestions.length,
             woundsToWings: woundsQuestions.length,
-            normalEnglish: normalQuestions.length,
+            normalEnglish: combined.length - comprehensionQuestions.length - woundsQuestions.length,
             total: combined.length
         });
         return combined;
@@ -1629,27 +1664,145 @@ window.submitExam = async (auto = false) => {
 
         clearInterval(timerInterval);
 
+        const status = document.createElement("div");
+        status.id = "jarvis-marking-status";
+        status.style.cssText = "position:fixed;z-index:99999;inset:0;background:rgba(4,18,38,.88);display:flex;align-items:center;justify-content:center;padding:24px;color:#fff;text-align:center;font:600 18px Arial";
+        status.innerHTML = '<div><div style="font-size:48px">✦</div><div>Jarvis AI is independently marking your answers...</div><div id="jarvis-marking-progress" style="font-size:14px;margin-top:12px">Preparing questions</div></div>';
+        document.body.appendChild(status);
+
+        const markItems = [];
+        Object.keys(examData).forEach(sub => {
+            (examData[sub] || []).forEach((q, i) => {
+                const options = Array.isArray(q.options) ? q.options : [];
+                const passage = q.passage || q.comprehensionPassage || q.comprehension_passage || q.section || "";
+                markItems.push({
+                    subject: sub,
+                    index: i,
+                    question: String(q.question || q.text || ""),
+                    options: options.map((value, index) => ({
+                        label: ["A", "B", "C", "D"][index],
+                        text: normalizeOptionText(value)
+                    })),
+                    passage: String(passage || ""),
+                    instruction: String(q.instruction || q.questionInstruction || ""),
+                    imageUrl: q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image || null,
+                    candidateAnswer: userAnswers[sub]?.[i] || null,
+                    databaseAnswer: String(q.answer || "").trim().toUpperCase().charAt(0)
+                });
+            });
+        });
+
+        const aiMarks = new Map();
+        const reviewRecords = [];
+        let markedCount = 0;
+        let failedCount = 0;
+        for (let offset = 0; offset < markItems.length; offset += 2) {
+            const pair = markItems.slice(offset, offset + 2);
+            const pairResults = await Promise.all(pair.map(async item => {
+                try {
+                    const response = await fetchJsonWithTimeout(RENDER_SERVER_URL + "/api/ai/explain", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            question: item.question,
+                            options: item.options,
+                            passage: item.passage,
+                            instruction: item.instruction,
+                            subject: item.subject,
+                            imageUrl: item.imageUrl
+                        })
+                    }, 60000);
+                    if (!response.response.ok || !response.data?.success) {
+                        throw new Error(response.data?.error || "AI marking unavailable");
+                    }
+                    const answer = String(response.data.answer || "").trim().toUpperCase().charAt(0);
+                    if (!["A", "B", "C", "D"].includes(answer)) throw new Error("AI returned no valid option");
+                    return { item, result: response.data, answer };
+                } catch (error) {
+                    return { item, error: error.message || "AI marking failed" };
+                }
+            }));
+
+            pairResults.forEach(entry => {
+                const { item } = entry;
+                const key = item.subject + ":" + item.index;
+                if (entry.answer) {
+                    aiMarks.set(key, entry.answer);
+                    markedCount++;
+                    if (item.databaseAnswer && item.databaseAnswer !== entry.answer) {
+                        reviewRecords.push({
+                            status: "pending",
+                            reason: "AI_DATABASE_ANSWER_MISMATCH",
+                            subject: item.subject,
+                            questionIndex: item.index,
+                            question: item.question,
+                            options: item.options,
+                            passage: item.passage,
+                            imageUrl: item.imageUrl || null,
+                            candidateAnswer: item.candidateAnswer,
+                            databaseAnswer: item.databaseAnswer,
+                            aiAnswer: entry.answer,
+                            explanation: entry.result.explanation || "",
+                            confidence: entry.result.confidence ?? null,
+                            provider: entry.result.provider || "",
+                            model: entry.result.model || "",
+                            createdAt: Date.now(),
+                            candidateUid: auth.currentUser?.uid || ""
+                        });
+                    }
+                } else {
+                    failedCount++;
+                    reviewRecords.push({
+                        status: "pending",
+                        reason: "AI_MARKING_FAILED",
+                        subject: item.subject,
+                        questionIndex: item.index,
+                        question: item.question,
+                        options: item.options,
+                        passage: item.passage,
+                        imageUrl: item.imageUrl || null,
+                        candidateAnswer: item.candidateAnswer,
+                        databaseAnswer: item.databaseAnswer || null,
+                        aiAnswer: null,
+                        reviewNote: entry.error,
+                        createdAt: Date.now(),
+                        candidateUid: auth.currentUser?.uid || ""
+                    });
+                }
+            });
+            const progress = document.getElementById("jarvis-marking-progress");
+            if (progress) progress.textContent = markedCount + " of " + markItems.length + " questions independently marked";
+        }
+
+        // The AI answer is the sole scoring authority. Failed AI marks remain
+        // unscored and are sent to the administrator review queue.
         let totalCorrect = 0;
         let totalQ = 0;
         const subjectScores = {};
-
         Object.keys(examData).forEach(sub => {
             let correct = 0;
-
-            examData[sub].forEach((q, i) => {
-                if (userAnswers[sub][i] === q.answer) {
+            (examData[sub] || []).forEach((q, i) => {
+                const aiAnswer = aiMarks.get(sub + ":" + i);
+                if (aiAnswer && userAnswers[sub]?.[i] === aiAnswer) {
                     correct++;
                     totalCorrect++;
                 }
             });
-
-            totalQ += examData[sub].length;
-
-            subjectScores[sub] = {
-                score: correct,
-                total: examData[sub].length
-            };
+            totalQ += (examData[sub] || []).length;
+            subjectScores[sub] = { score: correct, total: (examData[sub] || []).length };
         });
+
+        if (reviewRecords.length && database) {
+            try {
+                const reviewRoot = ref(database, "aiQuestionReviews");
+                await Promise.all(reviewRecords.map(record => push(reviewRoot, record)));
+            } catch (error) {
+                console.error("Could not submit AI review records to Firebase:", error);
+                sessionStorage.setItem("pendingAIQuestionReviews", JSON.stringify(reviewRecords));
+            }
+        }
+
+        status.remove();
 
         const finalPercent =
             totalQ > 0
@@ -1667,7 +1820,12 @@ window.submitExam = async (auto = false) => {
             timestamp: Date.now(),
             subjectScores: subjectScores,
             answers: userAnswers,
-            questions: examData
+            questions: examData,
+            markingAuthority: "Jarvis AI",
+            aiMarkedCount: markedCount,
+            aiMarkingPending: failedCount,
+            aiAnswers: Object.fromEntries(aiMarks),
+            reviewItemsSubmitted: reviewRecords.length
         };
 
         // Save everything for results.php
