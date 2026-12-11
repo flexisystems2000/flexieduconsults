@@ -665,7 +665,7 @@ async function fetchWaecFromAloc(subjectKey) {
     try {
         console.log(`📡 Fetching WAEC questions from Proxy for [${slug}]...`);
 
-        const response = await fetchWithTimeout(`${RENDER_SERVER_URL}/api/waec-questions`, {
+        const { response, data: json } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/waec-questions`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -681,7 +681,6 @@ async function fetchWaecFromAloc(subjectKey) {
             throw new Error(`HTTP ${response.status}`);
         }
 
-        const json = await response.json();
 
         if (
             json.success &&
@@ -708,7 +707,7 @@ async function fetchPostUtmeFromAloc(subjectKey) {
     try {
         console.log(`📡 Fetching Post-UTME questions from Proxy for [${slug}]...`);
 
-        const response = await fetchWithTimeout(`${RENDER_SERVER_URL}/api/post-utme-questions`, {
+        const { response, data: json } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/post-utme-questions`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -723,7 +722,6 @@ async function fetchPostUtmeFromAloc(subjectKey) {
             throw new Error(`HTTP ${response.status}`);
         }
 
-        const json = await response.json();
 
         if (
             json.success &&
@@ -743,12 +741,14 @@ async function fetchPostUtmeFromAloc(subjectKey) {
     }
 }
 
-// Bound network waits so a slow provider cannot leave a subject on its loading screen forever.
-async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+// Bound the entire request, including downloading and parsing its JSON body.
+async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 12000) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     try {
-        return await fetch(url, { ...options, signal: controller.signal });
+        const response = await fetch(url, { ...options, signal: controller.signal });
+        const data = await response.json();
+        return { response, data };
     } finally {
         clearTimeout(timeoutId);
     }
@@ -796,12 +796,9 @@ async function applyJambNovelMetadata(rows) {
     if (!Array.isArray(rows) || rows.length === 0) return rows || [];
 
     if (!jambNovelMetadataPromise) {
-        jambNovelMetadataPromise = fetchWithTimeout(JAMB_NOVEL_METADATA_URL, { cache: "no-store" }, 10000)
-            .then(response => {
+        jambNovelMetadataPromise = fetchJsonWithTimeout(JAMB_NOVEL_METADATA_URL, { cache: "no-store" }, 10000)
+            .then(({ response, data: document }) => {
                 if (!response.ok) throw new Error("Novel metadata HTTP " + response.status);
-                return response.json();
-            })
-            .then(document => {
                 const index = new Map();
 
                 Object.entries(document?.years || {}).forEach(([yearKey, yearData]) => {
@@ -900,14 +897,13 @@ async function fetchFlexiLocalQuestions(slug, year) {
     const url = "https://raw.githubusercontent.com/flexisystems2000/Flexi-JAMB-CBT-App-/main/question_bank/" + encodeURIComponent(file);
 
     try {
-        const response = await fetchWithTimeout(url, { cache: "no-store" }, 12000);
+        const { response, data } = await fetchJsonWithTimeout(url, { cache: "no-store" }, 12000);
         if (!response.ok) throw new Error("Flexi question bank HTTP " + response.status);
-        const data = await response.json();
         const rows = Array.isArray(data) ? data : (data?.questions || data?.data || data?.items || []);
         if (!Array.isArray(rows)) return [];
         return normalizeQuestions(rows).filter(question =>
             question.question &&
-            question.options.length > 0 &&
+            question.options.filter(Boolean).length === 4 &&
             (!year || String(question.year || "") === String(year))
         );
     } catch (error) {
@@ -924,7 +920,7 @@ async function fetchSingleSubjectApi(slug, year) {
     let serverQuestions = [];
 
     try {
-        const response = await fetchWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
+        const { response, data: json } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -936,9 +932,13 @@ async function fetchSingleSubjectApi(slug, year) {
             })
         }, 12000);
         if (response.ok) {
-            const json = await response.json();
             const rawQuestions = json.data?.questions || json.data || json.questions || json;
-            if (Array.isArray(rawQuestions)) serverQuestions = await applyJambNovelMetadata(normalizeQuestions(rawQuestions));
+            if (Array.isArray(rawQuestions)) {
+                const normalized = normalizeQuestions(rawQuestions);
+                serverQuestions = await applyJambNovelMetadata(normalized.filter(question =>
+                    question.question && question.options.filter(Boolean).length === 4
+                ));
+            }
         } else {
             console.warn(`Question server returned HTTP ${response.status} for ${slug} (${year}).`);
         }
@@ -965,7 +965,7 @@ async function fetchSingleSubjectApi(slug, year) {
         // years rather than inventing questions or leaving empty slots.
         if (combined.length < 40) {
             try {
-                const broadResponse = await fetchWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
+                const { response: broadResponse, data: broadJson } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -976,9 +976,13 @@ async function fetchSingleSubjectApi(slug, year) {
                 }, 12000);
                 let broadServerQuestions = [];
                 if (broadResponse.ok) {
-                    const broadJson = await broadResponse.json();
                     const broadRows = broadJson.data?.questions || broadJson.data || broadJson.questions || broadJson;
-                    if (Array.isArray(broadRows)) broadServerQuestions = await applyJambNovelMetadata(normalizeQuestions(broadRows));
+                    if (Array.isArray(broadRows)) {
+                        const normalized = normalizeQuestions(broadRows);
+                        broadServerQuestions = await applyJambNovelMetadata(normalized.filter(question =>
+                            question.question && question.options.filter(Boolean).length === 4
+                        ));
+                    }
                 }
 
                 const broadLocalQuestions = await fetchFlexiLocalQuestions(slug, null);
@@ -1021,7 +1025,7 @@ async function fetchSingleSubjectApi(slug, year) {
 // Fetch only the 2027 JAMB prescribed novel questions from StarHub.
 async function fetchWoundsToWingsQuestions() {
     try {
-        const response = await fetchWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
+        const { response, data: json } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -1034,13 +1038,14 @@ async function fetchWoundsToWingsQuestions() {
             })
         }, 12000);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const json = await response.json();
         const rows = json.data?.questions || json.data || json.questions || [];
         if (!Array.isArray(rows)) return [];
         const novelRows = rows.filter(q =>
             String(q.topic || q.metadata?.topic || "").toLowerCase().replace(/_/g, "-") === "wounds-to-wings"
         );
-        return normalizeQuestions(novelRows).slice(0, 20);
+        return normalizeQuestions(novelRows).filter(question =>
+            question.question && question.options.filter(Boolean).length === 4
+        ).slice(0, 20);
     } catch (error) {
         console.error("Wounds to Wings JAMB novel fetch failed:", error);
         return [];
