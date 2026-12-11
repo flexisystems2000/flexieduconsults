@@ -917,7 +917,7 @@ async function fetchFlexiLocalQuestions(slug, year) {
 // are removed using the question text and option set, and the selected year is kept.
 // Fetch a topic across all years. The server supports topic filtering and caps
 // requests at 100, which is enough to retrieve the complete current comprehension set.
-async function fetchJambTopicQuestions(slug, topic, count = 100) {
+async function fetchJambTopicQuestions(slug, topic, count = 65) {
     try {
         const { response, data: json } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
             method: "POST",
@@ -929,7 +929,7 @@ async function fetchJambTopicQuestions(slug, topic, count = 100) {
                 count: Math.min(Math.max(Number(count) || 100, 1), 100),
                 page: 1
             })
-        }, 12000);
+        }, 45000);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const rows = json.data?.questions || json.data || json.questions || [];
         if (!Array.isArray(rows)) return [];
@@ -944,7 +944,8 @@ async function fetchJambTopicQuestions(slug, topic, count = 100) {
     }
 }
 
-async function fetchSingleSubjectApi(slug, year) {
+async function fetchSingleSubjectApi(slug, year, targetCount = 40) {
+    targetCount = Math.min(Math.max(Number(targetCount) || 40, 1), 100);
     const examType = (localStorage.getItem("selectedExamType") || "JAMB").toUpperCase();
     let serverQuestions = [];
 
@@ -956,10 +957,10 @@ async function fetchSingleSubjectApi(slug, year) {
                 exam: examType,
                 exam_year_id: year,
                 subject: slug,
-                count: 40,
+                count: targetCount,
                 page: 1
             })
-        }, 12000);
+        }, 45000);
         if (response.ok) {
             const rawQuestions = json.data?.questions || json.data || json.questions || json;
             if (Array.isArray(rawQuestions)) {
@@ -978,7 +979,7 @@ async function fetchSingleSubjectApi(slug, year) {
     let combined = [...serverQuestions];
     const seen = new Set(combined.map(questionFingerprint));
 
-    if (combined.length < 40 && (examType === 'JAMB' || examType === 'UTME')) {
+    if (combined.length < targetCount && (examType === 'JAMB' || examType === 'UTME')) {
         // First fill from the same examination year.
         const sameYearQuestions = await fetchFlexiLocalQuestions(slug, year);
         for (const question of sameYearQuestions) {
@@ -987,12 +988,12 @@ async function fetchSingleSubjectApi(slug, year) {
                 seen.add(key);
                 combined.push(question);
             }
-            if (combined.length >= 40) break;
+            if (combined.length >= targetCount) break;
         }
 
         // If that year still has fewer than 40, top up from other available
         // years rather than inventing questions or leaving empty slots.
-        if (combined.length < 40) {
+        if (combined.length < targetCount) {
             try {
                 const { response: broadResponse, data: broadJson } = await fetchJsonWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
                     method: 'POST',
@@ -1021,7 +1022,7 @@ async function fetchSingleSubjectApi(slug, year) {
                         seen.add(key);
                         combined.push(question);
                     }
-                    if (combined.length >= 40) break;
+                    if (combined.length >= targetCount) break;
                 }
             } catch (error) {
                 console.warn(`Cross-year question fallback failed for ${slug}:`, error);
@@ -1048,7 +1049,7 @@ async function fetchSingleSubjectApi(slug, year) {
         finalCount: combined.length,
         yearMix
     });
-    return combined.slice(0, 40);
+    return combined.slice(0, targetCount);
 }
 
 // Fetch only the 2027 JAMB prescribed novel questions from StarHub.
@@ -1138,8 +1139,8 @@ async function fetchQuestionsFromProxy(subjectName) {
         console.log(`📡 Fetching JAMB English: comprehension + 15 Wounds to Wings + normal English [Year: ${selectedYear}]...`);
 
         const [englishRows, comprehensionRows, novelRows] = await Promise.all([
-            fetchSingleSubjectApi("english-language", selectedYear),
-            fetchJambTopicQuestions("english-language", "comprehension", 100),
+            fetchSingleSubjectApi("english-language", selectedYear, 45),
+            fetchJambTopicQuestions("english-language", "comprehension", 65),
             fetchWoundsToWingsQuestions()
         ]);
 
@@ -1151,13 +1152,17 @@ async function fetchQuestionsFromProxy(subjectName) {
             String(q.passage || q.comprehensionPassage || q.comprehension_passage || q.section || q.metadata?.passage || "").trim()
         );
 
-        // Keep all questions belonging to one actual passage together. The
-        // number selected is taken from that passage group's real DB count.
+        // Group by the actual passage text, not category: categories repeat
+        // across years and are not unique passage identifiers.
         const passageGroups = new Map();
         for (const q of validComprehension) {
-            const group = String(q.category || q.passageId || q.passage_id || "comprehension").trim();
-            if (!passageGroups.has(group)) passageGroups.set(group, []);
-            passageGroups.get(group).push(q);
+            const passageText = String(
+                q.passage || q.comprehensionPassage || q.comprehension_passage ||
+                q.section || q.metadata?.passage || ""
+            ).trim();
+            if (!passageText) continue;
+            if (!passageGroups.has(passageText)) passageGroups.set(passageText, []);
+            passageGroups.get(passageText).push(q);
         }
         const availablePassageGroups = [...passageGroups.entries()]
             .filter(([, rows]) => rows.length > 0);
