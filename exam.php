@@ -931,7 +931,7 @@ async function fetchJambTopicQuestions(slug, topic, count = 100, year = null) {
             if (year) params.set("year", String(year));
             const { response, data: json } = await fetchJsonWithTimeout(
                 RENDER_SERVER_URL + "/api/questions?" + params.toString(),
-                { method: "GET" }, 45000
+                { method: "GET" }, 12000
             );
             if (!response.ok) throw new Error("HTTP " + response.status);
             const rows = json.questions || json.data?.questions || json.data || [];
@@ -1171,23 +1171,40 @@ async function fetchQuestionsFromProxy(subjectName) {
         // are compulsory: if the initial all-years search has no complete group,
         // search historical JAMB years until a real passage group is found.
         const fetchPassageGroupFromAnyYear = async type => {
-            for (let year = 2000; year <= 2027; year++) {
-                try {
-                    const rows = await fetchJambTopicQuestions(
-                        "english-language", "comprehension", 100, year
-                    );
-                    const group = choosePassageGroup(rows, type);
-                    if (group.length) {
-                        console.info("JAMB English passage fallback:", {
-                            section: type, passageYear: year, questionCount: group.length
-                        });
-                        return group;
-                    }
-                } catch (error) {
-                    console.warn("Passage fallback failed for " + type + " (" + year + "):", error);
-                }
+            // Search historical years concurrently. The old sequential loop could
+            // hold the exam on "Loading questions..." for many minutes.
+            const years = Array.from({ length: 28 }, (_, index) => 2000 + index);
+            const results = await Promise.allSettled(years.map(async year => {
+                const params = new URLSearchParams({
+                    exam: "JAMB",
+                    subject: "Use of English",
+                    topic: "comprehension",
+                    year: String(year),
+                    limit: "100",
+                    page: "1"
+                });
+                const { response, data: json } = await fetchJsonWithTimeout(
+                    RENDER_SERVER_URL + "/api/questions?" + params.toString(),
+                    { method: "GET" }, 12000
+                );
+                if (!response.ok) return { year, group: [] };
+                const raw = json.questions || json.data?.questions || json.data || [];
+                const rows = Array.isArray(raw) ? normalizeQuestions(raw) : [];
+                return { year, group: choosePassageGroup(rows, type) };
+            }));
+            const available = results
+                .filter(result => result.status === "fulfilled" && result.value.group.length)
+                .map(result => result.value)
+                .sort((a, b) => a.year - b.year);
+            if (!available.length) {
+                console.warn("No " + type + " passage group returned by the server for JAMB years 2000-2027.");
+                return [];
             }
-            return [];
+            const selected = available[0];
+            console.info("JAMB English passage fallback:", {
+                section: type, passageYear: selected.year, questionCount: selected.group.length
+            });
+            return selected.group;
         };
 
         if (!comprehensionQuestions.length) {
