@@ -1169,24 +1169,20 @@ async function fetchQuestionsFromProxy(subjectName) {
         }
         const availablePassageGroups = [...passageGroups.entries()]
             .filter(([, rows]) => rows.length > 0);
-        const selectedPassageGroup = availablePassageGroups.length
-            ? availablePassageGroups[Math.floor(Math.random() * availablePassageGroups.length)]
+        // Preserve the original JAMB sequence: ONE complete comprehension
+        // passage group first, then the novel, then ordinary English.
+        // Never mix unrelated passage groups into one comprehension section.
+        const eligiblePassageGroups = availablePassageGroups.filter(([, rows]) =>
+            rows.length > 0 && rows.length <= 45
+        );
+        const selectedPassageGroup = eligiblePassageGroups.length
+            ? eligiblePassageGroups[Math.floor(Math.random() * eligiblePassageGroups.length)]
             : null;
-        // Start with one complete passage group, then use additional
-        // complete groups only if needed to reach the 60-question paper.
-        const shuffledPassageGroups = availablePassageGroups.slice()
-            .sort(() => Math.random() - 0.5);
-        const comprehensionQuestions = [];
-        const usedPassageGroups = [];
-        for (const group of shuffledPassageGroups) {
-            if (comprehensionQuestions.length >= 20) break;
-            const ordered = group[1].slice().sort((a, b) =>
+        const comprehensionQuestions = selectedPassageGroup
+            ? selectedPassageGroup[1].slice().sort((a, b) =>
                 Number(a.questionNumber || 0) - Number(b.questionNumber || 0)
-            );
-            if (!ordered.length) continue;
-            usedPassageGroups.push(group[0]);
-            comprehensionQuestions.push(...ordered);
-        }
+            )
+            : [];
 
         const woundsQuestions = (novelRows || [])
             .filter(q => topicOf(q) === "wounds-to-wings")
@@ -1234,7 +1230,7 @@ async function fetchQuestionsFromProxy(subjectName) {
         }
 
         console.log("🟢 JAMB English assembled:", {
-            comprehensionPassageGroups: usedPassageGroups.length,
+            comprehensionPassageGroups: selectedPassageGroup ? 1 : 0,
             availableComprehensionQuestions: validComprehension.length,
             selectedComprehensionQuestions: comprehensionQuestions.length,
             woundsToWings: woundsQuestions.length,
