@@ -1194,7 +1194,13 @@ async function fetchQuestionsFromProxy(subjectName) {
             const existing = new Set(combined.map(questionFingerprint));
             const topUp = (englishRows || []).filter(question => {
                 const key = questionFingerprint(question);
-                return !existing.has(key) && question.question &&
+                const topic = topicOf(question);
+                // Never let a passage question leak into the ordinary-English top-up.
+                const isPassageSection = Boolean(passageOf(question)) ||
+                    topic.includes("comprehension") || topic.includes("cloze") ||
+                    topic.includes("wounds-to-wings") || topic.includes("novel") ||
+                    topic.includes("literature");
+                return !existing.has(key) && !isPassageSection && question.question &&
                     Array.isArray(question.options) && question.options.filter(Boolean).length === 4;
             });
             combined = combined.concat(topUp).slice(0, 60);
@@ -1339,17 +1345,53 @@ function readOptionSet(question) {
     return directValues.slice(0, 4);
 }
 
+// Some question-bank records put the passage and the actual question in one
+// text field instead of supplying a separate passage property. Split that
+// known "Read the passage..." format so the exam can show a passage button.
+function splitInlinePassageQuestion(rawText, rawInstruction = "") {
+    const text = String(rawText || "").trim();
+    if (!text) return { question: text, passage: null, kind: "" };
+
+    const prefixMatch = text.match(/^\s*(read\s+the\s+passage\s+and\s+answer\s+the\s+question|read\s+the\s+following\s+passage\s+and\s+answer|study\s+the\s+passage\s+and\s+answer)\s*[:.\-]?\s*/i);
+    const instruction = String(rawInstruction || "");
+    const clozePrefix = /cloze|fill\s+(?:in|the)\s+(?:the\s+)?gaps?|fill\s+in\s+the\s+blanks?/i.test(instruction + " " + text.slice(0, 100));
+    const kind = clozePrefix ? "cloze" : (prefixMatch ? "comprehension" : "");
+
+    if (!prefixMatch) return { question: text, passage: null, kind };
+
+    const bodyStart = prefixMatch[0].length;
+    const body = text.slice(bodyStart).trim();
+    // The final interrogative sentence is the question; preceding text is
+    // the passage. This keeps each question's shared passage text identical.
+    const questionMatch = body.match(/(?:^|\s)((?:what|which|who|whom|whose|where|when|why|how|according\s+to|from\s+the\s+passage|it\s+can\s+be\s+inferred|the\s+passage\s+suggests)\b[^?]*\?)\s*$/i);
+    if (!questionMatch || questionMatch.index === undefined) {
+        return { question: text, passage: null, kind };
+    }
+
+    const questionStart = questionMatch.index + (questionMatch[0].length - questionMatch[1].length);
+    const passage = body.slice(0, questionStart).trim();
+    const question = body.slice(questionStart).trim();
+    if (!passage || !question) return { question: text, passage: null, kind };
+    return { question, passage, kind: "comprehension" };
+}
+
 function normalizeQuestions(rawQuestions) {
     const normalized = rawQuestions.map(q => {
         const optionsArr = readOptionSet(q);
         let answerKey = (q.correctAnswer || q.correct_answer || q.answer || q.correctOption || q.correct_option || q.answerKey || q.answer_key || q.solution || "A").toString().trim().toUpperCase();
         if (answerKey.length > 1) answerKey = answerKey.charAt(0);
+        const rawQuestion = q.question || q.text || q.q_text || q.question_text || q.section || "No question text provided.";
+        const inline = splitInlinePassageQuestion(rawQuestion, q.instruction || q.sectionInstruction || q.metadata?.instruction || "");
+        const explicitPassage = q.passage || q.comprehension || q.comprehensionPassage || q.comprehension_passage || q.passageText || q.passage_text || q.sectionPassage || q.metadata?.passage || null;
+        const passage = explicitPassage || inline.passage || null;
+        const topic = q.topic || q.topicName || q.metadata?.topic || q.sectionType || inline.kind || "";
         return {
             ...q,
-            question: q.question || q.text || q.q_text || q.question_text || q.section || "No question text provided.",
-            topic: q.topic || q.topicName || q.metadata?.topic || q.sectionType || "",
-            passage: q.passage || q.comprehension || q.comprehensionPassage || q.comprehension_passage || q.passageText || q.passage_text || q.sectionPassage || q.metadata?.passage || null,
-            hasPassage: Boolean(q.hasPassage === true || q.has_passage === true || q.passage || q.comprehension || q.comprehensionPassage || q.comprehension_passage || q.passageText || q.passage_text || q.sectionPassage || q.metadata?.passage),
+            question: inline.passage ? inline.question : rawQuestion,
+            topic,
+            passage,
+            instruction: q.instruction || q.sectionInstruction || q.metadata?.instruction || null,
+            hasPassage: Boolean(q.hasPassage === true || q.has_passage === true || passage),
             metadata: q.metadata && typeof q.metadata === "object" ? q.metadata : {},
             options: optionsArr,
             answer: answerKey,
@@ -1416,8 +1458,8 @@ function renderQuestion() {
     // Only explicitly tagged JAMB comprehension records with a passage may
     // display the passage link. Other subjects and novel/chapter section labels
     // must never be interpreted as reading passages.
-    const questionTopic = String(q.topic || q.metadata?.topic || "")
-        .toLowerCase().replace(/_/g, "-").trim();
+    const questionTopic = String(q.topic || q.metadata?.topic || (q.hasPassage ? "comprehension" : ""))
+        .toLowerCase().replace(/[_\s]+/g, "-").trim();
     const normalizedCurrentSubject = String(currentSubject || "").toLowerCase().replace(/[^a-z]/g, "");
     const isEnglishSubject = ["useofenglish", "english", "englishlanguage"].includes(normalizedCurrentSubject);
     const isPassageQuestion =
