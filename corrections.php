@@ -171,6 +171,18 @@
         .q-status-tag.wrong { background: var(--wrong-bg); color: var(--wrong-border); border: 1px solid var(--wrong-border); }
         .q-status-tag.omitted { background: var(--omitted-bg); color: var(--omitted-border); border: 1px solid var(--omitted-border); }
 
+        .correction-explanation { white-space: pre-wrap; line-height: 1.6; color: #334155; background: #f8fafc; border-left: 4px solid var(--green); border-radius: 8px; padding: 14px; margin-top: 18px; }
+        .ai-review-panel { margin-top: 14px; padding: 14px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fbff; }
+        .ai-review-title { margin: 0 0 8px; color: var(--blue); font-size: .95rem; }
+        .ai-review-button { width: 100%; border: 0; border-radius: 8px; padding: 12px 14px; background: var(--blue); color: #fff; font-weight: 700; cursor: pointer; }
+        .ai-review-button:disabled { opacity: .6; cursor: wait; }
+        .ai-review-status { margin: 10px 0 0; color: #475569; font-size: .85rem; line-height: 1.5; }
+        .ai-review-result { margin-top: 12px; padding-top: 12px; border-top: 1px solid #dbe3ec; }
+        .ai-review-answer { font-weight: 700; color: var(--blue); margin-bottom: 8px; }
+        .ai-review-explanation { white-space: pre-wrap; line-height: 1.6; color: #263445; }
+        .ai-option-explanation { margin-top: 8px; padding: 9px; background: #fff; border-radius: 7px; font-size: .9rem; line-height: 1.5; }
+        .ai-review-warning { margin-top: 10px; padding: 10px; border-radius: 7px; background: #fff7ed; color: #9a3412; font-size: .85rem; line-height: 1.5; }
+
         .correction-image-wrap { margin: 0 0 20px; text-align: center; }
         .correction-question-image { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; }
         .q-text { font-size: 1.1rem; line-height: 1.5; margin-bottom: 20px; font-weight: 500; min-height: 60px; color: #333; }
@@ -745,7 +757,28 @@ function renderQuestion() {
         optionsContainer.insertAdjacentElement("afterend", explanationBox);
     }
     explanationBox.textContent = explanation ? String(explanation) :
-        "Answer key shown above. A written explanation is not available in the current question database.";
+        "No saved explanation is available yet. You can request an independent AI explanation below.";
+
+    const aiReviewKey = currentSubject + ":" + currentQIndex;
+    let aiPanel = document.getElementById("ai-review-panel");
+    if (!aiPanel) {
+        aiPanel = document.createElement("section");
+        aiPanel.id = "ai-review-panel";
+        aiPanel.className = "ai-review-panel";
+        explanationBox.insertAdjacentElement("afterend", aiPanel);
+    }
+    aiPanel.innerHTML = '<h3 class="ai-review-title">Independent AI answer check</h3>' +
+        '<button type="button" class="ai-review-button" id="ai-review-button">Check answer & explain with AI</button>' +
+        '<p class="ai-review-status" id="ai-review-status">AI will solve this question independently using its options and any saved comprehension passage. It will not change your stored answer key.</p>' +
+        '<div class="ai-review-result" id="ai-review-result" hidden></div>';
+
+    document.getElementById("ai-review-button").addEventListener("click", () => {
+        requestAIReview(q, currentSubject, currentQIndex);
+    });
+
+    if (aiReviewCache.has(aiReviewKey)) {
+        displayAIReview(aiReviewCache.get(aiReviewKey), aiReviewKey);
+    }
 
     if (window.MathJax && window.MathJax.typesetPromise) {
         window.MathJax.typesetPromise([
@@ -753,6 +786,146 @@ function renderQuestion() {
             document.getElementById('options-list'),
             explanationBox
         ]).catch(err => console.error("MathJax error:", err));
+    }
+}
+
+const AI_EXPLAIN_API = "https://jamb-questions-server.onrender.com/api/ai/explain";
+const aiReviewCache = new Map();
+const aiReviewPending = new Set();
+
+function getReviewPassage(q) {
+    const value = q.passage ?? q.comprehension ?? q.comprehensionPassage ?? q.comprehension_passage ?? "";
+    if (typeof value === "string") return value;
+    if (value && typeof value === "object") {
+        return String(value.text ?? value.content ?? value.passage ?? "");
+    }
+    return "";
+}
+
+function displayAIReview(data, reviewKey) {
+    if (reviewKey !== currentSubject + ":" + currentQIndex) return;
+    const status = document.getElementById("ai-review-status");
+    const resultBox = document.getElementById("ai-review-result");
+    if (!status || !resultBox) return;
+
+    const storedAnswer = getCorrectionAnswer((examData[currentSubject] || [])[currentQIndex]);
+    const aiAnswer = normalizeCorrectionLetter(data.answer);
+    status.textContent = "Independent result received from " +
+        String(data.provider || "AI provider") + (data.model ? " (" + data.model + ")" : "") +
+        ". Confidence: " + Math.round(Number(data.confidence || 0) * 100) + "%.";
+    resultBox.hidden = false;
+    resultBox.replaceChildren();
+
+    const answerLine = document.createElement("div");
+    answerLine.className = "ai-review-answer";
+    answerLine.textContent = "AI suggested answer: " + (aiAnswer || "Not returned");
+    resultBox.appendChild(answerLine);
+
+    const explanation = document.createElement("p");
+    explanation.className = "ai-review-explanation";
+    explanation.textContent = String(data.explanation || "No explanation was returned.");
+    resultBox.appendChild(explanation);
+
+    const optionExplanations = data.optionExplanations && typeof data.optionExplanations === "object"
+        ? data.optionExplanations : {};
+    Object.keys(optionExplanations).forEach(letter => {
+        const item = document.createElement("div");
+        item.className = "ai-option-explanation";
+        item.textContent = String(letter).toUpperCase() + ": " + String(optionExplanations[letter] || "");
+        resultBox.appendChild(item);
+    });
+
+    if (storedAnswer && aiAnswer && storedAnswer !== aiAnswer) {
+        const warning = document.createElement("div");
+        warning.className = "ai-review-warning";
+        warning.textContent = "AI/database answer mismatch: the saved answer key is " +
+            storedAnswer + ", while the AI independently suggests " + aiAnswer +
+            ". This is a review flag, not an automatic correction. Please verify the question against a trusted source.";
+        resultBox.appendChild(warning);
+    } else if (!storedAnswer && aiAnswer) {
+        const note = document.createElement("div");
+        note.className = "ai-review-warning";
+        note.textContent = "This question has no saved answer key. The AI suggestion is provisional and has not been written into the question database.";
+        resultBox.appendChild(note);
+    }
+
+    if (data.reviewReason) {
+        const reason = document.createElement("div");
+        reason.className = "ai-review-warning";
+        reason.textContent = "AI review note: " + String(data.reviewReason);
+        resultBox.appendChild(reason);
+    }
+
+    if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([resultBox]).catch(err => console.error("MathJax error:", err));
+    }
+}
+
+async function requestAIReview(q, subject, questionIndex) {
+    const reviewKey = subject + ":" + questionIndex;
+    const button = document.getElementById("ai-review-button");
+    const status = document.getElementById("ai-review-status");
+    if (aiReviewCache.has(reviewKey)) {
+        displayAIReview(aiReviewCache.get(reviewKey), reviewKey);
+        return;
+    }
+    if (aiReviewPending.has(reviewKey)) return;
+
+    const questionText = q.question || q.text || q.q_text || q.question_text || "";
+    const options = getCorrectionOptions(q).map((text, index) => ({
+        label: optionKeys[index],
+        text: String(text ?? "")
+    })).filter(option => option.text.trim());
+
+    if (!String(questionText).trim()) {
+        if (status) status.textContent = "This saved record has no question text to send for AI review.";
+        return;
+    }
+
+    aiReviewPending.add(reviewKey);
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Checking question...";
+    }
+    if (status) status.textContent = "Connecting to the AI explanation service. This may take a little while if the server is waking up.";
+
+    try {
+        const response = await fetch(AI_EXPLAIN_API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+                question: String(questionText),
+                options,
+                passage: getReviewPassage(q),
+                instruction: String(q.instruction || q.sectionInstruction || ""),
+                subject: String(q.subject || subject || "")
+            })
+        });
+
+        let data = {};
+        try { data = await response.json(); } catch (_) {}
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || ("AI service returned HTTP " + response.status));
+        }
+
+        aiReviewCache.set(reviewKey, data);
+        displayAIReview(data, reviewKey);
+    } catch (error) {
+        console.error("AI correction review failed:", error);
+        if (reviewKey === currentSubject + ":" + currentQIndex && status) {
+            status.textContent = "AI review could not be completed: " + (error.message || "Network error") +
+                ". Your saved answers and corrections have not been changed. Please try again.";
+        }
+    } finally {
+        aiReviewPending.delete(reviewKey);
+        if (reviewKey === currentSubject + ":" + currentQIndex) {
+            const currentButton = document.getElementById("ai-review-button");
+            if (currentButton) {
+                currentButton.disabled = false;
+                currentButton.textContent = aiReviewCache.has(reviewKey)
+                    ? "AI review loaded" : "Try AI review again";
+            }
+        }
     }
 }
 
