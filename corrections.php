@@ -696,7 +696,9 @@ function renderQuestion() {
     const q = qList[currentQIndex];
     if (!q) return;
     const userPick = normalizeCorrectionLetter((userAnswers[currentSubject] || {})[currentQIndex]);
-    const correctPick = getCorrectionAnswer(q);
+    const aiReviewKey = currentSubject + ":" + currentQIndex;
+    const cachedAIResult = aiReviewCache.get(aiReviewKey);
+    const correctPick = cachedAIResult ? normalizeCorrectionLetter(cachedAIResult.answer) : "";
     const options = getCorrectionOptions(q);
 
     document.getElementById('q-idx').innerText = "Question " + (currentQIndex + 1) + " of " + qList.length;
@@ -717,7 +719,7 @@ function renderQuestion() {
 
     const tag = document.getElementById('q-status-tag');
     if (!correctPick) {
-        tag.innerText = "Answer key unavailable";
+        tag.innerText = aiReviewPending.has(aiReviewKey) ? "Jarvis AI is checking" : "Awaiting AI answer";
         tag.className = "q-status-tag omitted";
     } else if (!userPick) {
         tag.innerText = "Omitted";
@@ -765,7 +767,6 @@ function renderQuestion() {
     explanationBox.textContent = explanation ? String(explanation) : "";
     explanationBox.hidden = !explanation;
 
-    const aiReviewKey = currentSubject + ":" + currentQIndex;
     let aiPanel = document.getElementById("ai-review-panel");
     if (!aiPanel) {
         aiPanel = document.createElement("section");
@@ -808,13 +809,44 @@ function getReviewPassage(q) {
     return "";
 }
 
+function refreshAIAnswerMarks(reviewKey, aiAnswer) {
+    if (reviewKey !== currentSubject + ":" + currentQIndex || !aiAnswer) return;
+    const rows = document.querySelectorAll("#options-list .opt-row");
+    const userPick = normalizeCorrectionLetter((userAnswers[currentSubject] || {})[currentQIndex]);
+    rows.forEach((row, index) => {
+        const letter = optionKeys[index];
+        row.classList.remove("is-correct", "is-wrong-pick");
+        row.querySelectorAll(".opt-badge").forEach(node => node.remove());
+        if (letter === aiAnswer) {
+            row.classList.add("is-correct");
+            const badge = document.createElement("span");
+            badge.className = "opt-badge";
+            badge.textContent = "Jarvis AI Answer";
+            const target = row.querySelector("div");
+            if (target) target.appendChild(badge);
+        } else if (letter === userPick) {
+            row.classList.add("is-wrong-pick");
+            const badge = document.createElement("span");
+            badge.className = "opt-badge";
+            badge.textContent = "Your Answer";
+            const target = row.querySelector("div");
+            if (target) target.appendChild(badge);
+        }
+    });
+    const tag = document.getElementById("q-status-tag");
+    if (tag) {
+        tag.innerText = !userPick ? "Omitted" : userPick === aiAnswer ? "Correct" : "Incorrect";
+        tag.className = "q-status-tag " + (!userPick ? "omitted" : userPick === aiAnswer ? "correct" : "wrong");
+    }
+    renderGrid();
+}
+
 function displayAIReview(data, reviewKey) {
     if (reviewKey !== currentSubject + ":" + currentQIndex) return;
     const status = document.getElementById("ai-review-status");
     const resultBox = document.getElementById("ai-review-result");
     if (!status || !resultBox) return;
 
-    const storedAnswer = getCorrectionAnswer((examData[currentSubject] || [])[currentQIndex]);
     const aiAnswer = normalizeCorrectionLetter(data.answer);
     status.innerHTML = '<span aria-hidden="true">✓</span><span>Jarvis AI has finished analysing this question.</span>';
     resultBox.hidden = false;
@@ -822,7 +854,7 @@ function displayAIReview(data, reviewKey) {
 
     const answerLine = document.createElement("div");
     answerLine.className = "ai-review-answer";
-    answerLine.textContent = "AI suggested answer: " + (aiAnswer || "Not returned");
+    answerLine.textContent = "Jarvis AI's independently selected answer: " + (aiAnswer || "Not returned");
     resultBox.appendChild(answerLine);
 
     const explanation = document.createElement("p");
@@ -847,26 +879,8 @@ function displayAIReview(data, reviewKey) {
         resultBox.appendChild(details);
     }
 
-    if (storedAnswer && aiAnswer && storedAnswer !== aiAnswer) {
-        const warning = document.createElement("div");
-        warning.className = "ai-review-warning";
-        warning.textContent = "AI/database answer mismatch: the saved answer key is " +
-            storedAnswer + ", while the AI independently suggests " + aiAnswer +
-            ". This is a review flag, not an automatic correction. Please verify the question against a trusted source.";
-        resultBox.appendChild(warning);
-    } else if (!storedAnswer && aiAnswer) {
-        const note = document.createElement("div");
-        note.className = "ai-review-warning";
-        note.textContent = "This question has no saved answer key. The AI suggestion is provisional and has not been written into the question database.";
-        resultBox.appendChild(note);
-    }
-
-    if (data.reviewReason) {
-        const reason = document.createElement("div");
-        reason.className = "ai-review-warning";
-        reason.textContent = "AI review note: " + String(data.reviewReason);
-        resultBox.appendChild(reason);
-    }
+    // The database key is not shown or used to mark candidate corrections.
+    refreshAIAnswerMarks(reviewKey, aiAnswer);
 
     if (window.MathJax && window.MathJax.typesetPromise) {
         window.MathJax.typesetPromise([resultBox]).catch(err => console.error("MathJax error:", err));
@@ -937,7 +951,9 @@ function renderGrid() {
 
     grid.innerHTML = qList.map((q, i) => {
         const userPick = normalizeCorrectionLetter(subAnswers[i]);
-        const correctPick = getCorrectionAnswer(q);
+        const reviewKey = currentSubject + ":" + i;
+        const cached = aiReviewCache.get(reviewKey);
+        const correctPick = cached ? normalizeCorrectionLetter(cached.answer) : "";
         let statusClass = "grid-omitted";
 
         if (userPick) {
