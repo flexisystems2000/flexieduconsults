@@ -965,7 +965,7 @@ async function fetchSingleSubjectApi(slug, year) {
         // years rather than inventing questions or leaving empty slots.
         if (combined.length < 40) {
             try {
-                const broadResponse = await fetch(`${RENDER_SERVER_URL}/api/questions`, {
+                const broadResponse = await fetchWithTimeout(`${RENDER_SERVER_URL}/api/questions`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
