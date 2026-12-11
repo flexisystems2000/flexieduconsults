@@ -767,17 +767,17 @@ function renderQuestion() {
         aiPanel.className = "ai-review-panel";
         explanationBox.insertAdjacentElement("afterend", aiPanel);
     }
-    aiPanel.innerHTML = '<h3 class="ai-review-title">Independent AI answer check</h3>' +
-        '<button type="button" class="ai-review-button" id="ai-review-button">Check answer & explain with AI</button>' +
-        '<p class="ai-review-status" id="ai-review-status">AI will solve this question independently using its options and any saved comprehension passage. It will not change your stored answer key.</p>' +
+    aiPanel.innerHTML = '<h3 class="ai-review-title">AI-generated answer & explanation</h3>' +
+        '<p class="ai-review-status" id="ai-review-status">Generating an independent answer and explanation for this question...</p>' +
         '<div class="ai-review-result" id="ai-review-result" hidden></div>';
-
-    document.getElementById("ai-review-button").addEventListener("click", () => {
-        requestAIReview(q, currentSubject, currentQIndex);
-    });
 
     if (aiReviewCache.has(aiReviewKey)) {
         displayAIReview(aiReviewCache.get(aiReviewKey), aiReviewKey);
+    } else {
+        // Generate automatically whenever this question is displayed.
+        // The in-memory cache and pending-request set prevent duplicate calls
+        // when the page re-renders or the user navigates back to this question.
+        requestAIReview(q, currentSubject, currentQIndex);
     }
 
     if (window.MathJax && window.MathJax.typesetPromise) {
@@ -918,14 +918,7 @@ async function requestAIReview(q, subject, questionIndex) {
         }
     } finally {
         aiReviewPending.delete(reviewKey);
-        if (reviewKey === currentSubject + ":" + currentQIndex) {
-            const currentButton = document.getElementById("ai-review-button");
-            if (currentButton) {
-                currentButton.disabled = false;
-                currentButton.textContent = aiReviewCache.has(reviewKey)
-                    ? "AI review loaded" : "Try AI review again";
-            }
-        }
+
     }
 }
 
