@@ -1408,8 +1408,10 @@ function renderQuestion() {
     // must never be interpreted as reading passages.
     const questionTopic = String(q.topic || q.metadata?.topic || "")
         .toLowerCase().replace(/_/g, "-").trim();
+    const normalizedCurrentSubject = String(currentSubject || "").toLowerCase().replace(/[^a-z]/g, "");
+    const isEnglishSubject = ["useofenglish", "english", "englishlanguage"].includes(normalizedCurrentSubject);
     const isComprehensionQuestion =
-        currentSubject === "Use Of English" &&
+        isEnglishSubject &&
         questionTopic === "comprehension" &&
         q.hasPassage === true;
     const passageText = isComprehensionQuestion ? String(
