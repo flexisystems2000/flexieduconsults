@@ -222,7 +222,7 @@
 
         <div class="score-circle">
             <span id="final-percent">0%</span>
-            <small>AI-verified score</small>
+            <small>Exam score</small>
         </div>
         <div id="pending-review-notice" hidden style="margin:14px 0;padding:12px;border-radius:9px;background:#fff7ed;color:#92400e;font-size:.88rem;line-height:1.5;text-align:left;"></div>
 
@@ -344,7 +344,7 @@ if (result) {
         const notice = document.getElementById("pending-review-notice");
         if (notice) {
             notice.hidden = false;
-            notice.textContent = Number(result.pendingReview) + " question(s) are awaiting administrator review. Your displayed percentage is calculated only from questions independently marked by Jarvis AI. This result is provisional until the pending questions are reviewed.";
+            notice.textContent = Number(result.pendingReview) + " question(s) are awaiting administrator review. Your displayed percentage is calculated using the database answer key. Any question you disagree with can be submitted for AI review from the Corrections page.";
         }
     } else {
         await saveLeaderboard(result);
