@@ -539,7 +539,8 @@
 </div>
 
 <script>
-let examData = {}, userAnswers = {};
+let examData = {}, userAnswers = {}, aiMarkedAnswers = {}, aiResolvedDetails = {};
+let hasStoredAIMarking = false;
 let currentSubject = "", currentQIndex = 0;
 const optionKeys = ['A', 'B', 'C', 'D', 'E'];
 
@@ -553,6 +554,9 @@ function loadReviewData() {
         // Read from sessionStorage (or fall back to the main examResult bundle)
         examData = JSON.parse(sessionStorage.getItem("examQuestions") || "{}");
         userAnswers = JSON.parse(sessionStorage.getItem("finalAnswers") || "{}");
+        hasStoredAIMarking = sessionStorage.getItem("aiMarkedAnswers") !== null;
+        aiMarkedAnswers = JSON.parse(sessionStorage.getItem("aiMarkedAnswers") || "{}");
+        aiResolvedDetails = JSON.parse(sessionStorage.getItem("aiResolvedDetails") || "{}");
 
         // Fallback check: if direct keys are missing, extract from examResult
         if (Object.keys(examData).length === 0) {
@@ -560,6 +564,9 @@ function loadReviewData() {
             if (savedResult.questions && savedResult.answers) {
                 examData = savedResult.questions;
                 userAnswers = savedResult.answers;
+                aiMarkedAnswers = savedResult.aiMarkedAnswers || {};
+                aiResolvedDetails = savedResult.aiResolvedDetails || {};
+                hasStoredAIMarking = Boolean(savedResult.aiMarkedAnswers);
             }
         }
 
@@ -698,7 +705,9 @@ function renderQuestion() {
     const userPick = normalizeCorrectionLetter((userAnswers[currentSubject] || {})[currentQIndex]);
     const aiReviewKey = currentSubject + ":" + currentQIndex;
     const cachedAIResult = aiReviewCache.get(aiReviewKey);
-    const correctPick = cachedAIResult ? normalizeCorrectionLetter(cachedAIResult.answer) : "";
+    const savedAIAnswer = normalizeCorrectionLetter((aiMarkedAnswers[currentSubject] || {})[currentQIndex]);
+    const correctPick = savedAIAnswer || (cachedAIResult ? normalizeCorrectionLetter(cachedAIResult.answer) : "");
+    const isPendingFromExam = hasStoredAIMarking && !savedAIAnswer;
     const options = getCorrectionOptions(q);
 
     document.getElementById('q-idx').innerText = "Question " + (currentQIndex + 1) + " of " + qList.length;
@@ -719,7 +728,7 @@ function renderQuestion() {
 
     const tag = document.getElementById('q-status-tag');
     if (!correctPick) {
-        tag.innerText = aiReviewPending.has(aiReviewKey) ? "Jarvis AI is checking" : "Awaiting AI answer";
+        tag.innerText = isPendingFromExam ? "Pending admin review" : (aiReviewPending.has(aiReviewKey) ? "Jarvis AI is checking" : "Awaiting AI answer");
         tag.className = "q-status-tag omitted";
     } else if (!userPick) {
         tag.innerText = "Omitted";
@@ -778,12 +787,20 @@ function renderQuestion() {
         '<p class="ai-review-status" id="ai-review-status"><span class="jarvis-spinner" aria-hidden="true"></span><span>Jarvis AI is thinking...</span></p>' +
         '<div class="ai-review-result" id="ai-review-result" hidden></div>';
 
-    if (aiReviewCache.has(aiReviewKey)) {
+    if (hasStoredAIMarking) {
+        if (savedAIAnswer) {
+            const detail = (aiResolvedDetails[currentSubject] || {})[currentQIndex] || {};
+            displayAIReview({ answer: savedAIAnswer, explanation: detail.explanation || "", confidence: detail.confidence, provider: detail.provider, model: detail.model }, aiReviewKey);
+        } else {
+            const status = document.getElementById("ai-review-status");
+            const result = document.getElementById("ai-review-result");
+            if (status) status.textContent = "This question is awaiting administrator review and was not included in your AI-verified score.";
+            if (result) { result.hidden = true; result.replaceChildren(); }
+        }
+    } else if (aiReviewCache.has(aiReviewKey)) {
         displayAIReview(aiReviewCache.get(aiReviewKey), aiReviewKey);
     } else {
-        // Generate automatically whenever this question is displayed.
-        // The in-memory cache and pending-request set prevent duplicate calls
-        // when the page re-renders or the user navigates back to this question.
+        // Older saved exams without AI marking data retain the existing review flow.
         requestAIReview(q, currentSubject, currentQIndex);
     }
 
