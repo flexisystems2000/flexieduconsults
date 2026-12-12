@@ -811,38 +811,6 @@ function getReviewPassage(q) {
     return "";
 }
 
-function refreshAIAnswerMarks(reviewKey, aiAnswer) {
-    if (reviewKey !== currentSubject + ":" + currentQIndex || !aiAnswer) return;
-    const rows = document.querySelectorAll("#options-list .opt-row");
-    const userPick = normalizeCorrectionLetter((userAnswers[currentSubject] || {})[currentQIndex]);
-    rows.forEach((row, index) => {
-        const letter = optionKeys[index];
-        row.classList.remove("is-correct", "is-wrong-pick");
-        row.querySelectorAll(".opt-badge").forEach(node => node.remove());
-        if (letter === aiAnswer) {
-            row.classList.add("is-correct");
-            const badge = document.createElement("span");
-            badge.className = "opt-badge";
-            badge.textContent = "Jarvis AI Answer";
-            const target = row.querySelector("div");
-            if (target) target.appendChild(badge);
-        } else if (letter === userPick) {
-            row.classList.add("is-wrong-pick");
-            const badge = document.createElement("span");
-            badge.className = "opt-badge";
-            badge.textContent = "Your Answer";
-            const target = row.querySelector("div");
-            if (target) target.appendChild(badge);
-        }
-    });
-    const tag = document.getElementById("q-status-tag");
-    if (tag) {
-        tag.innerText = !userPick ? "Omitted" : userPick === aiAnswer ? "Correct" : "Incorrect";
-        tag.className = "q-status-tag " + (!userPick ? "omitted" : userPick === aiAnswer ? "correct" : "wrong");
-    }
-    renderGrid();
-}
-
 function displayAIReview(data, reviewKey) {
     if (reviewKey !== currentSubject + ":" + currentQIndex) return;
     const status = document.getElementById("ai-review-status");
@@ -881,8 +849,10 @@ function displayAIReview(data, reviewKey) {
         resultBox.appendChild(details);
     }
 
-    // The database key is not shown or used to mark candidate corrections.
-    refreshAIAnswerMarks(reviewKey, aiAnswer);
+    const scoreNote = document.createElement("p");
+    scoreNote.className = "ai-review-explanation";
+    scoreNote.textContent = "This review is for guidance only. It does not change your database-marked score.";
+    resultBox.appendChild(scoreNote);
 
     if (window.MathJax && window.MathJax.typesetPromise) {
         window.MathJax.typesetPromise([resultBox]).catch(err => console.error("MathJax error:", err));
@@ -966,9 +936,6 @@ function renderGrid() {
 
     grid.innerHTML = qList.map((q, i) => {
         const userPick = normalizeCorrectionLetter(subAnswers[i]);
-        const reviewKey = currentSubject + ":" + i;
-        const cached = aiReviewCache.get(reviewKey);
-        const savedAnswer = normalizeCorrectionLetter((aiMarkedAnswers[currentSubject] || {})[i]);
         const correctPick = getCorrectionAnswer(q);
         let statusClass = "grid-omitted";
 
