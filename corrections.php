@@ -745,7 +745,7 @@ function renderQuestion() {
     optionsContainer.innerHTML = options.map((optText, i) => {
         const letter = optionKeys[i];
         const isCorrect = letter === correctPick;
-        const isUserWrong = letter === userPick && userPick !== correctPick;
+        const isUserWrong = Boolean(correctPick && letter === userPick && userPick !== correctPick);
         const rowClass = isCorrect ? "is-correct" : (isUserWrong ? "is-wrong-pick" : "");
         const badgeHTML = isCorrect
             ? '<span class="opt-badge">Correct Answer</span>'
@@ -970,11 +970,12 @@ function renderGrid() {
         const userPick = normalizeCorrectionLetter(subAnswers[i]);
         const reviewKey = currentSubject + ":" + i;
         const cached = aiReviewCache.get(reviewKey);
-        const correctPick = cached ? normalizeCorrectionLetter(cached.answer) : "";
+        const savedAnswer = normalizeCorrectionLetter((aiMarkedAnswers[currentSubject] || {})[i]);
+        const correctPick = savedAnswer || (cached ? normalizeCorrectionLetter(cached.answer) : "");
         let statusClass = "grid-omitted";
 
-        if (userPick) {
-            statusClass = (correctPick && userPick === correctPick) ? "grid-correct" : "grid-wrong";
+        if (userPick && correctPick) {
+            statusClass = userPick === correctPick ? "grid-correct" : "grid-wrong";
         }
 
         const isCurrent = (i === currentQIndex) ? "current" : "";
