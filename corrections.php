@@ -909,8 +909,39 @@ async function requestAIReview(q, subject, questionIndex) {
             throw new Error(data.error || ("AI service returned HTTP " + response.status));
         }
 
+        let queueMessage = "";
+        if ((data.needsReview || data.reviewStatus === "pending") && data.reviewPayload) {
+            try {
+                if (typeof window.saveQuestionReviewToQueue !== "function") {
+                    throw new Error("The review queue is not ready.");
+                }
+                await window.saveQuestionReviewToQueue({
+                    ...data.reviewPayload,
+                    question: data.reviewPayload.question || String(questionText),
+                    options: data.reviewPayload.options || options,
+                    passage: getReviewPassage(q),
+                    subject: String(q.subject || subject || ""),
+                    exam: sessionStorage.getItem("examResult") ? (JSON.parse(sessionStorage.getItem("examResult")).exam || "JAMB") : "JAMB",
+                    candidateAnswer: normalizeCorrectionLetter((userAnswers[subject] || {})[questionIndex]) || null,
+                    databaseAnswer: getCorrectionAnswer(q) || null,
+                    aiAnswer: normalizeCorrectionLetter(data.answer) || null,
+                    explanation: data.explanation || "",
+                    imageUrl: q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image || null,
+                    reviewSource: "student_submitted_question"
+                });
+                queueMessage = " This question has also been sent to the administrator for review.";
+            } catch (queueError) {
+                console.error("Could not save student-submitted AI review:", queueError);
+                queueMessage = " AI analysis is available, but the administrator queue could not be reached.";
+            }
+        }
+
         aiReviewCache.set(reviewKey, data);
         displayAIReview(data, reviewKey);
+        if (queueMessage && reviewKey === currentSubject + ":" + currentQIndex) {
+            const currentStatus = document.getElementById("ai-review-status");
+            if (currentStatus) currentStatus.textContent = "Jarvis AI has finished analysing this question." + queueMessage;
+        }
     } catch (error) {
         console.error("AI correction review failed:", error);
         if (reviewKey === currentSubject + ":" + currentQIndex && status) {
@@ -993,5 +1024,44 @@ window.sC = () => {
 
 <link rel="stylesheet" href="/assets/css/christmas-theme.css">
 <script src="/assets/js/christmas-theme.js" defer></script>
+
+<script type="module">
+import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyA0bM6pk1T1peGSS7quvFPEMOMuplnNRNM",
+    authDomain: "waec2026jamb2027.firebaseapp.com",
+    databaseURL: "https://waec2026jamb2027-default-rtdb.firebaseio.com",
+    projectId: "waec2026jamb2027"
+};
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const database = getDatabase(app);
+
+window.saveQuestionReviewToQueue = async (review) => {
+    const user = await new Promise(resolve => {
+        const unsubscribe = onAuthStateChanged(auth, currentUser => {
+            unsubscribe();
+            resolve(currentUser);
+        });
+    });
+    if (!user) throw new Error("Please sign in again before submitting a question for administrator review.");
+    const result = JSON.parse(sessionStorage.getItem("examResult") || "{}");
+    const record = {
+        ...review,
+        status: "pending",
+        createdAt: Date.now(),
+        candidateUid: user.uid,
+        candidateName: user.displayName || result.name || "Candidate",
+        exam: review.exam || result.exam || "JAMB"
+    };
+    const reviewRef = push(ref(database, "aiQuestionReviews"));
+    await set(reviewRef, record);
+    return reviewRef.key;
+};
+</script>
+
 </body>
 </html>
