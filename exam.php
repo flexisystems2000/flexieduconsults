@@ -316,6 +316,13 @@
                 gap: 28px;
             }
         }
+        #ai-marking-overlay{display:none;position:fixed;inset:0;z-index:3000;background:rgba(3,18,32,.88);align-items:center;justify-content:center;padding:20px}
+        #ai-marking-overlay.is-open{display:flex}
+        .ai-marking-card{width:100%;max-width:390px;padding:24px;border-radius:16px;background:#fff;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.28)}
+        .ai-marking-card h2{margin:0 0 10px;color:var(--blue);font-size:1.15rem}
+        .ai-marking-card p{color:#475569;line-height:1.5;font-size:.92rem}
+        .ai-marking-progress{width:100%;height:10px;margin:12px 0;accent-color:var(--green)}
+        .ai-marking-count{color:#64748b;font-size:.8rem}
     </style>
 </head>
 <body>
@@ -471,20 +478,23 @@ window.addEventListener('unhandledrejection', (event) => {
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
   
 const RENDER_SERVER_URL = "https://jamb-questions-server.onrender.com"; 
 
 const firebaseConfig = {
     apiKey: "AIzaSyA0bM6pk1T1peGSS7quvFPEMOMuplnNRNM",
     authDomain: "waec2026jamb2027.firebaseapp.com",
+    databaseURL: "https://waec2026jamb2027-default-rtdb.firebaseio.com",
     projectId: "waec2026jamb2027",
 };
   
-let app, auth;
+let app, auth, database;
 
 try {
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
+    database = getDatabase(app);
     console.log("🟢 Firebase initialized successfully.");
 } catch (err) {
     console.error("🔴 Firebase Initialization Error:", err);
@@ -1746,70 +1756,95 @@ window.switchSubject = (sub) => {
 };
 window.selectOption = (l) => { userAnswers[currentSubject][currentQIndex] = l; updateUI(); };
 
-window.submitExam = async (auto = false) => {
-    if (auto || confirm("Are you sure you want to submit your exam?")) {
-
-        clearInterval(timerInterval);
-
-        let totalCorrect = 0;
-        let totalQ = 0;
-        const subjectScores = {};
-
-        Object.keys(examData).forEach(sub => {
-            let correct = 0;
-
-            examData[sub].forEach((q, i) => {
-                if (userAnswers[sub][i] === q.answer) {
-                    correct++;
-                    totalCorrect++;
-                }
-            });
-
-            totalQ += examData[sub].length;
-
-            subjectScores[sub] = {
-                score: correct,
-                total: examData[sub].length
-            };
-        });
-
-        const finalPercent =
-            totalQ > 0
-                ? Math.round((totalCorrect / totalQ) * 100)
-                : 0;
-
-        const scoreData = {
-            uid: auth.currentUser.uid,
-            name: auth.currentUser.displayName || "Candidate",
-            exam: localStorage.getItem("selectedExamType") || "JAMB",
-            score: totalCorrect,
-            total: totalQ,
-            percentage: finalPercent,
-            speedSec: Math.round((totalDuration - timeLeft) / totalQ),
-            timestamp: Date.now(),
-            subjectScores: subjectScores,
-            answers: userAnswers,
-            questions: examData
-        };
-
-        // Save everything for results.php
-        sessionStorage.setItem(
-            "examResult",
-            JSON.stringify(scoreData)
-        );
-
-        // Keep these if corrections.php still uses them
-        sessionStorage.setItem(
-            "finalAnswers",
-            JSON.stringify(userAnswers)
-        );
-
-        sessionStorage.setItem(
-            "examQuestions",
-            JSON.stringify(examData)
-        );
-
-        window.location.href = "results.php";
+const AI_EXPLAIN_API = RENDER_SERVER_URL + "/api/ai/explain";
+let examSubmissionInProgress = false;
+function normalizeAIAnswer(value) {
+    if (value && typeof value === "object") value = value.answer ?? value.option ?? value.correctAnswer ?? value.correct_answer ?? value.value ?? "";
+    const match = String(value ?? "").trim().match(/^(?:OPTION\s*)?([A-D])(?:[\s.):\-]|$)/i);
+    return match ? match[1].toUpperCase() : "";
+}
+function getQuestionPassageForAI(q) {
+    const value=q.passage??q.comprehension??q.comprehensionPassage??q.comprehension_passage??q.passageText??q.passage_text??q.sectionPassage??q.metadata?.passage??"";
+    if(typeof value==="string")return value;
+    return value&&typeof value==="object"?String(value.text??value.content??value.passage??""):"";
+}
+function getQuestionImageForAI(q){return q.imageUrl||q.image_url||q.image||q.questionImage||q.question_image||null;}
+function updateAIMarkingProgress(done,total,pending){
+    const p=document.getElementById("ai-marking-progress"),c=document.getElementById("ai-marking-count"),m=document.getElementById("ai-marking-message");
+    if(p){p.max=Math.max(total,1);p.value=done;}
+    if(c)c.textContent=done+" of "+total+" questions processed";
+    if(m)m.textContent=pending?"Checking answers independently. Some questions may require an administrator's review.":"Please wait while each question is independently evaluated.";
+}
+function buildLocalPendingReview(q,subject,index,reason,errorText){
+    const options=(Array.isArray(q.options)?q.options:[]).map((v,i)=>({label:["A","B","C","D"][i],text:normalizeOptionText(v)})).filter(o=>o.text);
+    const imageUrl=getQuestionImageForAI(q);
+    return {status:"pending",createdAt:Date.now(),reason:reason||"ai_unavailable",reasons:[reason||"ai_unavailable"],questionId:q.id||q.questionId||null,question:String(q.question||""),options,passage:getQuestionPassageForAI(q),instruction:q.instruction||"",subject:displaySubjectMap[subject]||subject,exam:localStorage.getItem("selectedExamType")||"JAMB",year:q.year||null,source:q.source||null,topic:q.topic||q.metadata?.topic||null,questionNumber:q.questionNumber||index+1,questionIndex:index,candidateAnswer:normalizeAIAnswer((userAnswers[subject]||{})[index])||null,aiAnswer:null,databaseAnswer:normalizeAIAnswer(q.answer)||null,aiExplanation:"",confidence:0,imageUrl,hasImage:Boolean(imageUrl),error:errorText||null};
+}
+async function evaluateExamQuestionWithAI(q,subject,index){
+    const letters=["A","B","C","D"],questionText=String(q.question||q.text||q.q_text||q.question_text||"").trim();
+    const options=(Array.isArray(q.options)?q.options:[]).map((v,i)=>({label:letters[i],text:normalizeOptionText(v)})).filter(o=>o.text);
+    const imageUrl=getQuestionImageForAI(q),candidateAnswer=normalizeAIAnswer((userAnswers[subject]||{})[index]),databaseAnswer=normalizeAIAnswer(q.answer);
+    if(!questionText||options.length<2)return {pending:true,reviewPayload:buildLocalPendingReview(q,subject,index,"ai_answer_unavailable",!questionText?"Question text is missing.":"Not enough answer options were supplied.")};
+    const body={question:questionText,options,passage:getQuestionPassageForAI(q),instruction:String(q.instruction||q.sectionInstruction||""),subject:String(displaySubjectMap[subject]||subject),exam:localStorage.getItem("selectedExamType")||"JAMB",year:q.year||null,source:q.source||q.provider||null,topic:q.topic||q.metadata?.topic||null,questionId:q.id||q.questionId||null,questionNumber:q.questionNumber||index+1,candidateAnswer,databaseAnswer,imageUrl,hasImage:Boolean(imageUrl)};
+    try{
+        const {response,data}=await fetchJsonWithTimeout(AI_EXPLAIN_API,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)},60000);
+        const aiAnswer=normalizeAIAnswer(data?.answer);
+        const needsReview=Boolean(data?.needsReview||data?.reviewStatus==="pending"||imageUrl||!response.ok||!data?.success||!aiAnswer);
+        if(needsReview){
+            const payload=data?.reviewPayload||buildLocalPendingReview(q,subject,index,imageUrl?"image_requires_vision":(!response.ok?"ai_unavailable":"ai_answer_unavailable"),data?.error||(!aiAnswer?"AI did not return a valid A-D answer.":null));
+            return {answer:null,pending:true,reviewPayload:payload};
+        }
+        return {answer:aiAnswer,pending:false,confidence:Number(data.confidence||0),explanation:data.explanation||"",provider:data.provider||null,model:data.model||null};
+    }catch(error){
+        console.error("AI exam marking failed:",subject,index+1,error);
+        return {answer:null,pending:true,reviewPayload:buildLocalPendingReview(q,subject,index,"ai_unavailable",error.message||"AI request failed.")};
+    }
+}
+async function saveAIReviewToQueue(review,subject,index){
+    if(!database)throw new Error("Firebase review database is not initialized.");
+    const q=(examData[subject]||[])[index]||{};
+    const payload={...review,status:"pending",createdAt:Date.now(),subject:review.subject||displaySubjectMap[subject]||subject,exam:review.exam||localStorage.getItem("selectedExamType")||"JAMB",questionIndex:index,questionNumber:review.questionNumber||q.questionNumber||index+1,candidateUid:auth?.currentUser?.uid||null,candidateName:auth?.currentUser?.displayName||"Candidate",candidateAnswer:normalizeAIAnswer((userAnswers[subject]||{})[index])||null,databaseAnswer:normalizeAIAnswer(q.answer)||null,aiAnswer:normalizeAIAnswer(review.aiAnswer)||null,explanation:review.aiExplanation||review.explanation||"",reviewNote:review.error||"",options:Array.isArray(review.options)?review.options:[]};
+    const reviewRef=push(ref(database,"aiQuestionReviews"));await set(reviewRef,payload);return reviewRef.key;
+}
+async function markEntireExamWithAI(){
+    const jobs=[];Object.keys(examData).forEach(subject=>(examData[subject]||[]).forEach((question,index)=>jobs.push({question,subject,index})));
+    const markedAnswers={},resolvedDetails={},pendingReviews=[];let completed=0,cursor=0;
+    Object.keys(examData).forEach(subject=>{markedAnswers[subject]={};resolvedDetails[subject]={};});
+    updateAIMarkingProgress(0,jobs.length,0);
+    const worker=async()=>{while(true){const jobIndex=cursor++;if(jobIndex>=jobs.length)return;const job=jobs[jobIndex],result=await evaluateExamQuestionWithAI(job.question,job.subject,job.index);
+        if(result.pending)pendingReviews.push({subject:job.subject,index:job.index,payload:result.reviewPayload});
+        else{markedAnswers[job.subject][job.index]=result.answer;resolvedDetails[job.subject][job.index]={answer:result.answer,confidence:result.confidence,explanation:result.explanation,provider:result.provider,model:result.model};}
+        completed++;updateAIMarkingProgress(completed,jobs.length,pendingReviews.length);
+    }};
+    await Promise.all(Array.from({length:Math.min(3,jobs.length)},worker));
+    let syncedReviews=0,failedReviewWrites=0;const backup=[];
+    for(const item of pendingReviews){try{await saveAIReviewToQueue(item.payload,item.subject,item.index);syncedReviews++;}
+        catch(error){failedReviewWrites++;console.error("Could not write AI review to Firebase queue:",error);backup.push({...item.payload,subject:displaySubjectMap[item.subject]||item.subject,questionIndex:item.index,candidateUid:auth?.currentUser?.uid||null,candidateName:auth?.currentUser?.displayName||"Candidate",createdAt:Date.now(),queueSyncError:error.message||"Firebase write failed"});}}
+    if(backup.length){try{const existing=JSON.parse(sessionStorage.getItem("aiQuestionReviewBackup")||"[]");sessionStorage.setItem("aiQuestionReviewBackup",JSON.stringify(existing.concat(backup)));}catch(error){console.error("Could not preserve local review backup:",error);}}
+    let score=0,markedTotal=0,presentedTotal=0;const subjectScores={};
+    Object.keys(examData).forEach(subject=>{let subjectCorrect=0,subjectMarked=0;const questions=examData[subject]||[];presentedTotal+=questions.length;
+        questions.forEach((question,index)=>{const answer=normalizeAIAnswer(markedAnswers[subject][index]);if(!answer)return;subjectMarked++;if(normalizeAIAnswer((userAnswers[subject]||{})[index])===answer)subjectCorrect++;});
+        markedTotal+=subjectMarked;score+=subjectCorrect;subjectScores[displaySubjectMap[subject]||subject]={score:subjectCorrect,total:subjectMarked,totalPresented:questions.length,pendingReview:questions.length-subjectMarked};
+    });
+    return {score,total:markedTotal,totalPresented:presentedTotal,pendingReview:pendingReviews.length,percentage:markedTotal?Math.round(score/markedTotal*100):0,subjectScores,markedAnswers,resolvedDetails,reviewQueueSynced:syncedReviews,reviewQueueSyncFailed:failedReviewWrites,pendingReviewBackup:backup.length};
+}
+window.submitExam=async(auto=false)=>{
+    if(examSubmissionInProgress)return;
+    if(!auto&&!confirm("Are you sure you want to submit your exam?"))return;
+    examSubmissionInProgress=true;clearInterval(timerInterval);
+    const overlay=document.getElementById("ai-marking-overlay");
+    if(overlay){overlay.classList.add("is-open");overlay.setAttribute("aria-hidden","false");}
+    document.querySelectorAll(".btn-submit,.btn-prev,.btn-next,.subject-tab").forEach(button=>{button.disabled=true;button.style.opacity="0.65";button.style.pointerEvents="none";});
+    try{
+        const ai=await markEntireExamWithAI();
+        const scoreData={uid:auth.currentUser.uid,name:auth.currentUser.displayName||"Candidate",exam:localStorage.getItem("selectedExamType")||"JAMB",score:ai.score,total:ai.total,totalPresented:ai.totalPresented,pendingReview:ai.pendingReview,percentage:ai.percentage,speedSec:ai.totalPresented?Math.round((totalDuration-Math.max(timeLeft,0))/ai.totalPresented):0,timestamp:Date.now(),subjectScores:ai.subjectScores,answers:userAnswers,questions:examData,markingAuthority:"Jarvis AI",markingStatus:ai.pendingReview?"provisional_pending_review":"complete",aiMarkedAnswers:ai.markedAnswers,aiResolvedDetails:ai.resolvedDetails,reviewQueueSynced:ai.reviewQueueSynced,reviewQueueSyncFailed:ai.reviewQueueSyncFailed,pendingReviewBackup:ai.pendingReviewBackup};
+        sessionStorage.setItem("examResult",JSON.stringify(scoreData));sessionStorage.setItem("finalAnswers",JSON.stringify(userAnswers));sessionStorage.setItem("examQuestions",JSON.stringify(examData));sessionStorage.setItem("aiMarkedAnswers",JSON.stringify(ai.markedAnswers));
+        window.location.href="results.php";
+    }catch(error){
+        console.error("AI marking could not complete:",error);examSubmissionInProgress=false;
+        if(overlay){overlay.classList.remove("is-open");overlay.setAttribute("aria-hidden","true");}
+        document.querySelectorAll(".btn-submit,.btn-prev,.btn-next,.subject-tab").forEach(button=>{button.disabled=false;button.style.opacity="";button.style.pointerEvents="";});
+        alert("AI marking could not be completed. Your answers are still saved on this page. Please check your internet connection and submit again.");
     }
 };
 
@@ -1831,5 +1866,6 @@ window.sC = () => {
 
 <link rel="stylesheet" href="/assets/css/christmas-theme.css">
 <script src="/assets/js/christmas-theme.js" defer></script>
+<div id="ai-marking-overlay" aria-hidden="true" role="status" aria-live="polite"><div class="ai-marking-card"><h2>AI is marking your exam</h2><p id="ai-marking-message">Please wait while each question is independently evaluated.</p><progress id="ai-marking-progress" class="ai-marking-progress" max="1" value="0"></progress><div id="ai-marking-count" class="ai-marking-count">Preparing questions…</div></div></div>
 </body>
 </html>
