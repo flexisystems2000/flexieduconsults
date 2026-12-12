@@ -222,8 +222,9 @@
 
         <div class="score-circle">
             <span id="final-percent">0%</span>
-            <small>Score</small>
+            <small>AI-verified score</small>
         </div>
+        <div id="pending-review-notice" hidden style="margin:14px 0;padding:12px;border-radius:9px;background:#fff7ed;color:#92400e;font-size:.88rem;line-height:1.5;text-align:left;"></div>
 
         <table class="score-table">
             <thead>
@@ -339,7 +340,15 @@
 
 if (result) {
     sessionStorage.removeItem("examResult");
-    await saveLeaderboard(result);
+    if (Number(result.pendingReview || 0) > 0) {
+        const notice = document.getElementById("pending-review-notice");
+        if (notice) {
+            notice.hidden = false;
+            notice.textContent = Number(result.pendingReview) + " question(s) are awaiting administrator review. Your displayed percentage is calculated only from questions independently marked by Jarvis AI. This result is provisional until the pending questions are reviewed.";
+        }
+    } else {
+        await saveLeaderboard(result);
+    }
 }
 
 loadLeaderboard();
@@ -365,6 +374,12 @@ if (!result) {
 
     document.getElementById("final-percent").innerText =
         `${result.percentage}%`;
+
+    const pendingNotice = document.getElementById("pending-review-notice");
+    if (pendingNotice && Number(result.pendingReview || 0) > 0) {
+        pendingNotice.hidden = false;
+        pendingNotice.textContent = Number(result.pendingReview) + " question(s) are awaiting administrator review. Your displayed percentage is calculated only from questions independently marked by Jarvis AI. This result is provisional until the pending questions are reviewed.";
+    }
 
     let rows = "";
 
