@@ -919,12 +919,14 @@ async function fetchFlexiLocalQuestions(slug, year) {
 // requests at 100, which is enough to retrieve the complete current comprehension set.
 async function fetchJambTopicQuestions(slug, topic, count = 100, year = null, subtopic = null) {
     const isEnglish = /english/i.test(String(slug));
-    const subjects = isEnglish ? ["Use of English", "English Language", "english-language"] : [slug];
+    // StarHub stores this subject as the exact slug "english-language".
+    // Query it first so the server does not waste requests on non-matching aliases.
+    const subjects = isEnglish ? ["english-language", "Use of English", "English Language"] : [slug];
     const merged = [];
     const seen = new Set();
     const max = Math.min(Math.max(Number(count) || 100, 1), 100);
 
-    for (const subject of [...subjects, null]) {
+    for (const subject of subjects) {
         try {
             const params = new URLSearchParams({ exam: "JAMB", topic, limit: String(max), page: "1" });
             if (subject) params.set("subject", subject);
@@ -947,6 +949,8 @@ async function fetchJambTopicQuestions(slug, topic, count = 100, year = null, su
                     merged.push(question);
                 }
             }
+            // Passage queries should stop as soon as the canonical StarHub
+            // subject has returned enough records; aliases are only fallbacks.
             if (merged.length >= max) break;
         } catch (error) {
             console.warn("JAMB topic fetch failed for " + (subject || "all subjects") + "/" + topic + ":", error);
