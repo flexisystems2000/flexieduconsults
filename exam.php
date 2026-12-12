@@ -1838,7 +1838,7 @@ window.submitExam=async(auto=false)=>{
     try{
         const ai=await markEntireExamWithAI();
         const scoreData={uid:auth.currentUser.uid,name:auth.currentUser.displayName||"Candidate",exam:localStorage.getItem("selectedExamType")||"JAMB",score:ai.score,total:ai.total,totalPresented:ai.totalPresented,pendingReview:ai.pendingReview,percentage:ai.percentage,speedSec:ai.totalPresented?Math.round((totalDuration-Math.max(timeLeft,0))/ai.totalPresented):0,timestamp:Date.now(),subjectScores:ai.subjectScores,answers:userAnswers,questions:examData,markingAuthority:"Jarvis AI",markingStatus:ai.pendingReview?"provisional_pending_review":"complete",aiMarkedAnswers:ai.markedAnswers,aiResolvedDetails:ai.resolvedDetails,reviewQueueSynced:ai.reviewQueueSynced,reviewQueueSyncFailed:ai.reviewQueueSyncFailed,pendingReviewBackup:ai.pendingReviewBackup};
-        sessionStorage.setItem("examResult",JSON.stringify(scoreData));sessionStorage.setItem("finalAnswers",JSON.stringify(userAnswers));sessionStorage.setItem("examQuestions",JSON.stringify(examData));sessionStorage.setItem("aiMarkedAnswers",JSON.stringify(ai.markedAnswers));
+        sessionStorage.setItem("examResult",JSON.stringify(scoreData));sessionStorage.setItem("finalAnswers",JSON.stringify(userAnswers));sessionStorage.setItem("examQuestions",JSON.stringify(examData));sessionStorage.setItem("aiMarkedAnswers",JSON.stringify(ai.markedAnswers));sessionStorage.setItem("aiResolvedDetails",JSON.stringify(ai.resolvedDetails));
         window.location.href="results.php";
     }catch(error){
         console.error("AI marking could not complete:",error);examSubmissionInProgress=false;
