@@ -704,10 +704,7 @@ function renderQuestion() {
     if (!q) return;
     const userPick = normalizeCorrectionLetter((userAnswers[currentSubject] || {})[currentQIndex]);
     const aiReviewKey = currentSubject + ":" + currentQIndex;
-    const cachedAIResult = aiReviewCache.get(aiReviewKey);
-    const savedAIAnswer = normalizeCorrectionLetter((aiMarkedAnswers[currentSubject] || {})[currentQIndex]);
-    const correctPick = savedAIAnswer || (cachedAIResult ? normalizeCorrectionLetter(cachedAIResult.answer) : "");
-    const isPendingFromExam = hasStoredAIMarking && !savedAIAnswer;
+    const correctPick = getCorrectionAnswer(q);
     const options = getCorrectionOptions(q);
 
     document.getElementById('q-idx').innerText = "Question " + (currentQIndex + 1) + " of " + qList.length;
@@ -728,7 +725,7 @@ function renderQuestion() {
 
     const tag = document.getElementById('q-status-tag');
     if (!correctPick) {
-        tag.innerText = isPendingFromExam ? "Pending admin review" : (aiReviewPending.has(aiReviewKey) ? "Jarvis AI is checking" : "Awaiting AI answer");
+        tag.innerText = "Database answer unavailable";
         tag.className = "q-status-tag omitted";
     } else if (!userPick) {
         tag.innerText = "Omitted";
@@ -783,25 +780,13 @@ function renderQuestion() {
         aiPanel.className = "ai-review-panel";
         explanationBox.insertAdjacentElement("afterend", aiPanel);
     }
-    aiPanel.innerHTML = '<div class="ai-review-heading"><div class="jarvis-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l1.7 5.5 5.5 1.7-5.5 1.7-1.7 5.5-1.7-5.5-5.5-1.7 5.5-1.7L12 2.8z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg></div><div><h3 class="ai-review-title">Jarvis AI</h3><p class="ai-review-subtitle">Independent question analysis</p></div></div>' +
-        '<p class="ai-review-status" id="ai-review-status"><span class="jarvis-spinner" aria-hidden="true"></span><span>Jarvis AI is thinking...</span></p>' +
+    aiPanel.innerHTML = '<div class="ai-review-heading"><div class="jarvis-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l1.7 5.5 5.5 1.7-5.5 1.7-1.7-5.5-1.7-5.5-5.5-1.7 5.5-1.7L12 2.8z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8.8-2.2z"/></svg></div><div><h3 class="ai-review-title">Jarvis AI</h3><p class="ai-review-subtitle">Independent question analysis</p></div></div>' +
+        '<button type="button" class="ai-review-submit" id="submit-question-review" onclick="submitCurrentQuestionForReview()">Submit question for review</button>' +
+        '<p class="ai-review-status" id="ai-review-status">Ask Jarvis AI to independently analyse this question and explain its answer.</p>' +
         '<div class="ai-review-result" id="ai-review-result" hidden></div>';
 
-    if (hasStoredAIMarking) {
-        if (savedAIAnswer) {
-            const detail = (aiResolvedDetails[currentSubject] || {})[currentQIndex] || {};
-            displayAIReview({ answer: savedAIAnswer, explanation: detail.explanation || "", confidence: detail.confidence, provider: detail.provider, model: detail.model }, aiReviewKey);
-        } else {
-            const status = document.getElementById("ai-review-status");
-            const result = document.getElementById("ai-review-result");
-            if (status) status.textContent = "This question is awaiting administrator review and was not included in your AI-verified score.";
-            if (result) { result.hidden = true; result.replaceChildren(); }
-        }
-    } else if (aiReviewCache.has(aiReviewKey)) {
+    if (aiReviewCache.has(aiReviewKey)) {
         displayAIReview(aiReviewCache.get(aiReviewKey), aiReviewKey);
-    } else {
-        // Older saved exams without AI marking data retain the existing review flow.
-        requestAIReview(q, currentSubject, currentQIndex);
     }
 
     if (window.MathJax && window.MathJax.typesetPromise) {
@@ -937,7 +922,14 @@ async function requestAIReview(q, subject, questionIndex) {
                 passage: getReviewPassage(q),
                 instruction: String(q.instruction || q.sectionInstruction || ""),
                 subject: String(q.subject || subject || ""),
-                imageUrl: q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image || null
+                candidateAnswer: normalizeCorrectionLetter((userAnswers[subject] || {})[questionIndex]) || null,
+                databaseAnswer: getCorrectionAnswer(q) || null,
+                year: q.year || null,
+                source: q.source || q.provider || null,
+                topic: q.topic || q.metadata?.topic || null,
+                questionNumber: q.questionNumber || questionIndex + 1,
+                imageUrl: q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image || null,
+                hasImage: Boolean(q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image)
             })
         });
 
@@ -961,6 +953,12 @@ async function requestAIReview(q, subject, questionIndex) {
     }
 }
 
+window.submitCurrentQuestionForReview = () => {
+    const q = (examData[currentSubject] || [])[currentQIndex];
+    if (!q) return;
+    requestAIReview(q, currentSubject, currentQIndex);
+};
+
 function renderGrid() {
     const qList = examData[currentSubject] || [];
     const subAnswers = userAnswers[currentSubject] || {};
@@ -971,7 +969,7 @@ function renderGrid() {
         const reviewKey = currentSubject + ":" + i;
         const cached = aiReviewCache.get(reviewKey);
         const savedAnswer = normalizeCorrectionLetter((aiMarkedAnswers[currentSubject] || {})[i]);
-        const correctPick = savedAnswer || (cached ? normalizeCorrectionLetter(cached.answer) : "");
+        const correctPick = getCorrectionAnswer(q);
         let statusClass = "grid-omitted";
 
         if (userPick && correctPick) {
