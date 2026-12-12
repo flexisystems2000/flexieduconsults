@@ -172,7 +172,7 @@
         .q-status-tag.omitted { background: var(--omitted-bg); color: var(--omitted-border); border: 1px solid var(--omitted-border); }
 
         .correction-explanation { white-space: pre-wrap; line-height: 1.6; color: #334155; background: #f8fafc; border-left: 4px solid var(--green); border-radius: 8px; padding: 14px; margin-top: 18px; }
-        .ai-review-panel { margin-top: 14px; padding: 15px; border: 1px solid #cbd5e1; border-radius: 14px; background: linear-gradient(145deg,#f8fbff,#eef5ff); }
+        .ai-review-submit { width:100%; margin:8px 0 2px; padding:12px 14px; border:0; border-radius:9px; background:#075985; color:#fff; font-weight:700; font-size:.9rem; cursor:pointer; }\n        .ai-review-submit:disabled { opacity:.6; cursor:wait; }\n        .ai-review-panel { margin-top: 14px; padding: 15px; border: 1px solid #cbd5e1; border-radius: 14px; background: linear-gradient(145deg,#f8fbff,#eef5ff); }
         .ai-review-heading { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
         .jarvis-mark { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; border-radius:11px; color:#fff; background:linear-gradient(145deg,#073b70,#1686bd); box-shadow:0 3px 12px #0b5b9333; }
         .jarvis-mark svg { width:22px; height:22px; }
