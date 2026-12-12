@@ -1141,7 +1141,7 @@ async function fetchQuestionsFromProxy(subjectName) {
             q.passage || q.comprehension || q.comprehensionPassage ||
             q.comprehension_passage || q.passageText || q.passage_text ||
             q.sectionPassage || q.metadata?.passage ||
-            (String(q.section || "").trim().length > 200 ? q.section : "") || ""
+            (String(q.section || "").trim().length > 100 ? q.section : "") || ""
         ).trim();
         const orderQuestions = rows => rows.slice().sort((a, b) =>
             Number(a.questionNumber || a.question_number || a.number || 0) -
@@ -1450,10 +1450,10 @@ function normalizeQuestions(rawQuestions) {
         const rawQuestion = q.question || q.text || q.q_text || q.question_text || q.section || "No question text provided.";
         const inline = splitInlinePassageQuestion(rawQuestion, q.instruction || q.sectionInstruction || q.metadata?.instruction || "");
         const sectionText = String(q.section || q.sectionPassage || "").trim();
-        const explicitPassage = q.passage || q.comprehension || q.comprehensionPassage || q.comprehension_passage || q.passageText || q.passage_text || q.sectionPassage || q.metadata?.passage || (sectionText.length > 200 ? sectionText : null);
+        const explicitPassage = q.passage || q.comprehension || q.comprehensionPassage || q.comprehension_passage || q.passageText || q.passage_text || q.sectionPassage || q.metadata?.passage || (sectionText.length > 100 ? sectionText : null);
         const passage = explicitPassage || inline.passage || null;
         const subtopic = q.subtopic || q.metadata?.subtopic || "";
-        const topic = q.topic || q.topicName || q.metadata?.topic || q.sectionType || (/cloze/i.test(String(subtopic)) ? "cloze" : inline.kind) || "";
+        const topic = q.topic || q.topicName || q.metadata?.topic || q.sectionType || (/cloze/i.test(String(subtopic)) ? "comprehension" : inline.kind) || "";
         return {
             ...q,
             question: inline.passage ? inline.question : rawQuestion,
