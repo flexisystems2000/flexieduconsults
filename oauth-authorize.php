@@ -1,7 +1,16 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/includes/oauth-server.php';
-if($_SERVER['REQUEST_METHOD']!=='POST')fo_json(['error'=>'invalid_request'],405);
+
+// OAuth browser authorization entry point used by ChatGPT and other OAuth clients.
+// The existing connect.php page handles Firebase sign-in and explicit user consent.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    $query = $_SERVER['QUERY_STRING'] ?? '';
+    if ($query === '') fo_json(['error'=>'invalid_request','error_description'=>'Missing OAuth authorization parameters.'],400);
+    header('Location: /connect.php?'.$query,302);
+    exit;
+}
+if(($_SERVER['REQUEST_METHOD'] ?? '')!=='POST')fo_json(['error'=>'invalid_request'],405);
 try{
  $user=fo_verify_firebase_user(fo_bearer());$b=fo_body();
  $id=(string)($b['client_id']??'');$client=fo_require_client($id);
