@@ -104,7 +104,7 @@ function fo_fs_create(string $path,array $fields): array {
 function fo_fs_set(string $path,array $fields): array {
     $encoded=[];foreach($fields as $k=>$v)$encoded[$k]=fo_fs_value($v);
     $mask=[];foreach(array_keys($fields) as $k)$mask[]='updateMask.fieldPaths='.$k;
-    $url=fo_firestore_url($path).'?'.implode('&',array_map('rawurlencode',$mask));
+    $url=fo_firestore_url($path).'?'.implode('&',array_map(fn($k)=>'updateMask.fieldPaths='.rawurlencode($k),array_keys($fields)));
     $headers=['Authorization: Bearer '.fo_google_access_token(),'Content-Type: application/json','Accept: application/json'];
     $ctx=stream_context_create(['http'=>['method'=>'PATCH','header'=>implode("\r\n",$headers),'content'=>json_encode(['fields'=>$encoded]),'timeout'=>20,'ignore_errors'=>true]]);
     $raw=@file_get_contents($url,false,$ctx);$line=$http_response_header[0] ?? '';preg_match('/\s(\d{3})\s/',$line,$m);$status=(int)($m[1]??0);
