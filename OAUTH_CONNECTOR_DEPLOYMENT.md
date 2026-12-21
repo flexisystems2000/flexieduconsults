@@ -54,3 +54,35 @@ The Agent exchanges the code at `/oauth-token.php` using the original redirect U
 ## Deployment caution
 
 The public website repository contains PHP and must be deployed to a PHP-capable host. The existing Render service previously inspected was configured as Node.js; do not deploy these PHP files to that Node service without a deliberate runtime migration. Updating GitHub does not itself deploy the PHP website unless its configured host is connected to this repository.
+
+## ChatGPT custom MCP connector
+
+The same PHP website now includes the planned MCP integration (no separate subdomain or database):
+
+- MCP Streamable HTTP endpoint: https://flexieduconsult.com.ng/mcp
+- OAuth authorization endpoint: https://flexieduconsult.com.ng/oauth-authorize
+- OAuth token endpoint: https://flexieduconsult.com.ng/oauth-token
+- OAuth authorization-server metadata: https://flexieduconsult.com.ng/.well-known/oauth-authorization-server
+- Protected-resource metadata: https://flexieduconsult.com.ng/.well-known/oauth-protected-resource/mcp
+
+The MCP endpoint exposes three read-only tools:
+- get_my_profile — requires profile:read
+- get_my_results — requires results:read
+- get_my_cbt_attempts — requires attempts:read
+
+All tools are bound to the Firebase UID inside the FEC access token. They do not accept a student UID or arbitrary student identifier, so a connected Agent cannot use these tools to query another student's record. MCP access tokens are checked for expiry, revocation, scope and (when supplied by the OAuth client) resource binding.
+
+### ChatGPT setup (after deployment)
+
+1. Deploy this branch to the existing PHP host for flexieduconsult.com.ng. GitHub commits alone do not publish the PHP endpoints.
+2. Open the ChatGPT custom MCP plugin setup and set the server URL to https://flexieduconsult.com.ng/mcp, with OAuth authentication.
+3. Open Advanced OAuth settings and use the discovered metadata or enter the authorization and token URLs above. Use Authorization Code with PKCE S256.
+4. Copy the exact redirect/callback URL shown by ChatGPT. Register a dedicated FEC platform for ChatGPT in the F.E.CAdminpanel, with that exact callback URL and only the required read scopes. Do not reuse a third-party Agent's client registration.
+5. Enter the resulting client ID (and client secret only if you registered a confidential client) into ChatGPT's OAuth setup. Complete the student sign-in and consent flow.
+6. Test profile, results and CBT attempts using a test student account first.
+
+The FEC platform registration must be configured with the exact callback URL supplied by ChatGPT. Do not guess or manually invent the callback URL. The metadata does not advertise Dynamic Client Registration; use ChatGPT's manual client setup if that is the available option.
+
+The MCP endpoint is read-only. No tool can edit student records, change marks, or access another student's UID. The service-account private key remains exclusively in the PHP host environment.
+
+Runtime requirement: this code uses PHP 8.1+ language features. Verify the production PHP host is at least PHP 8.1 before deploying.
