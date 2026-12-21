@@ -127,6 +127,30 @@ function fo_fs(string $method,string $path,?array $payload=null,array $query=[])
         $detail=is_array($errorData) ? (string)($errorData['error']['message'] ?? '') : '';
         if($detail==='') $detail='No additional error details were returned.';
         if(strlen($detail)>500) $detail=substr($detail,0,500);
+
+        // Log safe diagnostics for the hosting provider. Never log bearer tokens,
+        // student UIDs, email addresses, or raw Firestore request bodies.
+        $diagnostic=[
+            'event'=>'firestore_request_failed',
+            'method'=>$method,
+            'path'=>$path,
+            'http_status'=>$status,
+            'google_error_code'=>is_array($errorData) ? ($errorData['error']['code'] ?? null) : null,
+            'google_error_status'=>is_array($errorData) ? ($errorData['error']['status'] ?? null) : null,
+            'google_error_message'=>$detail
+        ];
+        if($path===':runQuery' && is_array($payload['structuredQuery'] ?? null)) {
+            $sq=$payload['structuredQuery'];
+            $diagnostic['query_shape']=[
+                'collection'=>$sq['from'][0]['collectionId'] ?? null,
+                'filter_field'=>$sq['where']['fieldFilter']['field']['fieldPath'] ?? null,
+                'filter_operator'=>$sq['where']['fieldFilter']['op'] ?? null,
+                'order_field'=>$sq['orderBy'][0]['field']['fieldPath'] ?? null,
+                'order_direction'=>$sq['orderBy'][0]['direction'] ?? null,
+                'limit'=>$sq['limit'] ?? null
+            ];
+        }
+        error_log('[FEC_FIRESTORE] '.json_encode($diagnostic,JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE));
         throw new RuntimeException('Firestore request failed (HTTP '.$status.'): '.$detail);
     }
     return is_string($raw)&&$raw!=='' ? (json_decode($raw,true) ?: []) : [];
