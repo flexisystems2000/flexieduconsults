@@ -53,7 +53,7 @@ async function loadClient(){
  if(client.logo_url){const img=document.createElement('img');img.src=client.logo_url;img.alt=client.name+' logo';logo.append(img);}else{const span=document.createElement('span');span.className='initials';span.textContent=client.name.slice(0,2).toUpperCase();logo.append(span);}
  const descriptions={'profile:read':'Read your basic Flexi account profile.','results:read':'Read your own CBT results and final scores.'};
  const ul=document.getElementById('scope-list');ul.innerHTML='';requested.forEach(s=>{const li=document.createElement('li');li.textContent=descriptions[s]||s;ul.append(li);});
- valid=true;
+ valid=true;if(user)button.disabled=false;
 }
 button.addEventListener('click',async()=>{
  if(!user||!valid)return;button.disabled=true;button.textContent='Connecting…';
