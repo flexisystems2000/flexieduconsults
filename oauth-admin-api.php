@@ -24,7 +24,9 @@ try {
   fo_json(['client_id'=>$clientId,'client_secret'=>$secret,'warning'=>'Copy the client secret now. It will not be shown again.']);
  }
  if($action==='set_active'){
-  $id=(string)($b['client_id']??'');$active=(bool)($b['active']??false);fo_require_client($id);
+  $id=(string)($b['client_id']??'');$active=(bool)($b['active']??false);
+  if(!preg_match('/^[A-Za-z0-9_-]{20,100}$/',$id))throw new RuntimeException('Invalid client_id.');
+  $existing=fo_fs_get('oauthClients/'.$id);if(empty($existing['fields']))throw new RuntimeException('Platform not found.');
   fo_fs_set('oauthClients/'.$id,['active'=>$active,'updated_at'=>gmdate('c'),'updated_by'=>$user['uid']]);
   fo_json(['success'=>true]);
  }
