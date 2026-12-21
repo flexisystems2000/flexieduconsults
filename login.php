@@ -642,7 +642,7 @@
                 await updateProfile(res.user, { displayName: name });
                 await ensureUserProfile(res.user);
 
-                window.location.href = "index.php";
+                window.location.replace(getPostLoginDestination());
             }
             else if (currentView === "forgot") {
                 if (resetStep === 1) {
