@@ -240,7 +240,7 @@ $books = [
     [
         'slug' => 'wounds_to_wings',
         'json' => 'wounds_to_wings.json',
-        'cover' => 'wounds-to-wings.jpg'
+        'cover' => 'https://i.postimg.cc/KjPmJ8np/images-(86).jpg'
     ],
 
     [
@@ -647,11 +647,13 @@ function bookUrl(
 
 function coverUrl(array $book): string
 {
-    return
-        '/literature/assets/' .
-        rawurlencode(
-            (string)($book['cover'] ?? '')
-        );
+    $cover = trim((string)($book['cover'] ?? ''));
+
+    if (preg_match('~^https?://~i', $cover)) {
+        return $cover;
+    }
+
+    return '/literature/assets/' . rawurlencode($cover);
 }
 
 
@@ -695,7 +697,9 @@ if ($isDetailPage && $currentBook !== null) {
 }
 
 $ogImageUrl = $isDetailPage && $currentBook !== null
-    ? 'https://www.flexieduconsult.com.ng' . coverUrl($currentBook)
+    ? (preg_match('~^https?://~i', coverUrl($currentBook))
+        ? coverUrl($currentBook)
+        : 'https://www.flexieduconsult.com.ng' . coverUrl($currentBook))
     : 'https://i.postimg.cc/0Qm3PLw5/1771700279759-2.jpg';
 
 $ogImageType = 'image/jpeg';
