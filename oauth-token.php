@@ -15,6 +15,8 @@ try{
  if(!preg_match('/^[A-Za-z0-9._~-]{43,128}$/',$verifier))throw new RuntimeException('Invalid PKCE code_verifier.');
  $docPath='oauthCodes/'.hash('sha256',$code);$doc=fo_fs_get($docPath);$f=fo_fs_decode($doc['fields']??[]);
  if(!$f||!empty($f['consumed'])||($f['client_id']??'')!==$id||($f['redirect_uri']??'')!==$redirect||(int)($f['expires_at']??0)<time())throw new RuntimeException('Authorization code is invalid, expired, or already used.');
+ $requestedResource=(string)($b['resource']??'');$codeResource=(string)($f['resource']??'');
+ if($codeResource!=='' && $requestedResource!==$codeResource)throw new RuntimeException('OAuth resource mismatch.');
  $challenge=fo_b64u(hash('sha256',$verifier,true));if(!hash_equals((string)$f['code_challenge'],$challenge))throw new RuntimeException('PKCE verification failed.');
  // Firestore updateTime precondition makes a code single-use under concurrent exchanges.
  $fields=['consumed'=>true,'consumed_at'=>time()];
@@ -24,6 +26,6 @@ try{
  $ctx=stream_context_create(['http'=>['method'=>'PATCH','header'=>implode("\r\n",$headers),'content'=>json_encode(['fields'=>$encoded]),'timeout'=>20,'ignore_errors'=>true]]);
  $raw=@file_get_contents($url,false,$ctx);$line=$http_response_header[0]??'';if(!preg_match('/\s2\d\d\s/',$line))throw new RuntimeException('Authorization code has already been exchanged.');
  $access=fo_random(32);$expires=3600;
- fo_fs_create('oauthTokens/'.hash('sha256',$access),['client_id'=>$id,'uid'=>$f['uid'],'scopes'=>$f['scopes'],'created_at'=>time(),'expires_at'=>time()+$expires,'revoked'=>false]);
+ fo_fs_create('oauthTokens/'.hash('sha256',$access),['client_id'=>$id,'uid'=>$f['uid'],'scopes'=>$f['scopes'],'resource'=>$codeResource,'created_at'=>time(),'expires_at'=>time()+$expires,'revoked'=>false]);
  fo_json(['access_token'=>$access,'token_type'=>'Bearer','expires_in'=>$expires,'scope'=>implode(' ',$f['scopes'])]);
 }catch(Throwable $e){fo_json(['error'=>'invalid_grant','error_description'=>$e->getMessage()],400);}
