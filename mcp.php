@@ -136,6 +136,13 @@ try {
     mcp_result($id,['content'=>[['type'=>'text','text'=>$encoded]],'structuredContent'=>$data,'isError'=>false]);
 } catch(Throwable $e) {
     $message=$e->getMessage();
-    $code=(str_contains($message,'permission')||str_contains($message,'granted'))?-32003:-32001;
+    if (str_contains($message,'bearer token') || str_contains($message,'access token') || str_contains($message,'different resource')) {
+        header('WWW-Authenticate: Bearer resource_metadata="https://flexieduconsult.com.ng/.well-known/oauth-protected-resource/mcp"');
+        mcp_reply(['error'=>'invalid_token','error_description'=>'Connect or reconnect your Flexi Educational Consult account.'],401);
+    }
+    if (str_contains($message,'permission') || str_contains($message,'granted')) {
+        header('WWW-Authenticate: Bearer error="insufficient_scope"');
+        mcp_reply(['error'=>'insufficient_scope','error_description'=>$message],403);
+    }
     mcp_result($id,['content'=>[['type'=>'text','text'=>$message]],'isError'=>true]);
 }
