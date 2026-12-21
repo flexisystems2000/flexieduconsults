@@ -7,6 +7,7 @@ echo json_encode([
  'issuer'=>$base,
  'authorization_endpoint'=>$base.'/oauth-authorize',
  'token_endpoint'=>$base.'/oauth-token',
+ 'registration_endpoint'=>$base.'/oauth-register',
  'response_types_supported'=>['code'],
  'client_id_metadata_document_supported'=>true,
  'token_endpoint_auth_methods_supported'=>['none','client_secret_post'],
