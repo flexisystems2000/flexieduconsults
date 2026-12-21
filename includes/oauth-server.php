@@ -123,18 +123,34 @@ function fo_fs(string $method,string $path,?array $payload=null,array $query=[])
     $raw=@file_get_contents($url,false,$ctx);$line=$http_response_header[0] ?? '';preg_match('/\s(\d{3})\s/',$line,$m);$status=(int)($m[1] ?? 0);
     if($status===404) return [];
     if($status<200||$status>=300) {
-        $errorData=is_string($raw) ? json_decode($raw,true) : null;
+        $responseIsString=is_string($raw);
+        $responseBody=$responseIsString ? $raw : '';
+        $errorData=$responseIsString ? json_decode($responseBody,true) : null;
+        $jsonError=$responseIsString ? json_last_error_msg() : 'response body unavailable';
         $detail=is_array($errorData) ? (string)($errorData['error']['message'] ?? '') : '';
         if($detail==='') $detail='No additional error details were returned.';
         if(strlen($detail)>500) $detail=substr($detail,0,500);
+        $responseContentType=null;
+        $responseHeaderCount=0;
+        foreach(($http_response_header ?? []) as $responseHeader) {
+            $responseHeaderCount++;
+            if(stripos($responseHeader,'Content-Type:')===0) {
+                $responseContentType=trim(substr($responseHeader,13));
+            }
+        }
 
-        // Log safe diagnostics for the hosting provider. Never log bearer tokens,
-        // student UIDs, email addresses, or raw Firestore request bodies.
+        // Log transport diagnostics only. Never log response bodies, bearer tokens,
+        // student UIDs, email addresses, service-account data, or request payloads.
         $diagnostic=[
             'event'=>'firestore_request_failed',
             'method'=>$method,
             'path'=>$path,
             'http_status'=>$status,
+            'response_is_string'=>$responseIsString,
+            'response_body_bytes'=>strlen($responseBody),
+            'response_content_type'=>$responseContentType,
+            'response_header_count'=>$responseHeaderCount,
+            'response_json_error'=>$jsonError,
             'google_error_code'=>is_array($errorData) ? ($errorData['error']['code'] ?? null) : null,
             'google_error_status'=>is_array($errorData) ? ($errorData['error']['status'] ?? null) : null,
             'google_error_message'=>$detail
