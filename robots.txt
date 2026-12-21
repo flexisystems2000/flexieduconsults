@@ -1,8 +1,7 @@
 User-agent: *
 Allow: /
 
-# Private integration authorization routes — do not crawl
-Disallow: /connect
+# Keep the consent page crawlable so search engines can read its noindex header.
 Disallow: /oauth/
 Disallow: /api/oauth/
 
