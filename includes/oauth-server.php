@@ -13,7 +13,10 @@ const FLEXI_OAUTH_SCOPES = ['profile:read', 'results:read', 'attempts:read'];
 /** Restrict browser calls from the separately hosted F.E.CAdminpanel. Set a comma-separated exact origin allowlist on the PHP host. */
 function fo_cors(): void {
     $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
-    $allowed = array_filter(array_map('trim', explode(',', getenv('FLEXI_OAUTH_ALLOWED_ORIGINS') ?: '')));
+    $configuredOrigins = getenv('FLEXI_OAUTH_ALLOWED_ORIGINS');
+    // The static F.E.CAdminpanel is served from this exact GitHub Pages origin.
+    // Hosts may override the default with a comma-separated allowlist.
+    $allowed = array_filter(array_map('trim', explode(',', $configuredOrigins !== false && $configuredOrigins !== '' ? $configuredOrigins : 'https://flexisystems2000.github.io')));
     if ($origin !== '' && in_array($origin, $allowed, true)) {
         header('Access-Control-Allow-Origin: '.$origin);
         header('Vary: Origin');
@@ -144,7 +147,15 @@ function fo_verify_firebase_user(string $idToken): array {
 function fo_require_admin(array $user): void {
     $emails=array_filter(array_map('trim',explode(',',getenv('FLEXI_OAUTH_ADMIN_EMAILS') ?: '')));
     $uids=array_filter(array_map('trim',explode(',',getenv('FLEXI_OAUTH_ADMIN_UIDS') ?: '')));
+    $hasExplicitAllowlist = count($emails) > 0 || count($uids) > 0;
     $allowed=($user['email']!=='' && in_array(strtolower($user['email']),array_map('strtolower',$emails),true)) || in_array($user['uid'],$uids,true);
+
+    // If the host has configured an explicit connector-admin allowlist, it remains authoritative.
+    // Otherwise, use the same admins/{uid} record already required by the F.E.CAdminpanel login.
+    if (!$hasExplicitAllowlist) {
+        $adminRecord = fo_fs_get('admins/'.rawurlencode($user['uid']));
+        $allowed = !empty($adminRecord['fields']);
+    }
     if(!$allowed) throw new RuntimeException('This Flexi account is not authorised to manage connector platforms.');
 }
 function fo_require_client(string $clientId): array {
