@@ -30,7 +30,7 @@ function mcp_uid_context(): array {
     if(!$t || !empty($t['revoked']) || (int)($t['expires_at']??0)<time()) {
         throw new RuntimeException('The FEC access token is invalid, expired, or revoked.');
     }
-    if (($t['resource']??'') !== 'https://flexieduconsult.com.ng/mcp') throw new RuntimeException('This access token was issued for a different resource.');
+    if (($t['resource']??'') !== 'https://www.flexieduconsult.com.ng/mcp') throw new RuntimeException('This access token was issued for a different resource.');
     return $t;
 }
 function mcp_need_scope(array $t,string $scope): void {
@@ -138,7 +138,7 @@ try {
 } catch(Throwable $e) {
     $message=$e->getMessage();
     if (str_contains($message,'bearer token') || str_contains($message,'access token') || str_contains($message,'different resource')) {
-        header('WWW-Authenticate: Bearer resource_metadata="https://flexieduconsult.com.ng/.well-known/oauth-protected-resource/mcp"');
+        header('WWW-Authenticate: Bearer resource_metadata="https://www.flexieduconsult.com.ng/.well-known/oauth-protected-resource/mcp"');
         mcp_reply(['error'=>'invalid_token','error_description'=>'Connect or reconnect your Flexi Educational Consult account.'],401);
     }
     if (str_contains($message,'permission') || str_contains($message,'granted')) {
