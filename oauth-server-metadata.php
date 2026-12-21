@@ -9,7 +9,6 @@ echo json_encode([
  'token_endpoint'=>$base.'/oauth-token',
  'response_types_supported'=>['code'],
  'client_id_metadata_document_supported'=>true,
- 'grant_types_supported'=>['authorization_code'],
  'token_endpoint_auth_methods_supported'=>['none','client_secret_post'],
  'grant_types_supported'=>['authorization_code'],
  'code_challenge_methods_supported'=>['S256'],
