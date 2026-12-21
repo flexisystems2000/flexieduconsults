@@ -15,7 +15,7 @@ header('X-Content-Type-Options: nosniff');
 $platform = 'External application';
 if (isset($_GET['platform']) && is_string($_GET['platform'])) {
     $candidate = trim($_GET['platform']);
-    if ($candidate !== '' && mb_strlen($candidate) <= 80) {
+    if ($candidate !== '' && strlen($candidate) <= 320) {
         $platform = $candidate;
     }
 }
