@@ -36,7 +36,7 @@ import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/10.7.1
 const app=initializeApp({apiKey:"AIzaSyA0bM6pk1T1peGSS7quvFPEMOMuplnNRNM",authDomain:"auth.flexieduconsult.com.ng",projectId:"waec2026jamb2027"});
 const auth=getAuth(app),params=new URLSearchParams(location.search);
 const clientId=params.get('client_id')||'',redirectUri=params.get('redirect_uri')||'',state=params.get('state')||'';
-const challenge=params.get('code_challenge')||'',method=params.get('code_challenge_method')||'',responseType=params.get('response_type')||'',scope=params.get('scope')||'';
+const challenge=params.get('code_challenge')||'',method=params.get('code_challenge_method')||'',responseType=params.get('response_type')||'',scope=params.get('scope')||'',resource=params.get('resource')||'';
 const status=document.getElementById('account-status'),button=document.getElementById('connect-button'),notice=document.getElementById('notice');
 let client=null,user=null,valid=false;
 function showError(s){notice.textContent=s;notice.style.display='block';button.disabled=true;}
@@ -59,7 +59,7 @@ button.addEventListener('click',async()=>{
  if(!user||!valid)return;button.disabled=true;button.textContent='Connecting…';
  try{
   const idToken=await user.getIdToken(true);
-  const r=await fetch('/oauth-authorize.php',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:JSON.stringify({client_id:clientId,redirect_uri:redirectUri,response_type:responseType,scope,code_challenge:challenge,code_challenge_method:method,state})});
+  const r=await fetch('/oauth-authorize.php',{method:'POST',headers:{Authorization:'Bearer '+idToken,'Content-Type':'application/json'},body:JSON.stringify({client_id:clientId,redirect_uri:redirectUri,response_type:responseType,scope,code_challenge:challenge,code_challenge_method:method,state,resource})});
   const j=await r.json();if(!r.ok)throw Error(j.error_description||'Authorization failed.');
   const destination=new URL(redirectUri);destination.searchParams.set('code',j.code);if(state)destination.searchParams.set('state',state);
   location.assign(destination.toString());

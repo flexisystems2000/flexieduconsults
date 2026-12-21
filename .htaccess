@@ -7,6 +7,10 @@
     # TEMPORARY WEBSITE MAINTENANCE MODE — OFF
     # RewriteRule ^ - [R=503,L]
 
+    # ChatGPT MCP OAuth metadata discovery (RFC 8414 / RFC 9728)
+    RewriteRule ^\.well-known/oauth-authorization-server$ oauth-server-metadata.php [END]
+    RewriteRule ^\.well-known/oauth-protected-resource/mcp$ oauth-resource-metadata.php [END]
+
     # SITEMAP
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
@@ -15,7 +19,7 @@
     RewriteRule ^index\.php$ / [R=301,L]
     RewriteRule ^sitemap\.php$ /sitemap.xml [R=301,L]
     RewriteCond %{THE_REQUEST} \s/+(.+?)\.php[?\s] [NC]
-    RewriteCond %1 !^(health|news-view)$ [NC]
+    RewriteCond %1 !^(health|news-view|oauth-authorize|oauth-token|oauth-api|oauth-revoke|oauth-client-info|oauth-admin-api)$ [NC]
     RewriteRule ^(.+)\.php$ /$1 [R=301,L,NE]
 
     # PATH-BASED ROUTES FOR DYNAMIC CONTENT

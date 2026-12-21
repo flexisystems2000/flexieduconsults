@@ -158,7 +158,54 @@ function fo_require_admin(array $user): void {
     }
     if(!$allowed) throw new RuntimeException('This Flexi account is not authorised to manage connector platforms.');
 }
+/**
+ * Resolve either a pre-registered FEC OAuth client or an OpenAI-hosted CIMD.
+ * CIMD fetching is deliberately restricted to ChatGPT's documented HTTPS
+ * client.json locations to prevent arbitrary URL fetching / SSRF.
+ */
 function fo_require_client(string $clientId): array {
+    if (preg_match('#^https://chatgpt\\.com/oauth/(?:[A-Za-z0-9_-]+/)?client\\.json$#D', $clientId)) {
+        $parts=parse_url($clientId);
+        if (($parts['scheme']??'')!=='https' || strtolower((string)($parts['host']??''))!=='chatgpt.com' || isset($parts['port']) || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])) {
+            throw new RuntimeException('The ChatGPT client metadata URL is not permitted.');
+        }
+        $ctx=stream_context_create(['http'=>[
+            'method'=>'GET','header'=>"Accept: application/json\r\n",
+            'timeout'=>8,'ignore_errors'=>true,'follow_location'=>0,'max_redirects'=>0
+        ]]);
+        $raw=@file_get_contents($clientId,false,$ctx);
+        $line=$http_response_header[0]??'';
+        if (!preg_match('/\\s200\\s/',$line) || !is_string($raw) || strlen($raw)>65536) {
+            throw new RuntimeException('ChatGPT client metadata could not be retrieved securely.');
+        }
+        $meta=json_decode($raw,true);
+        if (!is_array($meta) || ($meta['client_id']??'')!==$clientId ||
+            !is_string($meta['client_name']??null) || trim($meta['client_name'])==='' ||
+            !is_array($meta['redirect_uris']??null) || !in_array('none',$meta['token_endpoint_auth_methods_supported']??[$meta['token_endpoint_auth_method']??'none'],true)) {
+            throw new RuntimeException('ChatGPT client metadata is invalid or does not support public-client authentication.');
+        }
+        $redirects=[];
+        foreach($meta['redirect_uris'] as $uri) {
+            if (!is_string($uri)) continue;
+            $u=parse_url($uri);
+            $host=strtolower((string)($u['host']??''));
+            $path=(string)($u['path']??'');
+            if (($u['scheme']??'')==='https' && $host==='chatgpt.com' && !isset($u['port']) && !isset($u['user']) && !isset($u['pass']) &&
+                (preg_match('#^/connector/oauth/[A-Za-z0-9_-]+$#D',$path) || $path==='/connector_platform_oauth_redirect')) {
+                $redirects[]=$uri;
+            }
+        }
+        if (!$redirects) throw new RuntimeException('ChatGPT metadata contains no supported callback URL.');
+        return [
+            'name'=>$meta['client_name'],
+            'logo_url'=>(string)($meta['logo_uri']??''),
+            'redirect_uris'=>$redirects,
+            'scopes'=>FLEXI_OAUTH_SCOPES,
+            'client_type'=>'public',
+            'active'=>true,
+            'cimd'=>true
+        ];
+    }
     if(!preg_match('/^[A-Za-z0-9_-]{20,100}$/',$clientId))throw new RuntimeException('Invalid client_id.');
     $doc=fo_fs_get('oauthClients/'.$clientId);
     $f=fo_fs_decode($doc['fields']??[]);
