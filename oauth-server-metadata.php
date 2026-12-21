@@ -2,7 +2,7 @@
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: public, max-age=300');
-$base='https://flexieduconsult.com.ng';
+$base='https://www.flexieduconsult.com.ng';
 echo json_encode([
  'issuer'=>$base,
  'authorization_endpoint'=>$base.'/oauth-authorize',
