@@ -127,8 +127,19 @@ function fo_fs(string $method,string $path,?array $payload=null,array $query=[])
         $responseBody=$responseIsString ? $raw : '';
         $errorData=$responseIsString ? json_decode($responseBody,true) : null;
         $jsonError=$responseIsString ? json_last_error_msg() : 'response body unavailable';
-        $detail=is_array($errorData) ? (string)($errorData['error']['message'] ?? '') : '';
+        // Google normally returns {error:{code,message,status,details}}, but
+        // retain a safe structural fallback in case an intermediary wraps it.
+        $errorNode=is_array($errorData) ? ($errorData['error'] ?? $errorData) : null;
+        $detail=is_array($errorNode) ? (string)($errorNode['message'] ?? '') : '';
         if($detail==='') $detail='No additional error details were returned.';
+        $safeErrorShape=[
+            'json_root_type'=>is_array($errorData) ? (array_is_list($errorData) ? 'array' : 'object') : gettype($errorData),
+            'json_root_keys'=>is_array($errorData) ? array_slice(array_keys($errorData),0,20) : [],
+            'error_node_type'=>gettype($errorNode),
+            'error_node_keys'=>is_array($errorNode) ? array_slice(array_keys($errorNode),0,30) : [],
+            'top_level_message'=>is_array($errorData) && isset($errorData['message']) && is_string($errorData['message']) ? substr($errorData['message'],0,500) : null,
+            'nested_error_message'=>$detail
+        ];
         if(strlen($detail)>500) $detail=substr($detail,0,500);
         $responseContentType=null;
         $responseHeaderCount=0;
@@ -151,9 +162,10 @@ function fo_fs(string $method,string $path,?array $payload=null,array $query=[])
             'response_content_type'=>$responseContentType,
             'response_header_count'=>$responseHeaderCount,
             'response_json_error'=>$jsonError,
-            'google_error_code'=>is_array($errorData) ? ($errorData['error']['code'] ?? null) : null,
-            'google_error_status'=>is_array($errorData) ? ($errorData['error']['status'] ?? null) : null,
-            'google_error_message'=>$detail
+            'google_error_code'=>is_array($errorNode) ? ($errorNode['code'] ?? null) : null,
+            'google_error_status'=>is_array($errorNode) ? ($errorNode['status'] ?? null) : null,
+            'google_error_message'=>$detail,
+            'response_error_shape'=>$safeErrorShape
         ];
         if($path===':runQuery' && is_array($payload['structuredQuery'] ?? null)) {
             $sq=$payload['structuredQuery'];
