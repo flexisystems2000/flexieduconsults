@@ -30,7 +30,7 @@ function mcp_uid_context(): array {
     if(!$t || !empty($t['revoked']) || (int)($t['expires_at']??0)<time()) {
         throw new RuntimeException('The FEC access token is invalid, expired, or revoked.');
     }
-    if (!empty($t['resource']) && $t['resource'] !== 'https://flexieduconsult.com.ng/mcp') throw new RuntimeException('This access token was issued for a different resource.');
+    if (($t['resource']??'') !== 'https://flexieduconsult.com.ng/mcp') throw new RuntimeException('This access token was issued for a different resource.');
     return $t;
 }
 function mcp_need_scope(array $t,string $scope): void {
