@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
 
+# Private integration authorization routes — do not crawl
+Disallow: /connect
+Disallow: /oauth/
+Disallow: /api/oauth/
+
 Sitemap: https://www.flexieduconsult.com.ng/sitemap.xml
