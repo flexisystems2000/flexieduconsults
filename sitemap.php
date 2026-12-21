@@ -51,7 +51,8 @@ $literatureBooks = [
     'redemption_road',
     'so_the_path_does_not_die',
     'to_kill_a_mockingbird',
-    'the_lekki_headmaster'
+    'the_lekki_headmaster',
+    'wounds_to_wings'
 ];
 
 foreach ($literatureBooks as $slug) {
