@@ -3,7 +3,7 @@
 // FLEXI EDUCATIONAL CONSULT
 // NOVELS / LITERATURE
 //
-// 10 PRESCRIBED LITERATURE TEXTS
+// 11 PRESCRIBED LITERATURE TEXTS
 //
 // FIRST 9 BOOKS:
 //   literature/*.json
@@ -289,6 +289,12 @@ $books = [
         'slug' => 'to_kill_a_mockingbird',
         'json' => 'to_kill_a_mockingbird.json',
         'cover' => 'images (1) (10).jpeg'
+    ],
+
+    [
+        'slug' => 'wounds_to_wings',
+        'json' => 'wounds_to_wings.json',
+        'cover' => 'wounds-to-wings.jpg'
     ],
 
     [
