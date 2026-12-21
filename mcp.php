@@ -100,6 +100,7 @@ if($id===null && array_key_exists('id',$request)) mcp_error(null,-32600,'Invalid
 if($id===null) { http_response_code(202); exit; } // notifications
 
 try {
+    $tokenContext=mcp_uid_context();
     if($method==='initialize') {
         mcp_result($id,[
             'protocolVersion'=>'2025-03-26',
@@ -114,7 +115,7 @@ try {
     if($method==='prompts/list') mcp_result($id,['prompts'=>[]]);
     if($method!=='tools/call') mcp_error($id,-32601,'Method not found.');
 
-    $token=mcp_uid_context();
+    $token=$tokenContext;
     $name=(string)($params['name']??'');
     $args=is_array($params['arguments']??null)?$params['arguments']:[];
     if($name==='get_my_profile') {
