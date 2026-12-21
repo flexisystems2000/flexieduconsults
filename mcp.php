@@ -49,7 +49,7 @@ function mcp_attempt_rows(string $uid,int $limit): array {
         $d=$row['document'];$f=fo_fs_decode($d['fields']??[]);
         $out[]=[
             'attempt_id'=>$f['attemptId']??basename($d['name']),
-            'date'=>$f['timestamp']??null,
+            'date'=>isset($f['timestamp']) ? (is_numeric($f['timestamp']) ? gmdate('c',(int)floor(((float)$f['timestamp'])/1000)) : $f['timestamp']) : null,
             'exam'=>$f['exam']??null,
             'score'=>$f['rawScore']??$f['score']??null,
             'percentage'=>$f['percentage']??null,
