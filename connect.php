@@ -45,13 +45,13 @@ async function loadClient(){
  const r=await fetch('/oauth-client-info.php?client_id='+encodeURIComponent(clientId),{cache:'no-store'}),j=await r.json();
  if(!r.ok)throw Error(j.error_description||'This platform is not registered or has been disabled.');
  client=j;if(!client.scopes?.length)throw Error('This platform has no approved permissions.');
- if(!client.scopes.includes('profile:read')&&!client.scopes.includes('results:read'))throw Error('No supported permissions were requested.');
+ if(!client.scopes.includes('profile:read')&&!client.scopes.includes('results:read')&&!client.scopes.includes('attempts:read'))throw Error('No supported permissions were requested.');
  const requested=scope.split(/\s+/).filter(Boolean);if(!requested.length||requested.some(s=>!client.scopes.includes(s)))throw Error('The platform requested permissions that have not been approved.');
  document.getElementById('heading').textContent='Connect '+client.name;
  button.textContent='Connect '+client.name;
  const logo=document.getElementById('platform-logo');logo.innerHTML='';
  if(client.logo_url){const img=document.createElement('img');img.src=client.logo_url;img.alt=client.name+' logo';logo.append(img);}else{const span=document.createElement('span');span.className='initials';span.textContent=client.name.slice(0,2).toUpperCase();logo.append(span);}
- const descriptions={'profile:read':'Read your basic Flexi account profile.','results:read':'Read your own CBT results and final scores.'};
+ const descriptions={'profile:read':'Read your basic Flexi account profile.','results:read':'Read your own CBT result summaries.','attempts:read':'Read your own submitted CBT attempts, including questions presented, your answers, correct answers where available, scores and subject breakdowns.'};
  const ul=document.getElementById('scope-list');ul.innerHTML='';requested.forEach(s=>{const li=document.createElement('li');li.textContent=descriptions[s]||s;ul.append(li);});
  valid=true;if(user)button.disabled=false;
 }
