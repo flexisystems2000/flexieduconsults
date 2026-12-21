@@ -170,7 +170,7 @@ function fo_require_client(string $clientId): array {
             throw new RuntimeException('The ChatGPT client metadata URL is not permitted.');
         }
         $ctx=stream_context_create(['http'=>[
-            'method'=>'GET','header'=>"Accept: application/json\\r\\n",
+            'method'=>'GET','header'=>"Accept: application/json\r\n",
             'timeout'=>8,'ignore_errors'=>true,'follow_location'=>0,'max_redirects'=>0
         ]]);
         $raw=@file_get_contents($clientId,false,$ctx);
