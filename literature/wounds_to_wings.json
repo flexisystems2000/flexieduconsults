@@ -23,92 +23,4050 @@
   },
   "cbt_questions": [
     {
-      "id": 1,
-      "question": "Who is the author of Wounds to Wings?",
+      "id": "w2w-c1-001",
+      "question": "The journey to the zoo was intended to mark which event in Ade's life?",
       "options": [
-        "A) Samuel Adekoya",
-        "B) Kabir Alabi Garba",
-        "C) Elma Shaw",
-        "D) Pede Hollist"
+        "A) His father's return from a long journey",
+        "B) His success in the West African Examinations Council examination",
+        "C) Uncle Deji's birthday celebration",
+        "D) His selection for a talent-hunt competition"
       ],
-      "correct_answer": "A"
+      "correct_answer": "B",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
     },
     {
-      "id": 2,
-      "question": "Who is the central character whose journey is followed in the novel?",
+      "id": "w2w-c1-002",
+      "question": "The opening recollection is narrated mainly from the perspective of someone who is",
       "options": [
-        "A) Ade Deji",
-        "B) Sir Thomas More",
-        "C) Bendu Lewis",
-        "D) Scout Finch"
+        "A) watching the emergency as a hospital worker",
+        "B) hearing the story from Uncle Deji years later",
+        "C) remembering a frightening event that changed his life",
+        "D) describing an incident involving a stranger"
       ],
-      "correct_answer": "A"
+      "correct_answer": "C",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
     },
     {
-      "id": 3,
-      "question": "What profession does Ade Deji aspire to pursue?",
+      "id": "w2w-c1-003",
+      "question": "The sudden seizure is important to the plot because it",
       "options": [
-        "A) Law",
-        "B) Journalism",
-        "C) Ophthalmology",
-        "D) Engineering"
+        "A) turns a joyful family outing into an urgent crisis",
+        "B) reveals that the family had planned to visit the hospital",
+        "C) causes Ade to abandon his examination results",
+        "D) brings Jerry into the journey to the zoo"
       ],
-      "correct_answer": "C"
+      "correct_answer": "A",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
     },
     {
-      "id": 4,
-      "question": "Which major event creates a serious challenge for Ade's plans?",
+      "id": "w2w-c1-004",
+      "question": "Uncle Deji's actions during the emergency suggest that he is",
       "options": [
-        "A) His father's death",
-        "B) A school election",
-        "C) A foreign scholarship",
-        "D) A sporting injury"
+        "A) more concerned about keeping the celebration on schedule",
+        "B) reluctant to take responsibility without instructions",
+        "C) uncertain whether the situation requires immediate help",
+        "D) able to act decisively when circumstances demand it"
       ],
-      "correct_answer": "A"
+      "correct_answer": "D",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
     },
     {
-      "id": 5,
-      "question": "Which chapter opens the novel's sequence of eleven chapters?",
+      "id": "w2w-c1-005",
+      "question": "Ade's thoughts while waiting outside the ward reveal that he",
       "options": [
-        "A) Fragility",
-        "B) Reality Check",
-        "C) The Verdict",
-        "D) Collision"
+        "A) is mainly worried that the zoo trip will be cancelled",
+        "B) is struggling with fear and helplessness over his father's condition",
+        "C) believes the nurses are deliberately delaying treatment",
+        "D) has already accepted that his father will recover"
       ],
-      "correct_answer": "B"
+      "correct_answer": "B",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
     },
     {
-      "id": 6,
-      "question": "Which chapter is listed as the final chapter of the novel?",
+      "id": "w2w-c1-006",
+      "question": "Ade tries to appear brave while waiting, although inwardly he is afraid. This contrast mainly emphasises",
       "options": [
-        "A) Gratitude",
-        "B) The Written Words",
-        "C) Collision",
-        "D) The Cost of Freedom"
+        "A) his wish to impress the hospital staff",
+        "B) his anger at being left outside the ward",
+        "C) the difference between outward composure and private distress",
+        "D) his uncertainty about whether the trip was worthwhile"
       ],
-      "correct_answer": "C"
+      "correct_answer": "C",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
     },
     {
-      "id": 7,
-      "question": "Which theme is central to the novel's title and overall journey?",
+      "id": "w2w-c1-007",
+      "question": "Ade's wish to 'share my breath' with his father is best understood as an expression of",
       "options": [
-        "A) Resilience after hardship",
-        "B) Military conquest",
-        "C) Political rivalry",
-        "D) Supernatural revenge"
+        "A) desperate love and a wish to save someone important to him",
+        "B) resentment that his father had been driving",
+        "C) confusion about the medical treatment being given",
+        "D) a belief that breathing is something people can exchange"
       ],
-      "correct_answer": "A"
+      "correct_answer": "A",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
     },
     {
-      "id": 8,
-      "question": "What does Ade's journey primarily demonstrate?",
+      "id": "w2w-c1-008",
+      "question": "When Ade sees that his father wants to speak but cannot, the detail chiefly communicates",
       "options": [
-        "A) That setbacks make success impossible",
-        "B) That growth can follow hardship through perseverance and responsible choices",
-        "C) That wealth is the only measure of success",
-        "D) That education has no value"
+        "A) the father's anger at the hospital staff",
+        "B) Ade's lack of interest in what his father has to say",
+        "C) the family's decision to avoid discussing the emergency",
+        "D) the seriousness of the moment and the father's distress"
       ],
-      "correct_answer": "B"
+      "correct_answer": "D",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-009",
+      "question": "The movement from the hospital episode to Jerry's concern about the talent hunt allows the chapter to",
+      "options": [
+        "A) suggest that Jerry caused the earlier emergency",
+        "B) shift from a personal family crisis to a discussion of pressure and preparation",
+        "C) show that Ade has forgotten what happened to his father",
+        "D) introduce a competition that determines Ade's examination results"
+      ],
+      "correct_answer": "B",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-010",
+      "question": "Jerry's anxiety about the talent hunt is most reasonably linked to his concern that",
+      "options": [
+        "A) the competition venue may be closed",
+        "B) his supporters will refuse to attend",
+        "C) other contestants seem more experienced and preparation time is limited",
+        "D) Ade intends to compete against him"
+      ],
+      "correct_answer": "C",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-011",
+      "question": "Ade's advice that Jerry should use pressure rather than try to eliminate it suggests that pressure can",
+      "options": [
+        "A) be channelled into focused effort instead of being allowed to cause panic",
+        "B) guarantee victory regardless of preparation",
+        "C) be transferred entirely to the people offering support",
+        "D) be avoided by withdrawing from demanding situations"
+      ],
+      "correct_answer": "A",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-012",
+      "question": "In the discussion about success, the criticism of people involved in illicit acts is directed mainly at the tendency to",
+      "options": [
+        "A) judge every person by the work they do",
+        "B) treat wealth or public status as proof of success regardless of how it is gained",
+        "C) prefer useful skills to financial rewards",
+        "D) question whether popular people deserve admiration"
+      ],
+      "correct_answer": "B",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-013",
+      "question": "The father's argument about wealth presents money most nearly as",
+      "options": [
+        "A) the only reliable measure of a person's worth",
+        "B) a reward that should be pursued before any other goal",
+        "C) a possible outcome of meaningful work and the desire to make an impact",
+        "D) evidence that a person has avoided difficult responsibilities"
+      ],
+      "correct_answer": "C",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-014",
+      "question": "The athlete analogy is used to distinguish between people who",
+      "options": [
+        "A) train consistently and those who refuse to compete",
+        "B) value public recognition and those who avoid attention",
+        "C) prefer individual effort and those who work in teams",
+        "D) focus on developing their ability and those who become preoccupied with the reward"
+      ],
+      "correct_answer": "D",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-015",
+      "question": "The father's warning about what people leave for the next generation broadens the discussion by showing that",
+      "options": [
+        "A) personal choices can affect people beyond the person making them",
+        "B) children should be expected to repeat every decision made by adults",
+        "C) wealth automatically guarantees a positive legacy",
+        "D) the opinions of future generations should control every decision"
+      ],
+      "correct_answer": "A",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-016",
+      "question": "The statement that today's actions may return to affect a person tomorrow reinforces the idea that",
+      "options": [
+        "A) consequences are always immediate and predictable",
+        "B) good intentions remove responsibility for harmful choices",
+        "C) people should consider the lasting effects of their decisions",
+        "D) a person's actions matter only when they become famous"
+      ],
+      "correct_answer": "C",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-017",
+      "question": "The father's account of regretting the time he did not spend with Ade's mother helps explain why he",
+      "options": [
+        "A) avoids discussing family responsibilities",
+        "B) makes deliberate efforts to spend time with Ade",
+        "C) expects Ade to take over the household",
+        "D) discourages Ade from forming close relationships"
+      ],
+      "correct_answer": "B",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-018",
+      "question": "The claim that failure occurs along the road to success presents failure as",
+      "options": [
+        "A) proof that a person lacks ability",
+        "B) a reason to abandon an ambition permanently",
+        "C) an event that makes later achievement impossible",
+        "D) an experience that can test determination and provide lessons"
+      ],
+      "correct_answer": "D",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-019",
+      "question": "The father's comparison of people who use different proportions of their potential challenges the assumption that success should be measured only by",
+      "options": [
+        "A) how fully a person develops and uses their own ability",
+        "B) the effort required to improve a skill",
+        "C) how much progress a person makes over time",
+        "D) how one person's result compares with another person's result"
+      ],
+      "correct_answer": "D",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-020",
+      "question": "The Picasso example supports the advice that a person should",
+      "options": [
+        "A) change fields whenever someone else performs better",
+        "B) develop personal ability rather than become distracted by envy",
+        "C) assume that natural talent makes practice unnecessary",
+        "D) measure achievement by the fame of other people"
+      ],
+      "correct_answer": "B",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-021",
+      "question": "The father's emphasis on discipline suggests that determination becomes more effective when it is accompanied by",
+      "options": [
+        "A) waiting for a sudden opportunity",
+        "B) setting goals that are too large to measure",
+        "C) consistent attention to small tasks and details",
+        "D) working only when the task feels exciting"
+      ],
+      "correct_answer": "C",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-022",
+      "question": "Why does the father advise breaking a large goal into achievable units?",
+      "options": [
+        "A) It makes steady action possible and reduces the temptation to postpone the work",
+        "B) It removes the need to remain committed to the overall goal",
+        "C) It ensures that every task will be completed without effort",
+        "D) It allows a person to delay difficult parts until the deadline"
+      ],
+      "correct_answer": "A",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-023",
+      "question": "The contrast between Ara and Agbara illustrates that",
+      "options": [
+        "A) physical strength is more valuable than careful planning",
+        "B) working in large bursts is always more efficient than routine effort",
+        "C) a task should not be attempted unless success is certain",
+        "D) regular progress can be more dependable than delaying work for a last-minute effort"
+      ],
+      "correct_answer": "D",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-024",
+      "question": "The consultant's arrival at the agreed deadline is significant because it shows that",
+      "options": [
+        "A) the quality of the work matters less than the worker's strength",
+        "B) completing a task after the opportunity has passed may not achieve its intended purpose",
+        "C) Ara succeeded only because Agbara refused to cooperate",
+        "D) deadlines are useful only for people who lack determination"
+      ],
+      "correct_answer": "B",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c1-025",
+      "question": "The father's statement that hard work should not become self-sabotage means that",
+      "options": [
+        "A) effort should be directed wisely and consistently, not wasted through avoidable delay",
+        "B) people should avoid demanding tasks whenever possible",
+        "C) success depends on doing several tasks at the same time",
+        "D) planning is a substitute for taking action"
+      ],
+      "correct_answer": "A",
+      "chapter": 1,
+      "topic": "Wounds to Wings - Chapter One: Reality Check",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter One: Reality Check"
+    },
+    {
+      "id": "w2w-c2-001",
+      "question": "Uncle Deji's slow steps and trembling voice before delivering the news suggest that he",
+      "options": [
+        "A) was uncertain about which hospital department to visit",
+        "B) believed Ade would not understand the announcement",
+        "C) was trying to steady himself before communicating something painful",
+        "D) was preparing to discuss the family's travel plans"
+      ],
+      "correct_answer": "C",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-002",
+      "question": "The announcement that the doctors could not save Ade's father changes the chapter's emotional direction from",
+      "options": [
+        "A) uncertainty about a medical outcome to the reality of bereavement",
+        "B) a family disagreement to a celebration",
+        "C) a discussion of school to a competition",
+        "D) a journey home to a planned holiday"
+      ],
+      "correct_answer": "A",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-003",
+      "question": "Ade's immediate silence after hearing the news is most likely a response to",
+      "options": [
+        "A) anger that Uncle Deji had interrupted him",
+        "B) relief that the waiting had ended",
+        "C) disappointment that the family outing has been cancelled",
+        "D) shock that temporarily leaves him unable to process what he has heard"
+      ],
+      "correct_answer": "D",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-004",
+      "question": "Ade's attempt to stop Uncle Deji from calling his wife reveals that Ade",
+      "options": [
+        "A) does not want his uncle to speak to anyone at the hospital",
+        "B) is struggling to accept that making the news known will make the loss feel real",
+        "C) believes the news can still be reversed if nobody discusses it",
+        "D) is concerned about the cost of a telephone call"
+      ],
+      "correct_answer": "B",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-005",
+      "question": "The shared embrace between Ade and Uncle Deji is significant because it shows that",
+      "options": [
+        "A) Uncle Deji expects Ade to take responsibility for the family",
+        "B) both men are affected by the loss and can offer one another comfort",
+        "C) Ade has already overcome his grief",
+        "D) the two men disagree about what should happen next"
+      ],
+      "correct_answer": "B",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-006",
+      "question": "Ade's thought that he should not have demanded an excursion reflects a common response to loss: ",
+      "options": [
+        "A) assuming that other people caused every unfortunate event",
+        "B) believing that memories have no connection with grief",
+        "C) deciding that future plans should never be made",
+        "D) replaying earlier choices and imagining that a different decision might have changed the outcome"
+      ],
+      "correct_answer": "D",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-007",
+      "question": "The description of Ade's father as someone he looked up to establishes that the loss is especially painful because the father had been",
+      "options": [
+        "A) an admired parent whose presence and influence shaped Ade's life",
+        "B) the only person Ade knew in the town",
+        "C) a source of financial support but not guidance",
+        "D) a person Ade rarely spent time with"
+      ],
+      "correct_answer": "A",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-008",
+      "question": "The reflection that three men left home but only two returned is effective mainly because it",
+      "options": [
+        "A) provides an exact account of the journey's distance",
+        "B) shows that Uncle Deji had changed his travel plans",
+        "C) uses a simple contrast to make the father's absence feel permanent",
+        "D) suggests that Ade had forgotten who travelled with them"
+      ],
+      "correct_answer": "C",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-009",
+      "question": "The arrival of visitors whom Ade barely recognises suggests that",
+      "options": [
+        "A) the visitors had all been invited by Ade personally",
+        "B) the family had recently moved into the neighbourhood",
+        "C) Ade's father had kept his friendships secret from everyone",
+        "D) his father had connections and relationships beyond Ade's immediate circle"
+      ],
+      "correct_answer": "D",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-010",
+      "question": "The narrator's observation that strangers showed concern for the family leads him to recognise that",
+      "options": [
+        "A) only close relatives can understand another person's grief",
+        "B) visitors attend family gatherings mainly to exchange news",
+        "C) people facing difficulties can show compassion even to those they do not know well",
+        "D) personal problems should always be kept private"
+      ],
+      "correct_answer": "C",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-011",
+      "question": "The father's habit of calling Ade 'Doctor' during their playful conversations mainly reveals",
+      "options": [
+        "A) his expectation that Ade should already know how to treat illnesses",
+        "B) his affectionate encouragement of Ade's professional ambition",
+        "C) his wish that Ade should abandon his education",
+        "D) his belief that titles matter more than learning"
+      ],
+      "correct_answer": "B",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-012",
+      "question": "The father's joke about a doctor's licence develops into a serious point about professional titles: ",
+      "options": [
+        "A) professional respect should be gained through study and competence",
+        "B) a title is enough to qualify someone to practise",
+        "C) medical knowledge is acquired without formal learning",
+        "D) experience is less important than a person's family background"
+      ],
+      "correct_answer": "A",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-013",
+      "question": "Ade's interest in optics and light phenomena helps explain why he is drawn to",
+      "options": [
+        "A) architecture, because it focuses on building design",
+        "B) agriculture, because it studies crops and soil",
+        "C) ophthalmology, a field concerned with the eyes and vision",
+        "D) music, because it involves rhythm and performance"
+      ],
+      "correct_answer": "C",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-014",
+      "question": "The blind drummer's confident performance challenges the assumption that",
+      "options": [
+        "A) musical performances require preparation",
+        "B) audiences notice presentation as well as technical skill",
+        "C) an artist should know when to end a performance",
+        "D) a person with visual impairment cannot demonstrate exceptional ability"
+      ],
+      "correct_answer": "D",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-015",
+      "question": "The drummer's attention to timing, presentation and audience interest makes Ade realise that excellence depends partly on",
+      "options": [
+        "A) concentrating on details and knowing how to hold an audience's attention",
+        "B) performing for as long as possible",
+        "C) using expensive instruments and elaborate costumes",
+        "D) copying the style of the most popular performer"
+      ],
+      "correct_answer": "A",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-016",
+      "question": "Ade's initial misunderstanding when the assistant says the drummer 'can't see that' creates a moment of",
+      "options": [
+        "A) anger, because Ade thinks the drummer has insulted him",
+        "B) suspense, because Ade first interprets the words differently from their intended meaning",
+        "C) humour, because the assistant is deliberately telling a joke",
+        "D) conflict, because Ade refuses to greet the performer"
+      ],
+      "correct_answer": "B",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-017",
+      "question": "The drummer's calm response to his visual impairment most strongly affects Ade by",
+      "options": [
+        "A) showing him that a person's abilities and dignity cannot be judged by sight alone",
+        "B) making him lose interest in ophthalmology",
+        "C) convincing him that ambition is unnecessary",
+        "D) persuading him that medical care has no value"
+      ],
+      "correct_answer": "A",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-018",
+      "question": "The encounter at the talent hunt strengthens Ade's ambition because it",
+      "options": [
+        "A) guarantees that he will become a successful doctor",
+        "B) makes him decide to become a professional drummer",
+        "C) gives him a practical human experience that deepens his interest in vision",
+        "D) proves that every eye condition has the same cause"
+      ],
+      "correct_answer": "C",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-019",
+      "question": "Ade's father's promise to support his education, even at personal cost, primarily communicates",
+      "options": [
+        "A) his intention to make Ade responsible for the household",
+        "B) his belief that education is less important than property",
+        "C) his expectation that Ade should choose a career for financial gain",
+        "D) his willingness to sacrifice material comfort for his son's future"
+      ],
+      "correct_answer": "D",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-020",
+      "question": "The father's assurance that Ade would achieve his dream is important in the chapter because it",
+      "options": [
+        "A) removes every obstacle Ade will face",
+        "B) shows that Ade's ambition is supported by someone who believes in him",
+        "C) means Ade no longer needs to work towards his goal",
+        "D) suggests that his father has already arranged a medical career"
+      ],
+      "correct_answer": "B",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-021",
+      "question": "The contrast between the father's modest possessions and his promise to sell his car suggests that",
+      "options": [
+        "A) he has no interest in providing for his family",
+        "B) he believes owning a car prevents academic success",
+        "C) he values his son's education more than maintaining outward signs of comfort",
+        "D) he expects Ade to repay him immediately"
+      ],
+      "correct_answer": "C",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-022",
+      "question": "Ade's concern about classmates who struggled to continue their education after losing a parent foreshadows",
+      "options": [
+        "A) the practical uncertainty that may threaten his own educational plans",
+        "B) his decision to give up his ambition",
+        "C) the certainty that he will face no financial difficulty",
+        "D) his wish to return to his former school"
+      ],
+      "correct_answer": "A",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-023",
+      "question": "The fact that Ade's mother is an orphan and his father has no other sibling helps explain why",
+      "options": [
+        "A) Ade expects to live independently from childhood",
+        "B) Uncle Deji becomes the closest available family support after his father's death",
+        "C) Ade refuses to maintain relationships with relatives",
+        "D) his father's friends are unable to visit the family"
+      ],
+      "correct_answer": "B",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-024",
+      "question": "The mention of Uncle Deji's two children is relevant not merely as family information but because it",
+      "options": [
+        "A) proves that Ade has never met any of his cousins",
+        "B) suggests that Uncle Deji plans to send his children away",
+        "C) explains why Ade no longer wishes to study",
+        "D) shows that Ade will enter a household with its own existing family relationships and routines"
+      ],
+      "correct_answer": "D",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-025",
+      "question": "David's age and Simi's school stage help establish that",
+      "options": [
+        "A) Ade is entering a household where the children are at different stages of growing up",
+        "B) both children are younger than Ade",
+        "C) David and Simi are the same age",
+        "D) neither child is old enough to attend school"
+      ],
+      "correct_answer": "A",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-026",
+      "question": "Ade's description of his new living arrangement as a new chapter is best interpreted as",
+      "options": [
+        "A) a promise that his difficulties have ended",
+        "B) a rejection of the memories of his father",
+        "C) recognition that his life is entering an unfamiliar stage after a major loss",
+        "D) a decision to abandon his earlier ambitions"
+      ],
+      "correct_answer": "C",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-027",
+      "question": "The chapter's title, 'Fragility', is most closely connected to the idea that",
+      "options": [
+        "A) people should avoid forming close relationships",
+        "B) human plans and security can be disrupted by events beyond one's control",
+        "C) only young people experience uncertainty",
+        "D) ambition is a sign of weakness"
+      ],
+      "correct_answer": "B",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-028",
+      "question": "Which statement best captures the relationship between grief and memory in Ade's account?",
+      "options": [
+        "A) Remembering a loved one always removes sadness",
+        "B) Grief disappears when a person avoids familiar places",
+        "C) Memories matter only when they are shared with visitors",
+        "D) Memories can deepen the pain of loss because they preserve the importance of the person"
+      ],
+      "correct_answer": "D",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-029",
+      "question": "A reader can infer from the father's conversations and promises that he hoped Ade would",
+      "options": [
+        "A) develop a meaningful profession through learning and commitment",
+        "B) choose a career mainly to become wealthy",
+        "C) depend entirely on his father's connections",
+        "D) avoid taking responsibility for his future"
+      ],
+      "correct_answer": "A",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c2-030",
+      "question": "The chapter moves from the father's death to Ade's memories of his guidance and then to his new family circumstances. This structure helps the reader understand",
+      "options": [
+        "A) only the sequence of events at the hospital",
+        "B) why Ade's ambition is unrelated to his family",
+        "C) how the loss affects both Ade emotionally and the direction of his future",
+        "D) that the events of the chapter have no lasting consequences"
+      ],
+      "correct_answer": "C",
+      "chapter": 2,
+      "topic": "Wounds to Wings - Chapter Two: Fragility",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Two: Fragility"
+    },
+    {
+      "id": "w2w-c3-001",
+      "question": "How does the chapter’s opening contrast with Ade’s emotional state?",
+      "options": [
+        "A) The family’s welcome offers warmth, but it cannot remove his grief.",
+        "B) Ade is relieved because he has forgotten his father’s death.",
+        "C) The household treats him as a stranger and refuses him entry.",
+        "D) Ade is excited because he has already resumed school."
+      ],
+      "correct_answer": "A",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-002",
+      "question": "Why does Ade force a smile when Simi welcomes him?",
+      "options": [
+        "A) He is angry that she collected his bag.",
+        "B) He is still grieving and finds it difficult to respond naturally.",
+        "C) He does not recognise Simi at all.",
+        "D) He wants to hide that he has been accepted into university."
+      ],
+      "correct_answer": "B",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-003",
+      "question": "What does the contrast between Uncle Deji’s modest business and Mrs Deji’s greater earnings help explain?",
+      "options": [
+        "A) Why Ade is immediately given control of the household.",
+        "B) Why David refuses to return from university.",
+        "C) The financial tension that later shapes the couple’s disagreement about supporting Ade.",
+        "D) Why Mrs Deji stops running her drinks business."
+      ],
+      "correct_answer": "C",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-004",
+      "question": "Mrs Deji’s complaint that she carries most of the family’s expenses suggests that.",
+      "options": [
+        "A) the couple have no children of their own.",
+        "B) Uncle Deji has refused to work at all.",
+        "C) Ade is the only person receiving financial support.",
+        "D) financial pressure and resentment already exist within the household."
+      ],
+      "correct_answer": "D",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-005",
+      "question": "What is most significant about Ade’s attempt to apply for an attendant’s job?",
+      "options": [
+        "A) He is seeking a productive way to use his time rather than remain idle.",
+        "B) He has decided that education has no value.",
+        "C) He intends to leave the household without informing anyone.",
+        "D) He believes the job will automatically make him a professional designer."
+      ],
+      "correct_answer": "A",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-006",
+      "question": "Uncle Deji’s refusal to let Ade take the attendant’s job is followed by a discussion of work or skill training. What does this reveal?",
+      "options": [
+        "A) He wants Ade to avoid all forms of responsibility.",
+        "B) He is considering a longer-term route that may better support Ade’s future.",
+        "C) He expects Ade to pay the household’s expenses immediately.",
+        "D) He has decided Ade should abandon his education permanently."
+      ],
+      "correct_answer": "B",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-007",
+      "question": "Why does Uncle Deji ask Ade to choose between working and learning a skill?",
+      "options": [
+        "A) He wants to test whether Ade can manage the drinks shop.",
+        "B) He has no interest in Ade’s plans.",
+        "C) He wants Ade to think actively about a practical path towards independence.",
+        "D) He expects Ade to make the decision for the entire family."
+      ],
+      "correct_answer": "C",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-008",
+      "question": "Which argument best captures Ade’s reason for choosing skill acquisition?",
+      "options": [
+        "A) A skill guarantees wealth without effort.",
+        "B) Employment is always a waste of time.",
+        "C) He wants to avoid depending on customers.",
+        "D) A useful skill could help him offer distinctive work and become less easily replaceable."
+      ],
+      "correct_answer": "D",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-009",
+      "question": "What does Ade’s choice of graphic design reveal about his ability to connect personal interest with opportunity?",
+      "options": [
+        "A) He links his interest in colour and light with a service many businesses need.",
+        "B) He chooses it only because his friends are learning it.",
+        "C) He believes graphic design is identical to ophthalmology.",
+        "D) He expects the training centre to provide him with a university scholarship."
+      ],
+      "correct_answer": "A",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-010",
+      "question": "Why does Ade continue to value ophthalmology while learning graphic design?",
+      "options": [
+        "A) He regards the two fields as mutually exclusive and refuses to learn design.",
+        "B) The practical skill is a temporary means of progress, not a replacement for his deeper ambition.",
+        "C) He has discovered that medicine is no longer available to him.",
+        "D) His trainer insists that he must study medicine instead."
+      ],
+      "correct_answer": "B",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-011",
+      "question": "What quality of Mr Gideon makes him an effective trainer in Ade’s experience?",
+      "options": [
+        "A) He discourages learners from asking questions.",
+        "B) He focuses only on the fastest learners.",
+        "C) He is approachable and willing to address questions, even when they seem minor.",
+        "D) He gives learners no opportunity to practise."
+      ],
+      "correct_answer": "C",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-012",
+      "question": "Amaka’s interest in nursing has what effect on Ade?",
+      "options": [
+        "A) It persuades him to give up graphic design.",
+        "B) It makes him compete with her for Mr Gideon’s attention.",
+        "C) It convinces him that anatomy is irrelevant to medicine.",
+        "D) Their shared reading renews his sense of purpose and reconnects him with his medical ambition."
+      ],
+      "correct_answer": "D",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-013",
+      "question": "What is the main purpose of the basket illustration used by Mr Gideon?",
+      "options": [
+        "A) To show that learning without a chance to practise may fail to produce usable competence.",
+        "B) To argue that learners should avoid taking notes.",
+        "C) To suggest that practical equipment is unnecessary.",
+        "D) To prove that theoretical knowledge is always harmful."
+      ],
+      "correct_answer": "A",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-014",
+      "question": "Why is a laptop important to Ade at this stage of his training?",
+      "options": [
+        "A) He wants to use it mainly for entertainment.",
+        "B) It is needed to participate effectively in the practical work of graphic design.",
+        "C) Mr Gideon requires every trainee to own the same model.",
+        "D) He plans to sell it to pay for university fees."
+      ],
+      "correct_answer": "B",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-015",
+      "question": "What does Ade’s decision to pause training and seek permission to work show?",
+      "options": [
+        "A) He has lost interest in learning.",
+        "B) He expects Mr Gideon to buy the laptop for him.",
+        "C) He recognises the practical obstacle and tries to raise the money himself.",
+        "D) He wants to punish his uncle for travelling."
+      ],
+      "correct_answer": "C",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-016",
+      "question": "What can be inferred from Mrs Deji repeatedly failing to help Ade obtain the laptop?",
+      "options": [
+        "A) She has already bought him a computer secretly.",
+        "B) She is waiting for Ade to complete the training first.",
+        "C) She has contacted Uncle Deji and secured his approval.",
+        "D) Ade’s access to support is becoming uncertain, despite his efforts to communicate his need."
+      ],
+      "correct_answer": "D",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-017",
+      "question": "Why does Ade accept the arrangement to work at Mrs Deji’s drinks shop for two months?",
+      "options": [
+        "A) He sees it as a way to earn the money needed to continue training.",
+        "B) He has decided to become a permanent shop manager.",
+        "C) He wants to stop attending Mr Gideon’s centre.",
+        "D) He believes the shop will teach him ophthalmology."
+      ],
+      "correct_answer": "A",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-018",
+      "question": "What does Ade’s small street-selling arrangement after the shop closes demonstrate?",
+      "options": [
+        "A) He expects the manager to absorb any losses.",
+        "B) He looks for an additional, self-directed way to increase his savings.",
+        "C) He has abandoned the agreed two-month work arrangement.",
+        "D) He is unwilling to take responsibility for his own target."
+      ],
+      "correct_answer": "B",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-019",
+      "question": "Mr Gideon’s advice about not climbing a ladder from the top encourages Ade to.",
+      "options": [
+        "A) choose the most expensive equipment regardless of his means.",
+        "B) delay every decision until he has enough money for the best option.",
+        "C) make a realistic start while still aiming for a suitable standard.",
+        "D) give up on the laptop he needs for training."
+      ],
+      "correct_answer": "C",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-020",
+      "question": "What does Mr Fredrick’s offer of financial support suggest about Ade’s conduct?",
+      "options": [
+        "A) His visible commitment and explanation of his goal encourage someone to help him.",
+        "B) He has demanded money from every customer.",
+        "C) He has hidden the purpose of his street business.",
+        "D) He has promised to repay the support with a share of his future business."
+      ],
+      "correct_answer": "A",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-021",
+      "question": "The Yoruba saying about a child spreading his arms is used to emphasise that.",
+      "options": [
+        "A) success depends entirely on luck.",
+        "B) people are more likely to help someone who shows willingness and openness to progress.",
+        "C) asking for assistance is a sign of weakness.",
+        "D) support should be given only to people who are already successful."
+      ],
+      "correct_answer": "B",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-022",
+      "question": "What is the significance of Ade planning tasks for the laptop before he receives it?",
+      "options": [
+        "A) He assumes that planning can replace learning.",
+        "B) He wants Simi to complete all his assignments.",
+        "C) He is preparing to use the opportunity purposefully rather than waste it.",
+        "D) He is certain that his plans will succeed without adjustment."
+      ],
+      "correct_answer": "C",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-023",
+      "question": "How does Simi differ from David in Ade’s experience of the household?",
+      "options": [
+        "A) Both are equally hostile towards him.",
+        "B) Simi avoids speaking to him while David offers help.",
+        "C) David encourages his education more consistently than Simi.",
+        "D) Simi is supportive and thoughtful, while David is often hostile and unaccommodating."
+      ],
+      "correct_answer": "D",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-024",
+      "question": "David’s response when Ade asks to use his phone mainly reveals.",
+      "options": [
+        "A) his resentment and unwillingness to treat Ade as part of the family.",
+        "B) his concern that Ade may damage the phone.",
+        "C) his confusion about which business deal Uncle Deji is pursuing.",
+        "D) his belief that Ade should contact Mr Gideon instead."
+      ],
+      "correct_answer": "A",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-025",
+      "question": "Why does Mrs Deji ask Ade and Simi to retrieve items from her car boot before handing over the pay?",
+      "options": [
+        "A) She wants them to deliver the items to Mr Gideon.",
+        "B) She uses the foodstuffs and receipt to present the cost of the items as part of Ade’s payment.",
+        "C) She has mistaken Ade for a shop customer.",
+        "D) She intends to give Simi the money instead."
+      ],
+      "correct_answer": "B",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-026",
+      "question": "What makes the revelation about the foodstuffs especially painful for Ade?",
+      "options": [
+        "A) He had expected to receive a larger bonus.",
+        "B) He dislikes the particular brand of food.",
+        "C) The money he had worked for is effectively withheld, disrupting the plan he had carefully built.",
+        "D) He has already spent the entire amount on a laptop."
+      ],
+      "correct_answer": "C",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-027",
+      "question": "Which conclusion is best supported by the conflict over Ade’s wages?",
+      "options": [
+        "A) Mrs Deji has no financial responsibilities of her own.",
+        "B) Ade refuses to acknowledge the support he has received.",
+        "C) The disagreement is only about the price of food.",
+        "D) The household’s financial strain and Mrs Deji’s resentment have begun to undermine Ade’s opportunity to progress."
+      ],
+      "correct_answer": "D",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-028",
+      "question": "What does the order that Ade stop his training represent in the development of the chapter?",
+      "options": [
+        "A) A major setback that forces him away from the path he had begun to build.",
+        "B) A reward for completing his graphics course.",
+        "C) A decision that immediately secures his university admission.",
+        "D) A temporary change that has no effect on his daily life."
+      ],
+      "correct_answer": "A",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-029",
+      "question": "Why does Ade eventually become a full-time street hawker?",
+      "options": [
+        "A) He prefers street work to every form of education.",
+        "B) He needs to contribute to his living expenses after his support and training are withdrawn.",
+        "C) Mr Fredrick offers him a permanent position as a counsellor.",
+        "D) Simi asks him to sell books for her school."
+      ],
+      "correct_answer": "B",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-030",
+      "question": "What is the effect of Simi bringing Ade medical books every Friday?",
+      "options": [
+        "A) It guarantees that he can study effectively despite his workload.",
+        "B) It shows that she expects him to change his ambition to nursing.",
+        "C) It keeps his dream visible, even though exhaustion makes it difficult for him to study.",
+        "D) It persuades him to stop working immediately."
+      ],
+      "correct_answer": "C",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-031",
+      "question": "What does Ade’s inability to concentrate on the books after hawking reveal?",
+      "options": [
+        "A) He has lost all interest in medicine.",
+        "B) The books are beyond his intellectual ability.",
+        "C) Simi has chosen unsuitable subjects for him.",
+        "D) His physical exhaustion has become a barrier to pursuing the dream he still values."
+      ],
+      "correct_answer": "D",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c3-032",
+      "question": "Why is Mr Fredrick’s invitation to Ade significant at the chapter’s close?",
+      "options": [
+        "A) It introduces a possible source of guidance and support at a moment when Ade feels overwhelmed.",
+        "B) It confirms that Ade has been admitted to university.",
+        "C) It proves that Mr Fredrick has purchased the laptop already.",
+        "D) It signals that Ade will no longer need to work."
+      ],
+      "correct_answer": "A",
+      "chapter": 3,
+      "topic": "Wounds to Wings - Chapter Three: The Tides",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Three: The Tides"
+    },
+    {
+      "id": "w2w-c4-001",
+      "question": "Why does Ade prepare carefully for his meeting with Mr Fredrick?",
+      "options": [
+        "A) He wants to show that he values the opportunity and intends to use the meeting well.",
+        "B) He expects to be examined before being allowed into the house.",
+        "C) He hopes to persuade Mr Fredrick to employ him as a driver.",
+        "D) He wants to prove that he can arrive earlier than the household staff."
+      ],
+      "correct_answer": "A",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-002",
+      "question": "What does Ade’s decision to carry a jotter and pen instead of his hawking money reveal?",
+      "options": [
+        "A) He expects to sell drinks during the visit.",
+        "B) He intends to record advice that may guide his development.",
+        "C) He plans to take notes for a school assignment.",
+        "D) He wants to copy the contents of Mr Fredrick’s library."
+      ],
+      "correct_answer": "B",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-003",
+      "question": "Margret’s polite welcome and prior knowledge of Ade’s visit suggest that.",
+      "options": [
+        "A) Mr Fredrick has forgotten the appointment.",
+        "B) Ade has visited the house many times before.",
+        "C) Mr Fredrick had arranged for his visitor to be received.",
+        "D) Margret expects Ade to deliver household supplies."
+      ],
+      "correct_answer": "C",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-004",
+      "question": "Why is Ade initially uncertain about how to greet Mr Fredrick?",
+      "options": [
+        "A) He has forgotten his own cultural background.",
+        "B) He thinks Mr Fredrick does not speak Yoruba.",
+        "C) He believes greetings are unnecessary in a formal meeting.",
+        "D) He is weighing the difference between his Yoruba custom and Mr Fredrick’s Igbo identity."
+      ],
+      "correct_answer": "D",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-005",
+      "question": "How does Mr Fredrick interpret Ade’s accidental prostration?",
+      "options": [
+        "A) As an expression of cultural respect, which he appreciates.",
+        "B) As an attempt to ask for financial assistance.",
+        "C) As a sign that Ade is unwilling to speak to him.",
+        "D) As a deliberate act of disrespect."
+      ],
+      "correct_answer": "A",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-006",
+      "question": "What concern about modernisation emerges from their conversation?",
+      "options": [
+        "A) Modernisation should be rejected completely.",
+        "B) People may adopt new ways while neglecting valuable parts of their own culture.",
+        "C) Traditional customs can never coexist with modern life.",
+        "D) Young people should avoid learning from other cultures."
+      ],
+      "correct_answer": "B",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-007",
+      "question": "What do the photographs in Mr Fredrick’s sitting room mainly help Ade understand?",
+      "options": [
+        "A) Mr Fredrick has no family responsibilities.",
+        "B) Mr Fredrick spends most of his time travelling.",
+        "C) Mr Fredrick’s life includes family relationships and experiences beyond the coaching role Ade knows.",
+        "D) Mr Fredrick intends to move permanently into Ade’s neighbourhood."
+      ],
+      "correct_answer": "C",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-008",
+      "question": "What does the sticky note in the library reveal about Mr Fredrick’s approach to time?",
+      "options": [
+        "A) He relies on memory and avoids written schedules.",
+        "B) He plans only the tasks he enjoys.",
+        "C) He changes his priorities every few minutes.",
+        "D) He assigns time to tasks in a written daily plan."
+      ],
+      "correct_answer": "D",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-009",
+      "question": "Why does Mr Fredrick prefer writing his plans instead of keeping them only in his mind?",
+      "options": [
+        "A) Written plans make tasks easier to recall and help him use time deliberately.",
+        "B) Writing guarantees that unexpected events will never occur.",
+        "C) A written schedule removes the need for personal discipline.",
+        "D) He believes the brain cannot remember ordinary responsibilities."
+      ],
+      "correct_answer": "A",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-010",
+      "question": "What is the central point of Mr Fredrick’s comparison between urgent medical cases and the brain’s functions?",
+      "options": [
+        "A) The brain should ignore every task that is not urgent.",
+        "B) The brain prioritises vital automatic functions, so people should support their plans with written reminders.",
+        "C) People should never trust their memory when making decisions.",
+        "D) A person can manage time only by working in a hospital."
+      ],
+      "correct_answer": "B",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-011",
+      "question": "What does Mr Fredrick’s advice about beginning with simple tasks aim to achieve?",
+      "options": [
+        "A) It makes difficult goals unnecessary.",
+        "B) It encourages people to postpone demanding work indefinitely.",
+        "C) Small completed actions can build momentum and confidence for harder tasks.",
+        "D) It proves that only easy tasks deserve attention."
+      ],
+      "correct_answer": "C",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-012",
+      "question": "Which statement best expresses the chapter’s explanation of discipline?",
+      "options": [
+        "A) Discipline means waiting until one feels motivated.",
+        "B) Discipline is doing only tasks that bring immediate enjoyment.",
+        "C) Discipline depends on having more free time than other people.",
+        "D) Discipline involves continuing towards a worthwhile goal even when motivation is absent."
+      ],
+      "correct_answer": "D",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-013",
+      "question": "Which description correctly captures the SMART framework as discussed in the meeting?",
+      "options": [
+        "A) Specific, measurable, achievable, relevant and time-bound goals.",
+        "B) Simple, memorable, active, rapid and traditional goals.",
+        "C) Strategic, meaningful, automatic, regular and tested goals.",
+        "D) Specific, motivational, ambitious, realistic and timeless goals."
+      ],
+      "correct_answer": "A",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-014",
+      "question": "Why does Mr Fredrick break a difficult reading task into small steps?",
+      "options": [
+        "A) He thinks reading should always be limited to two pages.",
+        "B) He makes the first actions manageable so that progress becomes easier to sustain.",
+        "C) He wants Ade to avoid reading challenging books.",
+        "D) He believes planning matters more than understanding."
+      ],
+      "correct_answer": "B",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-015",
+      "question": "What does Mr Fredrick mean when he says that people should prepare for what they hope for?",
+      "options": [
+        "A) Hope alone will make circumstances change.",
+        "B) Preparation is useful only after success has arrived.",
+        "C) Genuine hope should be accompanied by practical action.",
+        "D) People should avoid making plans until their problems disappear."
+      ],
+      "correct_answer": "C",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-016",
+      "question": "Why does Ade admit that he has not been reading regularly?",
+      "options": [
+        "A) He no longer wants to study medicine.",
+        "B) He believes the books are not useful.",
+        "C) He wants Mr Fredrick to stop advising him.",
+        "D) His work and exhaustion have made it difficult to find time and energy for study."
+      ],
+      "correct_answer": "D",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-017",
+      "question": "What lesson does the story of the hunter mainly illustrate?",
+      "options": [
+        "A) A strong purpose can help a person face difficult realities without losing sight of the reason for acting.",
+        "B) Success comes from repeating the same failed approach without reflection.",
+        "C) People should ignore every warning sign when pursuing a goal.",
+        "D) A person’s worth is measured by how much suffering they endure."
+      ],
+      "correct_answer": "A",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-018",
+      "question": "What distinguishes the successful hunter’s second attempt from his earlier attempt?",
+      "options": [
+        "A) He receives better equipment from the king.",
+        "B) He reflects on his earlier failure and strengthens his purpose instead of focusing only on the obstacle.",
+        "C) He persuades the villagers to solve the problem for him.",
+        "D) He assumes the challenge will become easier without changing his approach."
+      ],
+      "correct_answer": "B",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-019",
+      "question": "In the hunter’s story, what is the relationship between his reasons and the reality he faces?",
+      "options": [
+        "A) The reality is imaginary and should be ignored.",
+        "B) His reasons remove every difficulty from the task.",
+        "C) His purpose gives him a larger perspective than the immediate difficulty.",
+        "D) His purpose matters only after the task has been completed."
+      ],
+      "correct_answer": "C",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-020",
+      "question": "What does the image of scars symbolise in Mr Fredrick’s explanation?",
+      "options": [
+        "A) Evidence that a person should conceal every past difficulty.",
+        "B) Proof that hardship automatically makes someone successful.",
+        "C) A reminder that people should avoid telling their experiences.",
+        "D) Signs of past wounds that have healed and can represent resilience."
+      ],
+      "correct_answer": "D",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-021",
+      "question": "Why does Mr Fredrick caution Ade against sharing his story only while he is still overwhelmed by hardship?",
+      "options": [
+        "A) He wants Ade to turn experience into an account of growth and resilience rather than seek sympathy alone.",
+        "B) He believes people should never discuss difficult experiences.",
+        "C) He thinks hardship should be hidden from family members.",
+        "D) He expects Ade to become successful immediately."
+      ],
+      "correct_answer": "A",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-022",
+      "question": "What change occurs in Ade after the meeting?",
+      "options": [
+        "A) He becomes more focused on changing Mrs Deji’s behaviour.",
+        "B) He shifts attention from blaming what he cannot control to improving what he can control.",
+        "C) He decides that education is no longer important.",
+        "D) He stops accepting help from Mr Fredrick."
+      ],
+      "correct_answer": "B",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-023",
+      "question": "How does Mr Fredrick’s support affect Ade’s daily routine?",
+      "options": [
+        "A) He pays Ade to stop learning graphic design.",
+        "B) He asks Ade to move into his home permanently.",
+        "C) He buys from Ade more regularly, giving him time to rest and study.",
+        "D) He arranges for Ade to leave the country."
+      ],
+      "correct_answer": "C",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-024",
+      "question": "What event brings the chapter’s earlier sense of progress into sudden uncertainty?",
+      "options": [
+        "A) Uncle Deji announces that he is closing his business.",
+        "B) Ade loses the phone Mr Fredrick gave him.",
+        "C) Mr Fredrick moves into a different city.",
+        "D) Mrs Deji reports that her necklace is missing, and a suspicious substance is found in Ade’s bag."
+      ],
+      "correct_answer": "D",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-025",
+      "question": "What makes the accusation against Ade especially difficult for him to answer?",
+      "options": [
+        "A) He does not know how the substance came to be in his bag, while the adults quickly draw conclusions.",
+        "B) He admits that he placed it there as a joke.",
+        "C) He refuses to speak because he wants to leave the house.",
+        "D) He has already been warned that the police are coming."
+      ],
+      "correct_answer": "A",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-026",
+      "question": "What does Mrs Deji’s decision to send Ade away rather than allow him to explain suggest about the household at this moment?",
+      "options": [
+        "A) The family has carefully investigated the incident.",
+        "B) Fear and suspicion have overtaken trust and a fair hearing.",
+        "C) Ade is being rewarded for his recent progress.",
+        "D) Uncle Deji has already confirmed that the accusation is false."
+      ],
+      "correct_answer": "B",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c4-027",
+      "question": "How does the chapter’s ending contrast with the lessons Ade has just received from Mr Fredrick?",
+      "options": [
+        "A) Ade has forgotten every lesson about planning.",
+        "B) Ade has achieved all his goals without further difficulty.",
+        "C) He has begun to practise greater focus, but an accusation beyond his control threatens his stability.",
+        "D) The family disagreement proves that personal discipline is useless."
+      ],
+      "correct_answer": "C",
+      "chapter": 4,
+      "topic": "Wounds to Wings - Chapter Four: Reasons and Reality",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Four: Reasons and Reality"
+    },
+    {
+      "id": "w2w-c5-001",
+      "question": "Ade's expulsion from Uncle Deji's home follows an accusation involving his bag. What makes the incident especially damaging to him?",
+      "options": [
+        "A) He is required to change schools immediately",
+        "B) A sudden loss of shelter is joined to the collapse of trust within the family",
+        "C) His uncle asks him to take responsibility for the household",
+        "D) He discovers that his father had concealed a second home"
+      ],
+      "correct_answer": "B",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-002",
+      "question": "The image of a severed family thread most strongly suggests that Ade",
+      "options": [
+        "A) expects the disagreement to strengthen family loyalty",
+        "B) believes the separation is only temporary",
+        "C) experiences the accusation as a rupture in a bond he relied on",
+        "D) has decided that family relationships no longer matter"
+      ],
+      "correct_answer": "C",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-003",
+      "question": "Ade's decision to visit Mr Fredrick's former apartment after leaving the house is best understood as an attempt to",
+      "options": [
+        "A) find a place associated with a familiar source of support",
+        "B) recover property that legally belongs to him",
+        "C) avoid seeking any kind of employment",
+        "D) force his uncle to reconsider the accusation"
+      ],
+      "correct_answer": "A",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-004",
+      "question": "What does Ade's discovery that a new family occupies the apartment contribute to the chapter?",
+      "options": [
+        "A) It proves Mr Fredrick deliberately deceived him",
+        "B) It shows that Ade has lost another possible point of refuge",
+        "C) It confirms that the new occupants know his uncle",
+        "D) It suggests that the apartment has become a public shelter"
+      ],
+      "correct_answer": "B",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-005",
+      "question": "Ade's search for work across several businesses mainly demonstrates his",
+      "options": [
+        "A) belief that he deserves a senior position",
+        "B) refusal to accept help from anyone",
+        "C) intention to return to school immediately",
+        "D) willingness to act constructively despite sudden hardship"
+      ],
+      "correct_answer": "D",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-006",
+      "question": "The reference to Ade's mother's experience at an orphanage deepens the narrative by",
+      "options": [
+        "A) linking his present uncertainty with an earlier part of his family history",
+        "B) proving that Ade himself grew up in the same orphanage",
+        "C) explaining why his father abandoned the family",
+        "D) showing that the orphanage arranged his education"
+      ],
+      "correct_answer": "A",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-007",
+      "question": "Why does the familiar name of the orphanage affect Ade so strongly?",
+      "options": [
+        "A) He remembers working there as a child",
+        "B) It was the place where Jerry first met him",
+        "C) It recalls his father's account of meeting his mother",
+        "D) He believes Mr Fredrick owns the institution"
+      ],
+      "correct_answer": "C",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-008",
+      "question": "Jerry's reappearance is dramatically significant because he",
+      "options": [
+        "A) offers Ade a safe route back into formal education",
+        "B) appears when Ade is vulnerable and presents an offer that tests his principles",
+        "C) takes responsibility for the accusation at Uncle Deji's house",
+        "D) helps Ade secure one of the jobs he had applied for"
+      ],
+      "correct_answer": "B",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-009",
+      "question": "Jerry's description of the men accompanying him as his 'loyal guys' chiefly helps to establish",
+      "options": [
+        "A) the close-knit nature of Ade's former school group",
+        "B) the men's professional qualifications",
+        "C) that the men are relatives of Uncle Deji",
+        "D) Jerry's influence over a group prepared to follow him"
+      ],
+      "correct_answer": "D",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-010",
+      "question": "Jerry's claim that he is involved in 'strategic robbery' creates a contrast between",
+      "options": [
+        "A) his stated occupation and the respectable work Ade is seeking",
+        "B) his interest in sports and Ade's interest in medicine",
+        "C) his family background and Uncle Deji's family",
+        "D) his lack of money and Ade's financial security"
+      ],
+      "correct_answer": "A",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-011",
+      "question": "Ade's inability to give Jerry a phone number is explained by the fact that",
+      "options": [
+        "A) he has deliberately memorised a false number",
+        "B) his phone has been permanently damaged",
+        "C) his button phone does not yet have a SIM card",
+        "D) he has decided to stop communicating with everyone"
+      ],
+      "correct_answer": "C",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-012",
+      "question": "The display of money from Jerry's briefcase is best read as an attempt to",
+      "options": [
+        "A) prove that the men have legitimate employment",
+        "B) make the offer appear financially attractive",
+        "C) repay Ade for his earlier kindness",
+        "D) show that Jerry has abandoned his former plans"
+      ],
+      "correct_answer": "B",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-013",
+      "question": "Ade's refusal of Jerry's proposal is important because it shows that",
+      "options": [
+        "A) he has no interest in earning money",
+        "B) he believes every former friend is untrustworthy",
+        "C) he is waiting for a better-paid opportunity",
+        "D) his hardship has not displaced his sense of right and wrong"
+      ],
+      "correct_answer": "D",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-014",
+      "question": "Jerry's reference to Ade's javelin ability is intended to",
+      "options": [
+        "A) use a remembered strength to make the recruitment offer persuasive",
+        "B) remind Ade of a school competition he had lost",
+        "C) encourage Ade to return to organised athletics",
+        "D) prove that Jerry has become a sports coach"
+      ],
+      "correct_answer": "A",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-015",
+      "question": "What does Jerry's attempt to recruit Ade through his athletic ability reveal about his approach?",
+      "options": [
+        "A) He wants Ade to train young athletes",
+        "B) He is offering Ade a scholarship based on sporting talent",
+        "C) He is using personal knowledge of Ade to make a harmful proposal seem appealing",
+        "D) He believes Ade should become a professional sportsman"
+      ],
+      "correct_answer": "C",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-016",
+      "question": "Ade's attempt to leave Jerry's house reveals a sharp change in the encounter from",
+      "options": [
+        "A) a friendly reunion to a situation in which his freedom is restricted",
+        "B) a business discussion to a family celebration",
+        "C) a sports conversation to a school examination",
+        "D) a disagreement to a peaceful negotiation"
+      ],
+      "correct_answer": "A",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-017",
+      "question": "When Jerry eventually allows Ade to leave, the episode does not erase the danger Ade has faced. This is because",
+      "options": [
+        "A) Ade has agreed to join the group later",
+        "B) the men have promised to find him a job",
+        "C) Jerry has asked him to keep the meeting secret",
+        "D) the threat itself shows how coercive the supposed opportunity was"
+      ],
+      "correct_answer": "D",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-018",
+      "question": "Ade's decision to take refuge near the hotel after leaving Jerry's house suggests that he is",
+      "options": [
+        "A) trying to arrange another meeting with Jerry",
+        "B) seeking temporary safety while he considers what to do next",
+        "C) waiting for Uncle Deji to arrive with his belongings",
+        "D) looking for a permanent job at the hotel"
+      ],
+      "correct_answer": "B",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-019",
+      "question": "Ade's use of his phone recorder while near the hotel is most closely connected with his",
+      "options": [
+        "A) attempt to contact the police",
+        "B) plan to record Jerry's conversation",
+        "C) return to singing as a familiar personal outlet",
+        "D) effort to document the money he had seen"
+      ],
+      "correct_answer": "C",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-020",
+      "question": "The conversation Ade overhears outside the hotel introduces information about",
+      "options": [
+        "A) the payment of people involved in a separate job",
+        "B) the return of his missing school certificates",
+        "C) a plan to reopen Mr Fredrick's apartment",
+        "D) Uncle Deji's decision to search for him"
+      ],
+      "correct_answer": "A",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-021",
+      "question": "The contrast between Ade's circumstances and the conversation about payment outside the hotel highlights",
+      "options": [
+        "A) how quickly Ade has become wealthy",
+        "B) that every person in the chapter shares the same priorities",
+        "C) that financial success always depends on crime",
+        "D) the unequal positions of someone seeking basic security and people discussing paid work"
+      ],
+      "correct_answer": "D",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-022",
+      "question": "Across the chapter, Ade's repeated search for shelter and honest work develops the theme of",
+      "options": [
+        "A) the certainty that family conflicts resolve themselves",
+        "B) resilience under pressure without surrendering personal values",
+        "C) the superiority of wealth over education",
+        "D) the idea that friendship guarantees safety"
+      ],
+      "correct_answer": "B",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-023",
+      "question": "Which interpretation best explains the title 'Through the Milestone' in light of Ade's experiences?",
+      "options": [
+        "A) Ade has completed every goal he set for himself",
+        "B) Ade's life has returned to the comfort he knew before",
+        "C) he is passing through a difficult turning point that may shape his next stage",
+        "D) he has decided that his ambitions are no longer important"
+      ],
+      "correct_answer": "C",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-024",
+      "question": "The chapter's sequence of rejection, a risky offer and temporary refuge mainly serves to",
+      "options": [
+        "A) show how successive pressures test Ade's judgement and resolve",
+        "B) prove that Ade is responsible for every setback",
+        "C) suggest that he should accept any offer of help",
+        "D) shift the story away from his personal development"
+      ],
+      "correct_answer": "A",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c5-025",
+      "question": "Which statement best captures the central conflict Ade faces in this chapter?",
+      "options": [
+        "A) He must choose between returning to sports and studying medicine",
+        "B) He must decide whether to forgive his uncle before finding work",
+        "C) He must choose between staying with Jerry and returning to school",
+        "D) He must navigate material insecurity while resisting pressure to compromise his principles"
+      ],
+      "correct_answer": "D",
+      "chapter": 5,
+      "topic": "Wounds to Wings - Chapter Five: Through the Milestone",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Five: Through the Milestone"
+    },
+    {
+      "id": "w2w-c6-001",
+      "question": "Ade's condition when the gateman approaches him is important because it",
+      "options": [
+        "A) shows how exposed he has become after losing a stable place to stay",
+        "B) proves that he has been employed by the hotel",
+        "C) suggests that he is waiting for a relative",
+        "D) shows that he has deliberately avoided the hotel staff"
+      ],
+      "correct_answer": "A",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-002",
+      "question": "The gateman's suspicion changes after Ade explains himself. What does this shift reveal?",
+      "options": [
+        "A) The gateman had already recognised Ade",
+        "B) The gateman responds to new information rather than holding rigidly to his first impression",
+        "C) The gateman is afraid of Mr Nagoma",
+        "D) The gateman wants Ade to leave without delay"
+      ],
+      "correct_answer": "B",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-003",
+      "question": "The gateman's offer of water and a place to sit is significant mainly because it",
+      "options": [
+        "A) solves all of Ade's financial problems",
+        "B) shows that Ade has become a hotel guest",
+        "C) provides immediate kindness at a moment when Ade has very little",
+        "D) guarantees Ade a permanent position"
+      ],
+      "correct_answer": "C",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-004",
+      "question": "Mr Nagoma's introduction to Ade helps develop the chapter's theme of",
+      "options": [
+        "A) competition between workers",
+        "B) the danger of formal education",
+        "C) the importance of social rank",
+        "D) unexpected kindness from people outside one's family"
+      ],
+      "correct_answer": "D",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-005",
+      "question": "Mr Nagoma's explanation of his name and background mainly serves to",
+      "options": [
+        "A) make their conversation personal and build mutual understanding",
+        "B) show that Ade already knows his family",
+        "C) explain why he refuses to help strangers",
+        "D) prove that names determine a person's future"
+      ],
+      "correct_answer": "A",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-006",
+      "question": "Ade's decision to explain how he became homeless shows that he",
+      "options": [
+        "A) expects Mr Nagoma to solve every problem immediately",
+        "B) is willing to be honest about his circumstances in order to seek help",
+        "C) wants to blame the hotel for his situation",
+        "D) is trying to conceal his connection with Jerry"
+      ],
+      "correct_answer": "B",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-007",
+      "question": "The earlier death at the hotel makes Mr Nagoma's caution about staffing understandable because",
+      "options": [
+        "A) he wants to close the hotel permanently",
+        "B) he believes no young person can learn a trade",
+        "C) a serious incident has made him more careful about responsibility and experience",
+        "D) he has decided to dismiss every employee"
+      ],
+      "correct_answer": "C",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-008",
+      "question": "Mr Nagoma's advice about hardship encourages Ade to",
+      "options": [
+        "A) treat suffering as proof that success is impossible",
+        "B) forget the past and avoid all challenges",
+        "C) depend entirely on other people's generosity",
+        "D) learn from setbacks while continuing to make constructive efforts"
+      ],
+      "correct_answer": "D",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-009",
+      "question": "Ade's continued ambition to become an ophthalmologist is important because it shows that",
+      "options": [
+        "A) his difficult circumstances have not erased his long-term educational goal",
+        "B) he has already qualified as a medical specialist",
+        "C) he no longer needs to earn a living",
+        "D) he intends to abandon every practical opportunity"
+      ],
+      "correct_answer": "A",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-010",
+      "question": "Mr Nagoma's offer of temporary shelter and work gives Ade",
+      "options": [
+        "A) a guarantee of wealth and permanent security",
+        "B) an opportunity to regain some stability while learning and earning",
+        "C) ownership of the hotel",
+        "D) a reason to stop pursuing his education"
+      ],
+      "correct_answer": "B",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-011",
+      "question": "The poultry and other business opportunities Mr Nagoma mentions suggest that he values",
+      "options": [
+        "A) only academic qualifications",
+        "B) quick profit without training",
+        "C) practical skills and willingness to learn",
+        "D) work that requires no responsibility"
+      ],
+      "correct_answer": "C",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-012",
+      "question": "The scale of Mr Nagoma's poultry operation is less important to the chapter than what it reveals about his",
+      "options": [
+        "A) desire to impress Ade with wealth",
+        "B) belief that business should remain secret",
+        "C) intention to leave the hotel immediately",
+        "D) capacity to build and manage productive work through experience"
+      ],
+      "correct_answer": "D",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-013",
+      "question": "Mr Nagoma's account of a previous incident and his hiring decisions suggests that he",
+      "options": [
+        "A) has learned to take competence and responsibility seriously",
+        "B) believes experience is never useful",
+        "C) prefers to employ people without training",
+        "D) has no interest in protecting his business"
+      ],
+      "correct_answer": "A",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-014",
+      "question": "Mr Nagoma's role as a driver, despite his other business interests, most strongly illustrates that",
+      "options": [
+        "A) a person's job title reveals their entire financial position",
+        "B) work should be judged only by its prestige",
+        "C) a person's visible occupation may not reveal the full extent of their experience or responsibilities",
+        "D) wealth makes ordinary work unnecessary"
+      ],
+      "correct_answer": "C",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-015",
+      "question": "The way Mr Nagoma speaks about Mrs Bunmi suggests that he regards her as",
+      "options": [
+        "A) someone whose success should be hidden",
+        "B) a mentor whose guidance and treatment of others deserve respect",
+        "C) a person who owes him the hotel",
+        "D) an employer who never trusted her workers"
+      ],
+      "correct_answer": "B",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-016",
+      "question": "Mrs Bunmi's mentorship of Mr Nagoma supports the idea that",
+      "options": [
+        "A) people should avoid learning from those in authority",
+        "B) success depends only on inherited wealth",
+        "C) kindness is unrelated to professional development",
+        "D) guidance and respectful treatment can help another person grow"
+      ],
+      "correct_answer": "D",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-017",
+      "question": "Mrs Bunmi's absence from the hotel is connected to",
+      "options": [
+        "A) a family celebration",
+        "B) a business trip abroad",
+        "C) her being in prison while her trial is pending",
+        "D) her decision to retire"
+      ],
+      "correct_answer": "C",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-018",
+      "question": "The pending trial introduces a note of uncertainty because",
+      "options": [
+        "A) the reader is left aware that Mrs Bunmi's situation has not yet been resolved",
+        "B) the hotel has already been sold",
+        "C) Mr Nagoma has been convicted",
+        "D) Ade knows the final court judgment"
+      ],
+      "correct_answer": "A",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-019",
+      "question": "Mr Nagoma's intention to stand by Mrs Bunmi during the trial reveals",
+      "options": [
+        "A) a plan to take over her business",
+        "B) loyalty that continues even when the person he respects faces difficulty",
+        "C) fear that the hotel will close",
+        "D) a desire to avoid being associated with her"
+      ],
+      "correct_answer": "B",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-020",
+      "question": "Ade's question about why Mr Nagoma works in a modest hotel role despite his resources indicates that Ade",
+      "options": [
+        "A) believes only wealthy people should work",
+        "B) has already decided to become a driver",
+        "C) is suspicious of every successful person",
+        "D) is trying to understand the difference between outward status and a person's wider life"
+      ],
+      "correct_answer": "D",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-021",
+      "question": "The chapter's title, 'Gratitude', is most closely connected with",
+      "options": [
+        "A) recognising help and kindness received from others",
+        "B) expecting assistance as a right",
+        "C) repaying every favour with money",
+        "D) forgetting people once circumstances improve"
+      ],
+      "correct_answer": "A",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-022",
+      "question": "The contrast between Jerry's earlier offer and Mr Nagoma's assistance highlights the difference between",
+      "options": [
+        "A) two equally safe ways of earning money",
+        "B) help that respects Ade's dignity and an offer that pressures him toward wrongdoing",
+        "C) family support and school support",
+        "D) work that requires skill and work that requires study"
+      ],
+      "correct_answer": "B",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-023",
+      "question": "Ade's response to Mr Nagoma's kindness suggests that he",
+      "options": [
+        "A) expects every stranger to become a guardian",
+        "B) has stopped valuing independence",
+        "C) recognises the importance of support while remaining focused on rebuilding his life",
+        "D) believes gratitude means abandoning his ambitions"
+      ],
+      "correct_answer": "C",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-024",
+      "question": "Which statement best describes the role of Mr Nagoma in Ade's development?",
+      "options": [
+        "A) He removes every obstacle from Ade's future",
+        "B) He replaces Ade's father in every respect",
+        "C) He persuades Ade to give up his education",
+        "D) He offers practical support and an example of resilience without deciding Ade's future for him"
+      ],
+      "correct_answer": "D",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c6-025",
+      "question": "Taken as a whole, Chapter Six develops the idea that",
+      "options": [
+        "A) a timely act of kindness can restore hope and create room for a person to move forward",
+        "B) success comes only from family inheritance",
+        "C) hardship always makes people abandon their values",
+        "D) gratitude requires a person to stop pursuing personal goals"
+      ],
+      "correct_answer": "A",
+      "chapter": 6,
+      "topic": "Wounds to Wings - Chapter Six: Gratitude",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Six: Gratitude"
+    },
+    {
+      "id": "w2w-c7-001",
+      "question": "The chapter’s courtroom setting mainly shifts the story from Ade’s private hardship to",
+      "options": [
+        "A) a public examination of events that may determine another person’s future.",
+        "B) a celebration of Ade’s academic achievements.",
+        "C) a dispute over who should manage the hotel.",
+        "D) a discussion of the family’s travel plans."
+      ],
+      "correct_answer": "A",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-002",
+      "question": "The bailiff’s call for order at the opening of the hearing establishes",
+      "options": [
+        "A) that the lawyers have already reached an agreement.",
+        "B) that the witness has withdrawn the allegation.",
+        "C) the formal setting in which competing accounts will be examined.",
+        "D) that the judge has delivered the final decision."
+      ],
+      "correct_answer": "C",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-003",
+      "question": "The judge’s formal robe and wig most directly reinforce the idea that",
+      "options": [
+        "A) the hearing is a social gathering rather than a legal proceeding.",
+        "B) the judge is personally connected to the hotel.",
+        "C) the accused has already been found guilty.",
+        "D) the court is an institution expected to apply formal procedures."
+      ],
+      "correct_answer": "D",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-004",
+      "question": "Mr Nagoma’s presence beside Ade is significant because he",
+      "options": [
+        "A) is appearing as the prosecution’s principal witness.",
+        "B) provides Ade with support while they follow a case involving people they know.",
+        "C) has been appointed to decide the case.",
+        "D) is representing Mrs Bunmi as her lawyer."
+      ],
+      "correct_answer": "B",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-005",
+      "question": "The detail that Mr Nagoma is thirty-six contributes mainly to",
+      "options": [
+        "A) the reader’s understanding of the background information Ade has about him.",
+        "B) proof that Mr Nagoma is too young to give evidence.",
+        "C) an explanation for why the judge recognises him.",
+        "D) evidence that he owns the hotel."
+      ],
+      "correct_answer": "A",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-006",
+      "question": "Mrs Bunmi’s children living in different countries helps explain why",
+      "options": [
+        "A) they are serving as witnesses in the courtroom.",
+        "B) the hotel has been closed permanently.",
+        "C) Mr Nagoma is unable to recognise Dominic.",
+        "D) her family is not physically present with her during the proceedings."
+      ],
+      "correct_answer": "D",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-007",
+      "question": "Barrister Tony Otche’s role as prosecution counsel means that he is expected to",
+      "options": [
+        "A) defend Mrs Bunmi against the accusation.",
+        "B) decide whether the witnesses are telling the truth.",
+        "C) present the case against Mrs Bunmi on behalf of the prosecution.",
+        "D) give the judge a private account outside the hearing."
+      ],
+      "correct_answer": "C",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-008",
+      "question": "Barrister Jide Bode’s role differs from Tony Otche’s because Jide",
+      "options": [
+        "A) represents Mrs Bunmi’s defence while Tony presents the prosecution’s case.",
+        "B) is the court official who calls the hearing to order.",
+        "C) is the witness who reported the incident.",
+        "D) is responsible for recording the proceedings."
+      ],
+      "correct_answer": "B",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-009",
+      "question": "The accusation against Mrs Bunmi is especially grave because it involves an alleged",
+      "options": [
+        "A) poisoning and death, making the evidence and its reliability central to the hearing.",
+        "B) disagreement over hotel ownership and management.",
+        "C) failure to keep accurate records of room service.",
+        "D) breach of an ordinary employment agreement."
+      ],
+      "correct_answer": "A",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-010",
+      "question": "Dominic’s report of the incident should be treated as",
+      "options": [
+        "A) conclusive proof that Mrs Bunmi is guilty.",
+        "B) irrelevant because only physical evidence matters.",
+        "C) a substitute for hearing the other witnesses.",
+        "D) an account that helps initiate the case but still requires careful examination."
+      ],
+      "correct_answer": "D",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-011",
+      "question": "The defence’s objection to close-ended questions suggests concern that such questions may",
+      "options": [
+        "A) allow the witness to give unlimited unrelated details.",
+        "B) limit the witness’s explanation or steer the response toward a particular answer.",
+        "C) prevent the judge from hearing the prosecution.",
+        "D) make every statement by the witness inadmissible."
+      ],
+      "correct_answer": "B",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-012",
+      "question": "Mrs Bunmi’s explanation for replacing the drink is relevant because it offers",
+      "options": [
+        "A) proof that the drink was never served to anyone.",
+        "B) evidence that she owned the deceased’s property.",
+        "C) an alternative explanation for an action that might otherwise appear suspicious.",
+        "D) confirmation that the waiter deliberately altered the drink."
+      ],
+      "correct_answer": "C",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-013",
+      "question": "Calling Miss Zani after Mrs Bunmi has been questioned allows the court to",
+      "options": [
+        "A) hear another account that may support or challenge the claims already presented.",
+        "B) avoid examining the events surrounding the incident.",
+        "C) treat the defence’s explanation as automatically true.",
+        "D) end the trial without considering further evidence."
+      ],
+      "correct_answer": "A",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-014",
+      "question": "Mr Nagoma’s visible surprise and disappointment when Zani approaches the stand suggest that",
+      "options": [
+        "A) he has never seen her before.",
+        "B) he knows she has already been acquitted.",
+        "C) he is pleased that she has been promoted.",
+        "D) he did not expect her to appear as a witness, given what he remembers about her."
+      ],
+      "correct_answer": "D",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-015",
+      "question": "Ade’s recognition of Dominic matters because it connects",
+      "options": [
+        "A) the judge’s ruling with the hotel’s ownership records.",
+        "B) a person Ade encountered around the hotel with an individual relevant to the case.",
+        "C) Mr Nagoma’s family history with the prosecution.",
+        "D) Zani’s testimony with Mrs Bunmi’s children."
+      ],
+      "correct_answer": "B",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-016",
+      "question": "Ade’s recollection of hearing the word “death” becomes important when he",
+      "options": [
+        "A) decides that the trial should be postponed indefinitely.",
+        "B) realises that the word was spoken by the judge during sentencing.",
+        "C) connects what he overheard near the hotel with the death being discussed in court.",
+        "D) remembers that Mr Nagoma had used the word during their first meeting."
+      ],
+      "correct_answer": "C",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-017",
+      "question": "Ade’s request to speak privately with Mr Nagoma most reasonably indicates that he",
+      "options": [
+        "A) has remembered information that may change how Mr Nagoma understands the case.",
+        "B) wants Mr Nagoma to influence the judge personally.",
+        "C) plans to withdraw from the courtroom without explanation.",
+        "D) wishes to discuss an unrelated business opportunity."
+      ],
+      "correct_answer": "A",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-018",
+      "question": "When Ade tells Mr Nagoma that Dominic was involved in the conversation he overheard, he is",
+      "options": [
+        "A) offering a final legal judgement about Dominic’s guilt.",
+        "B) claiming that Dominic is related to Mrs Bunmi.",
+        "C) repeating a rumour without identifying its source.",
+        "D) sharing a connection between his earlier experience and the person in the case."
+      ],
+      "correct_answer": "D",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-019",
+      "question": "Mr Nagoma’s memory that Zani volunteered to secure the hotel gate is important because it",
+      "options": [
+        "A) proves that Zani could not have been present elsewhere that night.",
+        "B) may affect how he evaluates her account and the events surrounding the incident.",
+        "C) establishes that she was responsible for the hotel’s finances.",
+        "D) shows that she had been appointed as Mrs Bunmi’s lawyer."
+      ],
+      "correct_answer": "B",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-020",
+      "question": "Ade’s memory of the voice recorder creates a possible evidential lead because",
+      "options": [
+        "A) any phone recording is automatically accepted as proof.",
+        "B) the recording must contain a complete view of the incident.",
+        "C) it may preserve part of the conversation he previously overheard.",
+        "D) it confirms that every person in the courtroom was recorded."
+      ],
+      "correct_answer": "C",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-021",
+      "question": "Mr Nagoma’s caution about the recording reflects the need to consider",
+      "options": [
+        "A) whether its sound, context and meaning can be established before relying on it.",
+        "B) whether Ade can replace the judge in assessing evidence.",
+        "C) whether a recording is more important than every witness.",
+        "D) whether the phone is newer than the hotel’s security system."
+      ],
+      "correct_answer": "A",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-022",
+      "question": "The saved recording could assist the case chiefly by",
+      "options": [
+        "A) proving guilt regardless of what can be heard.",
+        "B) making the testimony of every witness unnecessary.",
+        "C) showing that Ade personally witnessed the alleged poisoning.",
+        "D) providing material that can be assessed alongside the accounts given in court."
+      ],
+      "correct_answer": "D",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-023",
+      "question": "Mr Nagoma’s decision to play saved recordings until he finds the muffled audio shows",
+      "options": [
+        "A) that the recording is already clear and conclusive.",
+        "B) a careful attempt to locate the relevant material, although its quality may still need assessment.",
+        "C) that he intends to delete evidence that may be inconvenient.",
+        "D) that the court has ordered him to question Dominic."
+      ],
+      "correct_answer": "B",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-024",
+      "question": "Ade’s offer to testify marks a change in his position because he moves from",
+      "options": [
+        "A) being the accused to becoming the judge.",
+        "B) being a lawyer to becoming a witness.",
+        "C) observing the proceedings to actively offering information relevant to them.",
+        "D) supporting the prosecution to representing the defence."
+      ],
+      "correct_answer": "C",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c7-025",
+      "question": "The voice recording Ade presents is best understood as",
+      "options": [
+        "A) potentially relevant evidence of a conversation involving Dominic and another person, to be assessed with the rest of the case.",
+        "B) a written confession signed by Zani.",
+        "C) proof that Mrs Bunmi personally made the recording.",
+        "D) a hotel receipt establishing who paid for the drink."
+      ],
+      "correct_answer": "A",
+      "chapter": 7,
+      "topic": "Wounds to Wings - Chapter Seven: The Verdict",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Seven: The Verdict"
+    },
+    {
+      "id": "w2w-c8-001",
+      "question": "The meeting hosted by Mrs Bunmi after the trial mainly provides an opportunity to",
+      "options": [
+        "A) reflect on the events and relationships surrounding the case and acknowledge those involved.",
+        "B) reopen the trial and replace the judge.",
+        "C) announce that the hotel will be permanently closed.",
+        "D) settle a disagreement about Ade’s school results."
+      ],
+      "correct_answer": "A",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-002",
+      "question": "Mrs Bunmi’s decision to host the meeting suggests that she wishes to",
+      "options": [
+        "A) avoid meeting the people who supported her.",
+        "B) make the staff responsible for the trial’s outcome.",
+        "C) bring together people connected with the difficult experience and express her response to it.",
+        "D) transfer ownership of the hotel to Mr Nagoma."
+      ],
+      "correct_answer": "C",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-003",
+      "question": "Holding the meeting at Mrs Bunmi’s house rather than the courthouse shifts the atmosphere from",
+      "options": [
+        "A) a family celebration to a business negotiation.",
+        "B) a public hearing to a formal examination of witnesses.",
+        "C) a staff meeting to a university lecture.",
+        "D) a legal proceeding to a more personal gathering."
+      ],
+      "correct_answer": "D",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-004",
+      "question": "The attendance of about five hotel staff is most relevant because it shows that",
+      "options": [
+        "A) every employee of De-Classic Group was present.",
+        "B) the events had affected people beyond the principal figures in the trial.",
+        "C) the meeting was a continuation of the court hearing.",
+        "D) the hotel staff had all testified against Mrs Bunmi."
+      ],
+      "correct_answer": "B",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-005",
+      "question": "Mrs Bunmi’s reflections on detention suggest that the experience made her more aware of",
+      "options": [
+        "A) the value of freedom and the uncertainty of taking it for granted.",
+        "B) the importance of public praise in business.",
+        "C) the need to avoid all personal relationships.",
+        "D) the idea that wealth guarantees safety."
+      ],
+      "correct_answer": "A",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-006",
+      "question": "Mrs Bunmi’s distinction between genuine and conditional love emphasises that sincere care",
+      "options": [
+        "A) should be offered only when the recipient can repay it.",
+        "B) is measured mainly by material gifts.",
+        "C) is useful only during periods of success.",
+        "D) does not depend solely on what one can gain in return."
+      ],
+      "correct_answer": "D",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-007",
+      "question": "Barrister Jide’s description of Mrs Bunmi as a woman of integrity and hope functions mainly as",
+      "options": [
+        "A) a formal legal ruling on the accusation.",
+        "B) a character assessment that contrasts with the suspicion surrounding her case.",
+        "C) proof that the trial was unnecessary.",
+        "D) an announcement that he will manage her company."
+      ],
+      "correct_answer": "B",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-008",
+      "question": "Mr Nagoma’s use of a Hausa expression of gratitude helps to",
+      "options": [
+        "A) show that he has forgotten the events at the hotel.",
+        "B) suggest that he is addressing the judge.",
+        "C) give the gathering a personal expression of appreciation rooted in his language.",
+        "D) establish that the meeting is taking place in Katsina."
+      ],
+      "correct_answer": "C",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-009",
+      "question": "Dominic’s role in reporting the allegation becomes questionable in light of later revelations because it",
+      "options": [
+        "A) raises doubts about the reliability and possible motives behind the accusation.",
+        "B) proves that his account was accepted as accurate by everyone.",
+        "C) shows that Mrs Bunmi had asked him to report the incident.",
+        "D) confirms that all the hotel staff planned the accusation together."
+      ],
+      "correct_answer": "A",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-010",
+      "question": "Identifying Miss Clara as the alleged victim is important because it",
+      "options": [
+        "A) shows that she was the defence lawyer in the trial.",
+        "B) establishes that she reported the incident to the police.",
+        "C) proves that she was the person who served the drink.",
+        "D) makes clear whose death formed the basis of the accusation."
+      ],
+      "correct_answer": "D",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-011",
+      "question": "Mrs Bunmi, Miss Clara and Dominic’s connection to De-Classic Group matters because it",
+      "options": [
+        "A) shows that the case had no connection with their workplace.",
+        "B) places the people involved within the same organisation and helps explain the business relationships behind the dispute.",
+        "C) proves that the company itself was on trial.",
+        "D) establishes that all three held equal positions in the company."
+      ],
+      "correct_answer": "B",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-012",
+      "question": "Mrs Bunmi’s position as chairperson of De-Classic Group helps the reader understand why",
+      "options": [
+        "A) she had no influence over the company’s decisions.",
+        "B) the hotel was unrelated to the events being discussed.",
+        "C) company leadership, trust and the relationships among senior figures matter to the conflict.",
+        "D) the case concerned only her family life."
+      ],
+      "correct_answer": "C",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-013",
+      "question": "The celebration of a major contract achievement provides a possible context for the conflict because",
+      "options": [
+        "A) the event was organised to announce a criminal conviction.",
+        "B) the company had decided to stop doing business.",
+        "C) the hotel staff were being interviewed for new jobs.",
+        "D) business success and the interests of people within the group were closely connected."
+      ],
+      "correct_answer": "D",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-014",
+      "question": "Mrs Bunmi’s request for chilled wine from the hotel, despite bringing her own, is explained in the account by her need to",
+      "options": [
+        "A) have the drink she brought properly chilled before serving it.",
+        "B) avoid paying for any refreshments.",
+        "C) prevent Miss Clara from attending the celebration.",
+        "D) replace the hotel’s entire drink supply."
+      ],
+      "correct_answer": "A",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-015",
+      "question": "Her promise to replace the wine she ordered is relevant because it",
+      "options": [
+        "A) shows that she intended to cancel the celebration.",
+        "B) offers a practical explanation for why she ordered a substitute rather than simply using the wine she brought.",
+        "C) proves that the hotel had refused to serve her.",
+        "D) establishes that the wine was never delivered."
+      ],
+      "correct_answer": "B",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-016",
+      "question": "Dominic’s account of what happened after Miss Clara reacted strangely to the drink should be treated as",
+      "options": [
+        "A) an unquestionable account because he reported it first.",
+        "B) proof that Mrs Bunmi was responsible for her death.",
+        "C) one version of events that must be assessed against other evidence.",
+        "D) irrelevant because he worked for the company."
+      ],
+      "correct_answer": "C",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-017",
+      "question": "Dominic’s accusation that Mrs Bunmi wanted more shares and a larger part of the contract suggests that he attributed her actions to",
+      "options": [
+        "A) a desire to leave the hotel business completely.",
+        "B) a wish to protect the interests of the staff.",
+        "C) a personal disagreement unrelated to the company.",
+        "D) an alleged financial motive connected with control and business benefits."
+      ],
+      "correct_answer": "D",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-018",
+      "question": "Barrister Jide’s warning about remaining silent in the face of wrongdoing argues that silence can",
+      "options": [
+        "A) allow harmful conduct to continue without challenge.",
+        "B) guarantee that a conflict will end peacefully.",
+        "C) replace the need for evidence.",
+        "D) make every accusation automatically true."
+      ],
+      "correct_answer": "A",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-019",
+      "question": "Barrister Jide’s advice to challenge corrupt thinking rather than attack a person physically promotes",
+      "options": [
+        "A) retaliation as the best way to correct wrongdoing.",
+        "B) addressing harmful attitudes and ideas without resorting to violence.",
+        "C) avoiding all discussion of misconduct.",
+        "D) punishing a person’s relatives for their actions."
+      ],
+      "correct_answer": "B",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-020",
+      "question": "Ade’s explanation for helping Mrs Bunmi reveals that his decision was guided mainly by",
+      "options": [
+        "A) the expectation of a job in the company.",
+        "B) a desire to become famous.",
+        "C) the promise of a financial reward.",
+        "D) his conscience and the belief that he should not ignore what he knew."
+      ],
+      "correct_answer": "D",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-021",
+      "question": "When Ade describes his ambition to become an ophthalmologist as almost lifeless, he is expressing",
+      "options": [
+        "A) a decision to abandon medicine permanently.",
+        "B) resentment towards people who attend university.",
+        "C) how hardship had weakened a once important educational dream.",
+        "D) a preference for becoming a hotel manager."
+      ],
+      "correct_answer": "C",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-022",
+      "question": "Mrs Bunmi’s offer to adopt Ade is significant because it represents",
+      "options": [
+        "A) a willingness to offer him lasting family support and a sense of belonging.",
+        "B) a plan to make him responsible for the hotel.",
+        "C) an attempt to prevent him from continuing his education.",
+        "D) a business agreement giving him company shares."
+      ],
+      "correct_answer": "A",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-023",
+      "question": "Ade’s return to education demonstrates that practical support can",
+      "options": [
+        "A) remove the need for personal effort or commitment.",
+        "B) help turn a weakened ambition into a realistic next step.",
+        "C) guarantee immediate professional success.",
+        "D) make earlier hardships irrelevant to his life."
+      ],
+      "correct_answer": "B",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-024",
+      "question": "Ade’s admission to a leading Nigerian university to study medicine and surgery marks",
+      "options": [
+        "A) the end of his interest in ophthalmology.",
+        "B) his decision to take over De-Classic Group.",
+        "C) a concrete step towards the medical career he had once feared he might lose.",
+        "D) proof that he had already qualified as a doctor."
+      ],
+      "correct_answer": "C",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c8-025",
+      "question": "Ade’s later establishment of a hospital, which eventually became part of a larger healthcare group, suggests that",
+      "options": [
+        "A) he abandoned his medical ambitions after university.",
+        "B) his success depended only on the help he received.",
+        "C) he chose business leadership instead of healthcare.",
+        "D) he developed his original ambition into a wider contribution to healthcare."
+      ],
+      "correct_answer": "D",
+      "chapter": 8,
+      "topic": "Wounds to Wings - Chapter Eight: The Written Words",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eight: The Written Words"
+    },
+    {
+      "id": "w2w-c9-001",
+      "question": "The chapter's title places quotation marks around 'Love'. Which interpretation best explains the effect of this choice?",
+      "options": [
+        "A) It invites readers to examine what people mean by love rather than accept the word at face value.",
+        "B) It suggests that love is merely a spelling exercise.",
+        "C) It indicates that the chapter rejects every form of affection.",
+        "D) It shows that the events are entirely imaginary."
+      ],
+      "correct_answer": "A",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-002",
+      "question": "The group’s visit to the prison is most significant because it demonstrates that",
+      "options": [
+        "A) kindness should be reserved for people whose innocence has been established.",
+        "B) people in difficult circumstances should be treated as human beings worthy of care.",
+        "C) prison visits are mainly opportunities to gain public recognition.",
+        "D) helping others requires them to repay the giver."
+      ],
+      "correct_answer": "B",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-003",
+      "question": "Which action would best express the principle behind Mrs Bunmi’s outreach to prisoners?",
+      "options": [
+        "A) Offering help only when cameras are present.",
+        "B) Demanding that recipients explain their past before receiving basic kindness.",
+        "C) Providing practical support without making recipients feel indebted.",
+        "D) Giving assistance only to people with influential relatives."
+      ],
+      "correct_answer": "C",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-004",
+      "question": "The hospital’s purpose for people with visual impairments most clearly connects to Ade’s",
+      "options": [
+        "A) interest in becoming a hotel manager.",
+        "B) wish to avoid further education.",
+        "C) desire to become wealthy without serving others.",
+        "D) long-standing ambition to work in eye care and improve lives."
+      ],
+      "correct_answer": "D",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-005",
+      "question": "The hospital is presented as a 'beacon of hope'. In this context, the phrase suggests that it",
+      "options": [
+        "A) offers a route towards better care and greater possibility for people facing visual challenges.",
+        "B) guarantees that every patient will recover completely.",
+        "C) exists mainly to display the founders’ wealth.",
+        "D) replaces the need for all other health services."
+      ],
+      "correct_answer": "A",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-006",
+      "question": "Mrs Bunmi's view that intention matters more than the price of a gift suggests that generosity should be judged by",
+      "options": [
+        "A) the amount the recipient is expected to return later.",
+        "B) the social position of the person giving it.",
+        "C) the thought and sincerity behind the act, not simply its monetary value.",
+        "D) the public attention the giver receives after presenting it."
+      ],
+      "correct_answer": "C",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-007",
+      "question": "Why might being remembered matter especially to people receiving support in prison?",
+      "options": [
+        "A) It proves that their legal cases will be dismissed.",
+        "B) It assures them that they will never face consequences.",
+        "C) It guarantees that their families will visit.",
+        "D) It can reduce feelings of isolation and affirm their human worth."
+      ],
+      "correct_answer": "D",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-008",
+      "question": "Mrs Bunmi’s display of the photograph with Ade at his university graduation chiefly serves to",
+      "options": [
+        "A) show that she values his progress and the relationship they have built.",
+        "B) prove that she dislikes her own family.",
+        "C) remind Ade that he owes her money.",
+        "D) suggest that academic success is the only measure of character."
+      ],
+      "correct_answer": "A",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-009",
+      "question": "Mrs Bunmi's reflections on life's beauty suggest that fulfilment is more closely linked to",
+      "options": [
+        "A) being admired by as many people as possible.",
+        "B) living with purpose and finding meaning in one's contribution.",
+        "C) collecting expensive possessions.",
+        "D) avoiding responsibilities to other people."
+      ],
+      "correct_answer": "B",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-010",
+      "question": "Why is Mr Nagoma's age mentioned during the journey?",
+      "options": [
+        "A) To establish that he is too old to work.",
+        "B) To suggest that he has forgotten how to drive.",
+        "C) To add personal detail and humour to the conversation about his experience and driving.",
+        "D) To explain why he must retire immediately."
+      ],
+      "correct_answer": "C",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-011",
+      "question": "Mr Nagoma's humorous excuse for sometimes not driving mainly reveals his",
+      "options": [
+        "A) resentment towards Mrs Bunmi.",
+        "B) fear of travelling outside the city.",
+        "C) belief that age should prevent people from working.",
+        "D) playful way of talking about ageing while remaining active."
+      ],
+      "correct_answer": "D",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-012",
+      "question": "The discussion prompted by Mrs Bunmi's question about Ade's future marriage centres on",
+      "options": [
+        "A) preparing one's character and values before making a lifelong commitment.",
+        "B) marrying immediately after completing one's education.",
+        "C) the idea that financial success alone guarantees a stable marriage.",
+        "D) ending personal development once a partner is found."
+      ],
+      "correct_answer": "A",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-013",
+      "question": "Why does Ade find it easy to pretend not to hear Mrs Bunmi's question?",
+      "options": [
+        "A) He is distracted by a phone call.",
+        "B) He cannot see her face because she is seated behind him.",
+        "C) He has already left the vehicle.",
+        "D) The noise of the engine makes every word inaudible."
+      ],
+      "correct_answer": "B",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-014",
+      "question": "The advice about preparing for marriage while single places emphasis on",
+      "options": [
+        "A) finding a partner before deciding what values matter.",
+        "B) avoiding all friendships with people of the opposite sex.",
+        "C) developing personal qualities and sound judgement before making a commitment.",
+        "D) expecting a future spouse to correct every personal weakness."
+      ],
+      "correct_answer": "C",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-015",
+      "question": "What is the strongest implication of advising people to use their single years wisely?",
+      "options": [
+        "A) They should treat the period as wasted time until marriage.",
+        "B) They should focus only on earning money.",
+        "C) They should avoid learning about relationships.",
+        "D) They can use the time for personal growth and preparation for the responsibilities they may later choose."
+      ],
+      "correct_answer": "D",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-016",
+      "question": "Why does the chapter present learning about marriage as useful preparation?",
+      "options": [
+        "A) It can help a person choose thoughtfully and understand that a partner will have imperfections.",
+        "B) It teaches a person how to prevent a partner from ever making mistakes.",
+        "C) It removes the need for honest communication.",
+        "D) It makes physical attraction the only reliable basis for commitment."
+      ],
+      "correct_answer": "A",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-017",
+      "question": "The speaker's claim that he 'married himself and gave birth to himself' is best understood as",
+      "options": [
+        "A) a literal account of raising a child alone.",
+        "B) a metaphor for developing in himself the qualities he hoped to find in his future family.",
+        "C) a rejection of personal responsibility in relationships.",
+        "D) a claim that children should control their parents."
+      ],
+      "correct_answer": "B",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-018",
+      "question": "After listing the qualities he hoped to find in a wife, what did the speaker do?",
+      "options": [
+        "A) He asked strangers to select a partner for him.",
+        "B) He abandoned the list as unrealistic.",
+        "C) He began cultivating those qualities in himself.",
+        "D) He assumed that good character would develop automatically after marriage."
+      ],
+      "correct_answer": "C",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-019",
+      "question": "In the orange-and-apple analogy, the water represents",
+      "options": [
+        "A) physical appearance.",
+        "B) wealth and social status.",
+        "C) the wedding ceremony.",
+        "D) love as an essential element in a relationship."
+      ],
+      "correct_answer": "D",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-020",
+      "question": "In the same analogy, what do the fruits represent?",
+      "options": [
+        "A) Other important qualities needed in a marriage partner, beyond love alone.",
+        "B) The number of years a couple has known each other.",
+        "C) The couple's financial possessions.",
+        "D) The opinions of their neighbours."
+      ],
+      "correct_answer": "A",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-021",
+      "question": "The neighbours analogy warns against choosing a life partner merely because",
+      "options": [
+        "A) the person lives nearby.",
+        "B) familiarity or convenience is mistaken for genuine compatibility.",
+        "C) the person's family is well known.",
+        "D) other people approve of the relationship."
+      ],
+      "correct_answer": "B",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-022",
+      "question": "What does Ade reveal about his secondary-school experience?",
+      "options": [
+        "A) He had planned to become a prison officer.",
+        "B) He had never interacted with his classmates.",
+        "C) He had once had a girlfriend under the influence of his friends.",
+        "D) He had been the head of the school debating society."
+      ],
+      "correct_answer": "C",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-023",
+      "question": "Mrs Bunmi's reference to the formative phase is relevant because it highlights how",
+      "options": [
+        "A) early choices permanently determine every later decision.",
+        "B) young people cannot think independently.",
+        "C) peer influence disappears completely during adolescence.",
+        "D) the people and ideas surrounding young people can shape their developing values and choices."
+      ],
+      "correct_answer": "D",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-024",
+      "question": "Ade's reflection on temptation and difficult experiences most strongly suggests that",
+      "options": [
+        "A) challenges can become opportunities for growth when a person responds with sound judgement.",
+        "B) every hardship automatically makes a person wiser.",
+        "C) ambition protects people from all temptation.",
+        "D) difficult choices should always be left to someone else."
+      ],
+      "correct_answer": "A",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c9-025",
+      "question": "Who does Ade unexpectedly recognise among the street hawkers?",
+      "options": [
+        "A) Amaka",
+        "B) Similoluwa (Simi)",
+        "C) Zani",
+        "D) Miss Clara"
+      ],
+      "correct_answer": "B",
+      "chapter": 9,
+      "topic": "Wounds to Wings - Chapter Nine: The Four Letters of 'Love'",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Nine: The Four Letters of 'Love'"
+    },
+    {
+      "id": "w2w-c10-001",
+      "question": "The title 'The Cost of Freedom' invites readers to consider that freedom",
+      "options": [
+        "A) is simply the absence of rules.",
+        "B) has no connection with personal responsibility.",
+        "C) may involve consequences, choices and responsibilities, not merely physical release.",
+        "D) can be measured only by wealth."
+      ],
+      "correct_answer": "C",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-002",
+      "question": "The group's visit to the prison develops the chapter's central concern by allowing the visitors to",
+      "options": [
+        "A) observe how people experience confinement and reflect on the meaning of freedom.",
+        "B) decide which inmates deserve public attention.",
+        "C) compare prison buildings with hospitals.",
+        "D) investigate the prison's finances."
+      ],
+      "correct_answer": "A",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-003",
+      "question": "Officer Duke's role during the visit mainly establishes him as",
+      "options": [
+        "A) one of the inmates seeking help.",
+        "B) the visitors' guide through the prison environment.",
+        "C) the person responsible for Jimmy's sentence.",
+        "D) a relative of Mrs Bunmi."
+      ],
+      "correct_answer": "B",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-004",
+      "question": "Why is presenting identification at the entrance important to the scene?",
+      "options": [
+        "A) It allows visitors to choose any cell to enter.",
+        "B) It proves that all visitors work for the prison.",
+        "C) It replaces the need to follow other prison rules.",
+        "D) It shows that entry is controlled through an identification procedure."
+      ],
+      "correct_answer": "D",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-005",
+      "question": "The restriction on photography and video recording most directly reinforces the idea that",
+      "options": [
+        "A) visitors are free to publish anything they see.",
+        "B) the prison environment is subject to privacy and security rules.",
+        "C) inmates are required to take photographs.",
+        "D) the visit is intended for social media publicity."
+      ],
+      "correct_answer": "B",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-006",
+      "question": "Officer Duke's concern about tins and cans illustrates that",
+      "options": [
+        "A) objects harmless in ordinary settings may be restricted in a controlled environment for safety reasons.",
+        "B) all gifts are automatically accepted once visitors identify themselves.",
+        "C) prison rules are designed mainly to inconvenience visitors.",
+        "D) inmates are expected to purchase their own food."
+      ],
+      "correct_answer": "A",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-007",
+      "question": "The description of the first cell room mainly helps readers understand",
+      "options": [
+        "A) the exact legal status of every inmate.",
+        "B) why the visitors were not allowed to speak.",
+        "C) the conditions and shared environment in which the inmates lived.",
+        "D) how the prison was funded."
+      ],
+      "correct_answer": "C",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-008",
+      "question": "Emeka's humour in the cell suggests that",
+      "options": [
+        "A) he does not understand the seriousness of imprisonment.",
+        "B) he is trying to prevent anyone from speaking to the visitors.",
+        "C) he believes the visit is a competition.",
+        "D) people may retain personality and use humour even in difficult circumstances."
+      ],
+      "correct_answer": "D",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-009",
+      "question": "Jimmy's identity as an artist is relevant because it shows that",
+      "options": [
+        "A) creative ability can remain meaningful even when a person is confined.",
+        "B) art automatically shortens a prison sentence.",
+        "C) every inmate has the same talent.",
+        "D) art is useful only outside prison."
+      ],
+      "correct_answer": "A",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-010",
+      "question": "The words on Jimmy's drawing, 'Home Again', are most likely to communicate",
+      "options": [
+        "A) anger towards the visitors.",
+        "B) his longing for release and the possibility of returning home.",
+        "C) his wish to become a prison officer.",
+        "D) a rejection of his family."
+      ],
+      "correct_answer": "B",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-011",
+      "question": "Jimmy's drawing was inspired by his thoughts about leaving prison. What does this suggest about the role of hope?",
+      "options": [
+        "A) Hope guarantees that release will happen immediately.",
+        "B) Hope makes personal responsibility unnecessary.",
+        "C) Hope can help a person imagine a future beyond present circumstances.",
+        "D) Hope prevents people from remembering past choices."
+      ],
+      "correct_answer": "C",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-012",
+      "question": "Jimmy's imprisonment for drug trafficking gives context to the chapter's discussion of change because it shows",
+      "options": [
+        "A) that imprisonment by itself guarantees reform.",
+        "B) that a person's past makes future improvement impossible.",
+        "C) that responsibility matters only after release.",
+        "D) how earlier choices can have serious consequences while still leaving room for personal growth."
+      ],
+      "correct_answer": "D",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-013",
+      "question": "What is the most relevant effect of mentioning the length of Jimmy's sentence?",
+      "options": [
+        "A) It gives a concrete sense of the seriousness and duration of the consequences he faces.",
+        "B) It proves that every inmate receives the same sentence.",
+        "C) It explains why Jimmy became an artist.",
+        "D) It establishes that his sentence will automatically be reduced."
+      ],
+      "correct_answer": "A",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-014",
+      "question": "Jimmy's admission that he still struggles to maintain change presents reform as",
+      "options": [
+        "A) a single decision after which old habits disappear instantly.",
+        "B) an ongoing process that requires effort, patience and persistence.",
+        "C) something that depends entirely on other people changing first.",
+        "D) impossible for anyone who has made serious mistakes."
+      ],
+      "correct_answer": "B",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-015",
+      "question": "Ade's advice to replace an unwanted habit with a positive one is based on the idea that",
+      "options": [
+        "A) denying a habit exists is enough to end it.",
+        "B) a person should wait passively for the habit to disappear.",
+        "C) building a constructive alternative can help redirect repeated behaviour.",
+        "D) every new activity is a distraction from self-improvement."
+      ],
+      "correct_answer": "C",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-016",
+      "question": "Ade's explanation that habits are deeply seated in the mind and brain is used to emphasise that",
+      "options": [
+        "A) habits are changed simply by making a public promise.",
+        "B) habits are controlled entirely by other people.",
+        "C) old habits disappear whenever a person changes location.",
+        "D) changing established patterns takes deliberate and repeated effort."
+      ],
+      "correct_answer": "D",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-017",
+      "question": "The discussion of repeated negative self-talk suggests that",
+      "options": [
+        "A) the way people speak to themselves can reinforce unhelpful patterns of thought.",
+        "B) negative statements always make people more successful.",
+        "C) words have no relationship to a person's outlook.",
+        "D) positive statements alone solve every difficulty."
+      ],
+      "correct_answer": "A",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-018",
+      "question": "Ade's suggestion that Jimmy use regular exercise as a positive activity illustrates",
+      "options": [
+        "A) that physical activity is a punishment for past mistakes.",
+        "B) how a constructive routine can provide an alternative use of time and energy.",
+        "C) that exercise can replace every other form of support.",
+        "D) that people should avoid developing more than one habit."
+      ],
+      "correct_answer": "B",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-019",
+      "question": "Why does Ade recommend replacing negative written statements and reviewing the new list regularly?",
+      "options": [
+        "A) To preserve the negative statements as a permanent record.",
+        "B) To prove that writing alone guarantees immediate change.",
+        "C) To help reinforce more constructive messages through repeated reflection.",
+        "D) To avoid thinking about behaviour altogether."
+      ],
+      "correct_answer": "C",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-020",
+      "question": "Ade's advice to connect with people who have successfully changed recognises the value of",
+      "options": [
+        "A) isolating oneself from anyone with similar experiences.",
+        "B) following every suggestion without thinking critically.",
+        "C) seeking advice only from people who have never made mistakes.",
+        "D) learning from positive examples and receiving encouragement."
+      ],
+      "correct_answer": "D",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-021",
+      "question": "Ade's account of replacing non-educational television programmes with reading mainly serves to",
+      "options": [
+        "A) illustrate how he applied habit replacement in his own life.",
+        "B) claim that all television programmes are harmful.",
+        "C) suggest that reading guarantees academic success.",
+        "D) show that entertainment should never be allowed."
+      ],
+      "correct_answer": "A",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-022",
+      "question": "Ade's reflection on dreams and talents behind prison walls broadens the meaning of freedom by suggesting that",
+      "options": [
+        "A) freedom is determined only by physical location.",
+        "B) having opportunities to develop and use one's abilities is also an important dimension of freedom.",
+        "C) talent becomes worthless whenever someone faces restrictions.",
+        "D) financial success is the only form of independence."
+      ],
+      "correct_answer": "B",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-023",
+      "question": "The quotation about freedom attributed to Mahatma Gandhi is included mainly to",
+      "options": [
+        "A) provide a detailed account of Gandhi's life.",
+        "B) suggest that famous quotations remove the need for personal reflection.",
+        "C) introduce a wider perspective on freedom beyond the immediate prison setting.",
+        "D) prove that all inmates share the same opinion."
+      ],
+      "correct_answer": "C",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-024",
+      "question": "Why is the final prison wing treated differently during the visit?",
+      "options": [
+        "A) It contains the prison library.",
+        "B) It is reserved for visitors' meals.",
+        "C) It is where prison officers live.",
+        "D) It is described as a special holding centre for people considered high-risk."
+      ],
+      "correct_answer": "D",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c10-025",
+      "question": "Jimmy's later progress, as presented in the chapter, most strongly supports the idea that",
+      "options": [
+        "A) lasting change can develop through consistent practice of new habits.",
+        "B) prison rules alone transform every person.",
+        "C) people can change only when all difficulties disappear.",
+        "D) a single conversation is sufficient to remove every old habit."
+      ],
+      "correct_answer": "A",
+      "chapter": 10,
+      "topic": "Wounds to Wings - Chapter Ten: The Cost of Freedom",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Ten: The Cost of Freedom"
+    },
+    {
+      "id": "w2w-c11-001",
+      "question": "The title 'Collision' most plausibly points to the chapter's convergence of",
+      "options": [
+        "A) Ade's medical ambitions, the Deji family's crisis and unresolved tensions from the past.",
+        "B) a road accident involving every major character.",
+        "C) a disagreement about the design of the hospital.",
+        "D) two competing plans for the prison."
+      ],
+      "correct_answer": "A",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-002",
+      "question": "Simi's role in bringing Ade back to the Deji home is significant because it",
+      "options": [
+        "A) shows that she has forgotten the family's earlier difficulties.",
+        "B) creates an opportunity for Ade to encounter the family's present hardship and reconnect with them.",
+        "C) proves that Ade had planned to return all along.",
+        "D) suggests that Mrs Deji had already recovered."
+      ],
+      "correct_answer": "B",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-003",
+      "question": "Mrs Deji's eye condition is central to the chapter because it",
+      "options": [
+        "A) provides a setting for a debate about school subjects.",
+        "B) explains why Simi wants to leave the country.",
+        "C) brings Ade's medical knowledge and personal history into contact with the family's urgent need.",
+        "D) shows that the family has no interest in education."
+      ],
+      "correct_answer": "C",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-004",
+      "question": "The reference to Mrs Deji's earlier surgery mainly helps readers understand that",
+      "options": [
+        "A) her condition had never required medical attention.",
+        "B) the family had deliberately refused every form of treatment.",
+        "C) she had always been able to see normally.",
+        "D) the current problem followed an earlier serious eye-related illness and treatment."
+      ],
+      "correct_answer": "D",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-005",
+      "question": "The period Mrs Deji had spent without vision before Ade's visit helps establish",
+      "options": [
+        "A) the length of time the family had been dealing with the crisis.",
+        "B) that her sight had already returned completely.",
+        "C) that the family had only just discovered the problem that day.",
+        "D) that the condition had no effect on family life."
+      ],
+      "correct_answer": "A",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-006",
+      "question": "The family's difficulty arranging another operation is attributed mainly to",
+      "options": [
+        "A) a lack of interest in Mrs Deji's recovery.",
+        "B) financial strain, existing debts and earlier business difficulties.",
+        "C) a decision by the hospital to stop offering treatment.",
+        "D) Mrs Deji's refusal to be assessed."
+      ],
+      "correct_answer": "B",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-007",
+      "question": "The account of Mrs Deji's drinks business suggests that the family's financial problems were worsened by",
+      "options": [
+        "A) a sudden shortage of customers despite successful management.",
+        "B) the family's decision to close a profitable business for a holiday.",
+        "C) poor management and deception that damaged the business.",
+        "D) a refusal to sell products beyond their street."
+      ],
+      "correct_answer": "C",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-008",
+      "question": "Uncle Deji's struggle with addiction is relevant to the family's situation because it",
+      "options": [
+        "A) means he has become the main source of financial support.",
+        "B) has no effect on the responsibilities faced by the household.",
+        "C) explains why David has returned from abroad.",
+        "D) adds another difficulty to an already strained family situation."
+      ],
+      "correct_answer": "D",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-009",
+      "question": "David's absence abroad helps explain the family's circumstances because",
+      "options": [
+        "A) he has permanently rejected his mother.",
+        "B) he has already paid every expense connected with the treatment.",
+        "C) he is working at the hospital.",
+        "D) he is not physically present to share the immediate responsibilities at home."
+      ],
+      "correct_answer": "D",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-010",
+      "question": "Ade's use of a B-scan in the chapter primarily shows",
+      "options": [
+        "A) his effort to assess Mrs Deji's condition rather than rely on assumptions.",
+        "B) that he can guarantee the outcome of any procedure.",
+        "C) that the family no longer needs specialist care.",
+        "D) that the examination was intended to replace all further assessment."
+      ],
+      "correct_answer": "A",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-011",
+      "question": "The finding described after Ade's examination is important to the plot because it",
+      "options": [
+        "A) proves that Mrs Deji's vision is already normal.",
+        "B) helps explain why the case requires careful specialist attention.",
+        "C) shows that the family's financial problems have ended.",
+        "D) means that no further medical discussion is needed."
+      ],
+      "correct_answer": "B",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-012",
+      "question": "Ade's reassurance to Simi is best interpreted as an attempt to",
+      "options": [
+        "A) promise a complete recovery regardless of circumstances.",
+        "B) discourage Simi from asking questions.",
+        "C) offer hope while recognising that the outcome is not certain.",
+        "D) avoid taking any responsibility for helping."
+      ],
+      "correct_answer": "C",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-013",
+      "question": "Why does Ade ask Simi to keep his involvement in the planned operation secret?",
+      "options": [
+        "A) He wants to prevent the family from learning that he knows Simi.",
+        "B) He is trying to conceal the hospital's existence.",
+        "C) He believes the operation should happen without the patient's knowledge.",
+        "D) He intends to surprise the family and avoid drawing attention to his role."
+      ],
+      "correct_answer": "D",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-014",
+      "question": "Ade's presentation of an estimated chance of restoring vision to his team shows that he",
+      "options": [
+        "A) is treating the outcome as a possibility to be evaluated, not a certainty.",
+        "B) believes statistics make further assessment unnecessary.",
+        "C) has already decided that the operation will fail.",
+        "D) wants the family to make a decision without information."
+      ],
+      "correct_answer": "A",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-015",
+      "question": "The presence of a renowned retina surgeon on Ade's team emphasises",
+      "options": [
+        "A) that Ade intends to perform every part of the procedure alone.",
+        "B) the importance of specialist expertise in a complex case.",
+        "C) that the hospital has no other medical staff.",
+        "D) that the family selected the team based on personal friendship."
+      ],
+      "correct_answer": "B",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-016",
+      "question": "Dr Ahmad's role as anaesthesiologist illustrates that",
+      "options": [
+        "A) every member of a medical team performs the same task.",
+        "B) the operation does not require coordinated professional roles.",
+        "C) a complex procedure depends on different specialists contributing distinct expertise.",
+        "D) the patient's relatives are responsible for administering anaesthesia."
+      ],
+      "correct_answer": "C",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-017",
+      "question": "The examination and consent process before the procedure highlights the importance of",
+      "options": [
+        "A) allowing visitors to decide what treatment should be given.",
+        "B) beginning treatment before explaining it.",
+        "C) keeping the patient uninformed to reduce anxiety.",
+        "D) proper assessment and informed agreement before proceeding."
+      ],
+      "correct_answer": "D",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-018",
+      "question": "What can be concluded about the immediate outcome of the operation from the account?",
+      "options": [
+        "A) The procedure took place, but its eventual effect on vision was not yet known.",
+        "B) The operation was cancelled before it began.",
+        "C) Mrs Deji left hospital immediately with full sight restored.",
+        "D) The team stopped because the family could not pay."
+      ],
+      "correct_answer": "A",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-019",
+      "question": "The observation that Mrs Deji's vital signs were stable but light perception had not yet returned suggests that",
+      "options": [
+        "A) the operation had been declared a complete failure.",
+        "B) her immediate recovery signs did not yet establish whether her sight would improve.",
+        "C) she was ready to leave the hospital without further observation.",
+        "D) the team had not carried out the procedure."
+      ],
+      "correct_answer": "B",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-020",
+      "question": "Mrs Deji's gesture towards Simi in the corridor is emotionally significant because it",
+      "options": [
+        "A) shows that she wants to leave her family.",
+        "B) confirms that she has regained perfect vision instantly.",
+        "C) offers Simi a meaningful sign of affection and connection during an uncertain time.",
+        "D) suggests that Simi no longer recognises her mother."
+      ],
+      "correct_answer": "C",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-021",
+      "question": "Ade's unexpected recognition of Uncle Deji in the ward creates dramatic tension because",
+      "options": [
+        "A) it brings a painful and unresolved family relationship into the same place as Ade's professional role.",
+        "B) it proves that Uncle Deji arranged the operation.",
+        "C) it reveals that Uncle Deji is one of the surgeons.",
+        "D) it confirms that Ade has forgotten his earlier experiences."
+      ],
+      "correct_answer": "A",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-022",
+      "question": "Uncle Deji's emotional response on recognising Ade most strongly suggests",
+      "options": [
+        "A) that he is angry about Ade's presence.",
+        "B) that he does not remember their shared past.",
+        "C) that he wants Ade removed from the ward.",
+        "D) that the reunion carries deep emotion and unresolved family history."
+      ],
+      "correct_answer": "D",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-023",
+      "question": "The gradual improvement in Mrs Deji's vision over the following month is important because it",
+      "options": [
+        "A) shows that recovery was immediate and required no patience.",
+        "B) provides a hopeful resolution while emphasising that improvement took time.",
+        "C) proves that every similar condition has the same outcome.",
+        "D) means the earlier uncertainty was unnecessary."
+      ],
+      "correct_answer": "B",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-024",
+      "question": "Mrs Deji's apology to Ade reveals that she",
+      "options": [
+        "A) believes Ade caused the family's financial problems.",
+        "B) expects him to repay the cost of treatment.",
+        "C) recognises that her earlier actions hurt him and expresses regret.",
+        "D) wants him to stop seeing Simi."
+      ],
+      "correct_answer": "C",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
+    },
+    {
+      "id": "w2w-c11-025",
+      "question": "Jimmy's later message to Ade links this chapter to the prison visit by showing that",
+      "options": [
+        "A) Jimmy has abandoned the changes he discussed.",
+        "B) Jimmy's progress depended entirely on Ade making decisions for him.",
+        "C) Jimmy has become a prison officer.",
+        "D) Jimmy is continuing to practise the habits and sense of purpose he had begun developing."
+      ],
+      "correct_answer": "D",
+      "chapter": 11,
+      "topic": "Wounds to Wings - Chapter Eleven: Collision",
+      "source": "Wounds to Wings: A Journey of Reclamation and Rise - Chapter Eleven: Collision"
     }
   ]
 }
