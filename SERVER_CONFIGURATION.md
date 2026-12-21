@@ -38,3 +38,27 @@ Add explicit deny rules for those collections to the existing Firestore rules an
 6. Test an invalid reference, a cancelled payment, an already-used reference, and an empty-stock case.
 
 A payment that Paystack confirms but the inventory cannot allocate is recorded in payment_issues for manual support review. The server does not silently pretend that a PIN was delivered.
+
+
+## OAuth 2.0 connector
+
+The connector uses OAuth 2.0 Authorization Code Flow with PKCE (S256), Firebase Authentication for the resource owner's sign-in, and Firestore for registered clients, short-lived authorization codes, and hashed bearer-token lookups.
+
+Additional PHP host environment variables:
+
+- `FIREBASE_SERVICE_ACCOUNT_JSON`: required. The existing server-side Firestore configuration documents this variable, but the OAuth endpoints require it to be present at runtime and to have Firestore read/write access to the OAuth collections and read access to `profiles` and `leaderboard`.
+- `FLEXI_OAUTH_ADMIN_EMAILS`: comma-separated exact email addresses allowed to register and manage connector clients. Alternatively, use `FLEXI_OAUTH_ADMIN_UIDS` with comma-separated Firebase UIDs. Configure at least one allowlist before using `/oauth-admin.php`. Do not rely on a client-side admin flag.
+- PHP OpenSSL and HTTPS stream access must be enabled.
+
+Admin page: `/oauth-admin.php`. It requires a signed-in Firebase account whose email or UID is in the server allowlist. Register each platform with its exact HTTPS callback URI(s), logo URL, client type, and supported scopes. Confidential clients receive a secret once; store it securely. Public clients use PKCE without a client secret.
+
+OAuth endpoints:
+- `/oauth-client-info.php?client_id=...`: public metadata for an active registered client.
+- `/oauth-authorize.php`: validates the Firebase ID token and issues a short-lived one-use authorization code.
+- `/oauth-token.php`: exchanges the code and PKCE verifier for an opaque one-hour bearer token.
+- `/oauth-revoke.php`: revokes a bearer token.
+- `/oauth-api.php?resource=me` and `?resource=results`: user-scoped API resources.
+
+Supported scopes are `profile:read` and `results:read`. The results endpoint reads only `leaderboard` records whose `uid` equals the UID bound to the verified access token. The current CBT application keeps detailed question/answer attempts in browser session storage and does not persist a complete per-user CBT history collection; therefore the connector does **not** claim to expose historical submitted questions and answers. Add a server-side, user-owned attempt-history store before offering that permission.
+
+Before production use, set the host environment variables, verify the service account belongs to `waec2026jamb2027`, deploy, register a test client with a callback you control, and test invalid redirects, wrong PKCE verifiers, expired/reused codes, disabled clients, insufficient scopes, and token revocation. Never commit service-account JSON or client secrets to Git.
