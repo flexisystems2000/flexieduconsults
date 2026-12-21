@@ -10,6 +10,28 @@ const FLEXI_OAUTH_PROJECT = 'waec2026jamb2027';
 const FLEXI_OAUTH_API_KEY = 'AIzaSyA0bM6pk1T1peGSS7quvFPEMOMuplnNRNM';
 const FLEXI_OAUTH_SCOPES = ['profile:read', 'results:read', 'attempts:read'];
 
+/** Restrict browser calls from the separately hosted F.E.CAdminpanel. Set a comma-separated exact origin allowlist on the PHP host. */
+function fo_cors(): void {
+    $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+    $allowed = array_filter(array_map('trim', explode(',', getenv('FLEXI_OAUTH_ALLOWED_ORIGINS') ?: '')));
+    if ($origin !== '' && in_array($origin, $allowed, true)) {
+        header('Access-Control-Allow-Origin: '.$origin);
+        header('Vary: Origin');
+        header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+        header('Access-Control-Allow-Headers: Authorization, Content-Type');
+        header('Access-Control-Max-Age: 600');
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+        if ($origin === '' || !in_array($origin, $allowed, true)) {
+            http_response_code(403);
+            exit;
+        }
+        http_response_code(204);
+        exit;
+    }
+}
+fo_cors();
+
 function fo_json(array $data, int $status=200): never {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
