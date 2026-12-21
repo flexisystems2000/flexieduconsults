@@ -16,10 +16,10 @@ function mcp_reply(array $payload, int $status=200): never {
     echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
-function mcp_error(?string $id, int $code, string $message): never {
+function mcp_error(string|int|null $id, int $code, string $message): never {
     mcp_reply(['jsonrpc'=>'2.0','id'=>$id,'error'=>['code'=>$code,'message'=>$message]]);
 }
-function mcp_result(?string $id, mixed $result): never {
+function mcp_result(string|int|null $id, mixed $result): never {
     mcp_reply(['jsonrpc'=>'2.0','id'=>$id,'result'=>$result]);
 }
 function mcp_uid_context(): array {
@@ -30,6 +30,7 @@ function mcp_uid_context(): array {
     if(!$t || !empty($t['revoked']) || (int)($t['expires_at']??0)<time()) {
         throw new RuntimeException('The FEC access token is invalid, expired, or revoked.');
     }
+    if (!empty($t['resource']) && $t['resource'] !== 'https://flexieduconsult.com.ng/mcp') throw new RuntimeException('This access token was issued for a different resource.');
     return $t;
 }
 function mcp_need_scope(array $t,string $scope): void {
@@ -63,6 +64,17 @@ function mcp_attempt_rows(string $uid,int $limit): array {
     }
     return $out;
 }
+function mcp_result_rows(string $uid): array {
+    $rows=mcp_attempt_rows($uid,100);$out=[];
+    foreach($rows as $r) $out[]=[
+        'exam'=>$r['exam']??null,
+        'score'=>$r['score']??null,
+        'percentage'=>$r['percentage']??null,
+        'subject_scores'=>$r['subject_scores']??[],
+        'taken_at'=>$r['submitted_at']??null
+    ];
+    return $out;
+}
 function mcp_tool_specs(): array {
     return [
         ['name'=>'get_my_profile','description'=>'Read the basic profile belonging to the Flexi account that authorised this connection.','inputSchema'=>['type'=>'object','properties'=>new stdClass(),'additionalProperties'=>false]],
@@ -81,7 +93,7 @@ $request=json_decode($raw,true);
 if(!is_array($request) || ($request['jsonrpc']??'')!=='2.0' || !isset($request['method'])) {
     mcp_error(null,-32600,'Invalid JSON-RPC request.');
 }
-$id=array_key_exists('id',$request) ? (is_string($request['id'])||is_int($request['id']) ? (string)$request['id'] : null) : null;
+$id=array_key_exists('id',$request) ? ((is_string($request['id'])||is_int($request['id'])) ? $request['id'] : null) : null;
 $method=(string)$request['method'];
 $params=is_array($request['params']??null)?$request['params']:[];
 if($id===null && array_key_exists('id',$request)) mcp_error(null,-32600,'Invalid JSON-RPC id.');
@@ -112,7 +124,7 @@ try {
         $data=['uid'=>$token['uid'],'display_name'=>$p['displayName']??$p['name']??null,'email'=>$p['email']??null,'photo_url'=>$p['photoURL']??null];
     } elseif($name==='get_my_results') {
         mcp_need_scope($token,'results:read');
-        $data=['results'=>mcp_attempt_rows((string)$token['uid'],100)];
+        $data=['results'=>mcp_result_rows((string)$token['uid'])];
     } elseif($name==='get_my_cbt_attempts') {
         mcp_need_scope($token,'attempts:read');
         $limit=max(1,min(25,(int)($args['limit']??10)));
