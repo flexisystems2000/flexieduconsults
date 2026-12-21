@@ -240,7 +240,7 @@ $books = [
     [
         'slug' => 'wounds_to_wings',
         'json' => 'wounds_to_wings.json',
-        'cover' => 'https://i.postimg.cc/KjPmJ8np/images-(86).jpg'
+        'cover' => 'images (86).jpeg'
     ],
 
     [
