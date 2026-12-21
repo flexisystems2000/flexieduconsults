@@ -49,37 +49,75 @@ function mcp_attempt_rows(string $uid,int $limit): array {
         $d=$row['document'];$f=fo_fs_decode($d['fields']??[]);
         $out[]=[
             'attempt_id'=>$f['attemptId']??basename($d['name']),
+            'date'=>$f['timestamp']??null,
             'exam'=>$f['exam']??null,
             'score'=>$f['rawScore']??$f['score']??null,
             'percentage'=>$f['percentage']??null,
-            'total_questions'=>$f['totalQuestions']??null,
             'time_taken_seconds'=>$f['speedSec']??null,
-            'subject_scores'=>$f['subjectScores']??[],
-            'questions'=>$f['questions']??[],
-            'answers'=>$f['answers']??[],
-            'marking_authority'=>$f['markingAuthority']??null,
-            'marking_status'=>$f['markingStatus']??null,
-            'submitted_at'=>$f['timestamp']??null
+            'subject_scores'=>$f['subjectScores']??[]
         ];
     }
     return $out;
 }
+function mcp_question_options(array $q): array {
+    foreach(['options','choices'] as $key) {
+        if(!isset($q[$key])) continue;
+        $v=$q[$key];
+        if(is_array($v)) return $v;
+        if(is_string($v)) { $decoded=json_decode($v,true); if(is_array($decoded)) return $decoded; }
+    }
+    $out=[];
+    foreach(['optionA'=>'A','optionB'=>'B','optionC'=>'C','optionD'=>'D','optionE'=>'E','a'=>'A','b'=>'B','c'=>'C','d'=>'D','e'=>'E'] as $key=>$letter) if(array_key_exists($key,$q)) $out[$letter]=$q[$key];
+    return $out;
+}
+function mcp_question_text(array $q): string {
+    foreach(['question','text','q_text','question_text'] as $key) if(isset($q[$key]) && is_scalar($q[$key])) return trim((string)$q[$key]);
+    return '';
+}
+function mcp_answer_value(mixed $v): mixed {
+    if(is_array($v)) foreach(['answer','selectedAnswer','selected_answer','option','value'] as $key) if(array_key_exists($key,$v)) return $v[$key];
+    return is_scalar($v) ? $v : null;
+}
+function mcp_get_attempt_questions(string $uid,string $attemptId,string $subject,int $page,int $limit): array {
+    $doc=fo_fs_get('leaderboard/'.rawurlencode($attemptId));
+    if(empty($doc['fields'])) throw new RuntimeException('Attempt not found.');
+    $record=fo_fs_decode($doc['fields']);
+    if(!isset($record['uid']) || !hash_equals((string)$record['uid'],$uid)) throw new RuntimeException('This attempt does not belong to the connected student.');
+    $allQuestions=is_array($record['questions']??null)?$record['questions']:[];
+    $allAnswers=is_array($record['answers']??null)?$record['answers']:[];
+    $subjectKey=null;
+    foreach(array_keys($allQuestions) as $key) if(strcasecmp((string)$key,$subject)===0) { $subjectKey=$key; break; }
+    if($subjectKey===null) throw new RuntimeException('No questions were found for that subject in this attempt.');
+    $questions=$allQuestions[$subjectKey];
+    if(!is_array($questions)) throw new RuntimeException('Saved questions for this subject have an unsupported format.');
+    if(!array_is_list($questions)) $questions=array_values($questions);
+    $answerSubject=[];
+    foreach($allAnswers as $key=>$value) if(strcasecmp((string)$key,(string)$subjectKey)===0 && is_array($value)) { $answerSubject=$value; break; }
+    $offset=($page-1)*$limit;$items=[];
+    foreach(array_slice($questions,$offset,$limit,true) as $index=>$q) {
+        if(!is_array($q)) continue;
+        $correct=null;
+        foreach(['correctAnswer','correct_answer','answer','correctOption','correct_option','answerKey','answer_key'] as $key) if(array_key_exists($key,$q)) { $correct=$q[$key]; break; }
+        $items[]=[
+            'question'=>mcp_question_text($q),
+            'options'=>mcp_question_options($q),
+            'your_answer'=>mcp_answer_value($answerSubject[$index]??$answerSubject[(string)$index]??null),
+            'correct_answer'=>$correct
+        ];
+    }
+    return ['attempt_id'=>$attemptId,'subject'=>(string)$subjectKey,'page'=>$page,'limit'=>$limit,'questions'=>$items,'has_more'=>($offset+$limit)<count($questions)];
+}
 function mcp_result_rows(string $uid): array {
     $rows=mcp_attempt_rows($uid,100);$out=[];
-    foreach($rows as $r) $out[]=[
-        'exam'=>$r['exam']??null,
-        'score'=>$r['score']??null,
-        'percentage'=>$r['percentage']??null,
-        'subject_scores'=>$r['subject_scores']??[],
-        'taken_at'=>$r['submitted_at']??null
-    ];
+    foreach($rows as $r) $out[]=['exam'=>$r['exam']??null,'score'=>$r['score']??null,'percentage'=>$r['percentage']??null,'subject_scores'=>$r['subject_scores']??[],'taken_at'=>$r['date']??null];
     return $out;
 }
 function mcp_tool_specs(): array {
     return [
         ['name'=>'get_my_profile','description'=>'Read the basic profile belonging to the Flexi account that authorised this connection.','inputSchema'=>['type'=>'object','properties'=>new stdClass(),'additionalProperties'=>false]],
         ['name'=>'get_my_results','description'=>'Read result summaries belonging only to the Flexi account that authorised this connection. Requires results:read.','inputSchema'=>['type'=>'object','properties'=>new stdClass(),'additionalProperties'=>false]],
-        ['name'=>'get_my_cbt_attempts','description'=>'Read submitted CBT attempts belonging only to the Flexi account that authorised this connection. Includes available score, subject breakdown, questions and answers. Requires attempts:read.','inputSchema'=>['type'=>'object','properties'=>['limit'=>['type'=>'integer','minimum'=>1,'maximum'=>25,'default'=>10]],'additionalProperties'=>false]]
+        ['name'=>'get_my_cbt_attempts','description'=>'Return compact summaries only: attempt ID, date, exam, score, time taken and subject scores. Never returns question or answer content. Requires attempts:read.','inputSchema'=>['type'=>'object','properties'=>['limit'=>['type'=>'integer','minimum'=>1,'maximum'=>10,'default'=>5]],'additionalProperties'=>false]],
+        ['name'=>'get_attempt_questions','description'=>'Fetch one page of questions for a subject in one CBT attempt, only when question review is requested. Server verifies ownership against the connected student. Returns question, options, student answer and correct answer only; no provenance, tags or repeated passage. Maximum 10 questions per page. Requires attempts:read.','inputSchema'=>['type'=>'object','properties'=>['attempt_id'=>['type'=>'string','minLength'=>12,'maxLength'=>100],'subject'=>['type'=>'string','minLength'=>1,'maxLength'=>120],'page'=>['type'=>'integer','minimum'=>1,'default'=>1],'limit'=>['type'=>'integer','minimum'=>1,'maximum'=>10,'default'=>10]],'required'=>['attempt_id','subject'],'additionalProperties'=>false]]
     ];
 }
 
@@ -128,8 +166,17 @@ try {
         $data=['results'=>mcp_result_rows((string)$token['uid'])];
     } elseif($name==='get_my_cbt_attempts') {
         mcp_need_scope($token,'attempts:read');
-        $limit=max(1,min(25,(int)($args['limit']??10)));
+        $limit=max(1,min(10,(int)($args['limit']??5)));
         $data=['attempts'=>mcp_attempt_rows((string)$token['uid'],$limit),'limit'=>$limit];
+    } elseif($name==='get_attempt_questions') {
+        mcp_need_scope($token,'attempts:read');
+        $attemptId=trim((string)($args['attempt_id']??''));
+        $subject=trim((string)($args['subject']??''));
+        if(!preg_match('/^[A-Za-z0-9_-]{12,100}$/D',$attemptId)) mcp_error($id,-32602,'A valid attempt_id is required.');
+        if($subject==='') mcp_error($id,-32602,'A subject is required.');
+        $page=max(1,(int)($args['page']??1));
+        $limit=max(1,min(10,(int)($args['limit']??10)));
+        $data=mcp_get_attempt_questions((string)$token['uid'],$attemptId,$subject,$page,$limit);
     } else {
         mcp_error($id,-32602,'Unknown tool name.');
     }
