@@ -83,7 +83,11 @@ function fo_google_access_token(): string {
     return $cached=(string)$token['access_token'];
 }
 function fo_firestore_url(string $path): string {
-    return 'https://firestore.googleapis.com/v1/projects/'.FLEXI_OAUTH_PROJECT.'/databases/(default)/documents/'.ltrim($path,'/');
+    $base='https://firestore.googleapis.com/v1/projects/'.FLEXI_OAUTH_PROJECT.'/databases/(default)/documents';
+    $path=ltrim($path,'/');
+    // Firestore collection/document paths use a slash, but RPC-style document
+    // methods such as :runQuery are appended directly to /documents.
+    return $path!=='' && $path[0]===':' ? $base.$path : $base.'/'.$path;
 }
 function fo_fs_value(mixed $v): array {
     if (is_string($v)) return ['stringValue'=>$v];
@@ -118,7 +122,13 @@ function fo_fs(string $method,string $path,?array $payload=null,array $query=[])
     $ctx=stream_context_create(['http'=>['method'=>$method,'header'=>implode("\r\n",$headers),'content'=>$body ?? '', 'timeout'=>20,'ignore_errors'=>true]]);
     $raw=@file_get_contents($url,false,$ctx);$line=$http_response_header[0] ?? '';preg_match('/\s(\d{3})\s/',$line,$m);$status=(int)($m[1] ?? 0);
     if($status===404) return [];
-    if($status<200||$status>=300) throw new RuntimeException('Firestore request failed (HTTP '.$status.').');
+    if($status<200||$status>=300) {
+        $errorData=is_string($raw) ? json_decode($raw,true) : null;
+        $detail=is_array($errorData) ? (string)($errorData['error']['message'] ?? '') : '';
+        if($detail==='') $detail='No additional error details were returned.';
+        if(strlen($detail)>500) $detail=substr($detail,0,500);
+        throw new RuntimeException('Firestore request failed (HTTP '.$status.'): '.$detail);
+    }
     return is_string($raw)&&$raw!=='' ? (json_decode($raw,true) ?: []) : [];
 }
 function fo_fs_get(string $path): array { return fo_fs('GET',$path); }
