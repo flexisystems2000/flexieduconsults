@@ -20,6 +20,6 @@ try{
  $challenge=(string)($b['code_challenge']??'');if(!preg_match('/^[A-Za-z0-9_-]{43}$/',$challenge))throw new RuntimeException('Invalid PKCE code challenge.');
  $requested=preg_split('/\s+/',trim((string)($b['scope']??''))) ?: [];
  $allowed=$client['scopes']??[];if(!$requested||array_diff($requested,$allowed))throw new RuntimeException('Requested scope is not allowed for this client.');
- $code=fo_random(32);fo_fs_create('oauthCodes/'.hash('sha256',$code),['client_id'=>$id,'uid'=>$user['uid'],'redirect_uri'=>$redirect,'code_challenge'=>$challenge,'scopes'=>$requested,'created_at'=>time(),'expires_at'=>time()+300,'consumed'=>false]);
+ $code=fo_random(32);fo_fs_create('oauthCodes/'.hash('sha256',$code),['client_id'=>$id,'uid'=>$user['uid'],'redirect_uri'=>$redirect,'code_challenge'=>$challenge,'scopes'=>$requested,'resource'=>(string)($b['resource']??''),'created_at'=>time(),'expires_at'=>time()+300,'consumed'=>false]);
  fo_json(['code'=>$code,'state'=>(string)($b['state']??'')]);
 }catch(Throwable $e){fo_json_error($e);}
