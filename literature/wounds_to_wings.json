@@ -1,0 +1,114 @@
+{
+  "play_info": {
+    "title": "Wounds to Wings",
+    "author": "Samuel Adekoya",
+    "category": "2027 JAMB UTME – Use of English prescribed reading text",
+    "summary": {
+      "overview": "Wounds to Wings: A Journey of Reclamation and Rise by Samuel Adekoya follows Ade Deji as he faces bereavement, financial hardship, family difficulties and setbacks that threaten his ambition to become an ophthalmologist. The story explores resilience, discipline, integrity, mentorship, gratitude, freedom and the determination to turn painful experiences into opportunities for growth.",
+      "plot_summary": "Ade Deji reflects on the experiences that challenge his future and test the values he has learned. Following the death of his father, he encounters financial and personal difficulties that place his educational and professional ambitions at risk. Through perseverance, the support and guidance of others, and his own choices, Ade works towards rebuilding his future. The novel presents personal growth as a process shaped by difficult decisions, responsibility and the willingness to rise after setbacks."
+    },
+    "chapters": [
+      "Reality Check",
+      "Fragility",
+      "The Tides",
+      "Reasons and Reality",
+      "Through the Milestone",
+      "Gratitude",
+      "The Verdict",
+      "The Written Words",
+      "The Four Letters of 'Love'",
+      "The Cost of Freedom",
+      "Collision"
+    ]
+  },
+  "cbt_questions": [
+    {
+      "id": 1,
+      "question": "Who is the author of Wounds to Wings?",
+      "options": [
+        "A) Samuel Adekoya",
+        "B) Kabir Alabi Garba",
+        "C) Elma Shaw",
+        "D) Pede Hollist"
+      ],
+      "correct_answer": "A"
+    },
+    {
+      "id": 2,
+      "question": "Who is the central character whose journey is followed in the novel?",
+      "options": [
+        "A) Ade Deji",
+        "B) Sir Thomas More",
+        "C) Bendu Lewis",
+        "D) Scout Finch"
+      ],
+      "correct_answer": "A"
+    },
+    {
+      "id": 3,
+      "question": "What profession does Ade Deji aspire to pursue?",
+      "options": [
+        "A) Law",
+        "B) Journalism",
+        "C) Ophthalmology",
+        "D) Engineering"
+      ],
+      "correct_answer": "C"
+    },
+    {
+      "id": 4,
+      "question": "Which major event creates a serious challenge for Ade's plans?",
+      "options": [
+        "A) His father's death",
+        "B) A school election",
+        "C) A foreign scholarship",
+        "D) A sporting injury"
+      ],
+      "correct_answer": "A"
+    },
+    {
+      "id": 5,
+      "question": "Which chapter opens the novel's sequence of eleven chapters?",
+      "options": [
+        "A) Fragility",
+        "B) Reality Check",
+        "C) The Verdict",
+        "D) Collision"
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 6,
+      "question": "Which chapter is listed as the final chapter of the novel?",
+      "options": [
+        "A) Gratitude",
+        "B) The Written Words",
+        "C) Collision",
+        "D) The Cost of Freedom"
+      ],
+      "correct_answer": "C"
+    },
+    {
+      "id": 7,
+      "question": "Which theme is central to the novel's title and overall journey?",
+      "options": [
+        "A) Resilience after hardship",
+        "B) Military conquest",
+        "C) Political rivalry",
+        "D) Supernatural revenge"
+      ],
+      "correct_answer": "A"
+    },
+    {
+      "id": 8,
+      "question": "What does Ade's journey primarily demonstrate?",
+      "options": [
+        "A) That setbacks make success impossible",
+        "B) That growth can follow hardship through perseverance and responsible choices",
+        "C) That wealth is the only measure of success",
+        "D) That education has no value"
+      ],
+      "correct_answer": "B"
+    }
+  ]
+}
