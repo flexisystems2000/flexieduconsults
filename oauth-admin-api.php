@@ -23,6 +23,13 @@ try {
   fo_fs_create('oauthClients/'.$clientId,['name'=>$name,'logo_url'=>$logo,'redirect_uris'=>$clean,'scopes'=>array_values($scopes),'active'=>true,'client_type'=>$type,'client_secret_hash'=>$secret!==''?hash('sha256',$secret):'','created_at'=>gmdate('c'),'created_by'=>$user['uid']]);
   fo_json(['client_id'=>$clientId,'client_secret'=>$secret,'warning'=>'Copy the client secret now. It will not be shown again.']);
  }
+ if($action==='set_scopes'){
+  $id=(string)($b['client_id']??'');$scopes=$b['scopes']??[];
+  if(!preg_match('/^[A-Za-z0-9_-]{20,100}$/',$id)||!is_array($scopes)||!$scopes||array_diff($scopes,FLEXI_OAUTH_SCOPES))throw new RuntimeException('Invalid client or unsupported scopes.');
+  $existing=fo_fs_get('oauthClients/'.$id);if(empty($existing['fields']))throw new RuntimeException('Platform not found.');
+  fo_fs_set('oauthClients/'.$id,['scopes'=>array_values(array_unique($scopes)),'updated_at'=>gmdate('c'),'updated_by'=>$user['uid']]);
+  fo_json(['success'=>true]);
+ }
  if($action==='set_active'){
   $id=(string)($b['client_id']??'');$active=(bool)($b['active']??false);
   if(!preg_match('/^[A-Za-z0-9_-]{20,100}$/',$id))throw new RuntimeException('Invalid client_id.');
