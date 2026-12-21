@@ -1800,6 +1800,7 @@ window.submitExam=async(auto=false)=>{
             exam:localStorage.getItem("selectedExamType")||"JAMB",
             score,total,totalPresented:total,pendingReview:0,percentage,
             speedSec:total?Math.round((totalDuration-Math.max(timeLeft,0))/total):0,
+            attemptId: (crypto.randomUUID ? crypto.randomUUID() : `attempt_${Date.now()}_${Math.random().toString(36).slice(2)}`),
             timestamp:Date.now(),subjectScores,answers:userAnswers,questions:examData,
             markingAuthority:"Question database",markingStatus:"complete"
         };
