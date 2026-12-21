@@ -238,6 +238,12 @@ function getQuestions(?array $data): array
 $books = [
 
     [
+        'slug' => 'wounds_to_wings',
+        'json' => 'wounds_to_wings.json',
+        'cover' => 'wounds-to-wings.jpg'
+    ],
+
+    [
         'slug' => 'a_man_for_all_seasons',
         'json' => 'a_man_for_all_seasons.json',
         'cover' => 'images (1) (7).jpeg'
@@ -289,12 +295,6 @@ $books = [
         'slug' => 'to_kill_a_mockingbird',
         'json' => 'to_kill_a_mockingbird.json',
         'cover' => 'images (1) (10).jpeg'
-    ],
-
-    [
-        'slug' => 'wounds_to_wings',
-        'json' => 'wounds_to_wings.json',
-        'cover' => 'wounds-to-wings.jpg'
     ],
 
     [
