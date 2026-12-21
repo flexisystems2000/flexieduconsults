@@ -53,9 +53,9 @@ button:disabled{opacity:.65;cursor:wait}
 <body>
 <main>
   <div class="brand-row" aria-label="Social platform connects to Flexi Educational Consult">
-    <div class="logo-wrap"><img src="https://i.postimg.cc/0Qm3PLw5/1771700279759-2.jpg" alt="Flexi Educational Consult official logo"></div>
+    <div class="logo-wrap" aria-hidden="true"><span style="font-size:18px;font-weight:800;color:var(--blue)"><?= flexi_escape(strtoupper(substr($platform, 0, 2))) ?></span></div>
     <span class="exchange" aria-hidden="true">⇄</span>
-    <div class="logo-wrap" aria-hidden="true"><span style="font-size:18px;font-weight:800;color:var(--blue)">APP</span></div>
+    <div class="logo-wrap"><img src="https://i.postimg.cc/0Qm3PLw5/1771700279759-2.jpg" alt="Flexi Educational Consult official logo"></div>
   </div>
   <h1>Connect <?= $platformLabel ?></h1>
   <section class="permissions">
