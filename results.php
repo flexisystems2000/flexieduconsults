@@ -319,7 +319,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, query, orderBy, limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, getDocs, query, orderBy, limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = { 
         apiKey: "AIzaSyA0bM6pk1T1peGSS7quvFPEMOMuplnNRNM", 
@@ -339,7 +339,6 @@
         const result = loadData();
 
 if (result) {
-    sessionStorage.removeItem("examResult");
     if (Number(result.pendingReview || 0) > 0) {
         const notice = document.getElementById("pending-review-notice");
         if (notice) {
@@ -347,7 +346,17 @@ if (result) {
             notice.textContent = Number(result.pendingReview) + " question(s) are awaiting administrator review. Your displayed percentage is calculated using the database answer key. Any question you disagree with can be submitted for AI review from the Corrections page.";
         }
     } else {
-        await saveLeaderboard(result);
+        try {
+            await saveLeaderboard(result, user);
+            sessionStorage.removeItem("examResult");
+        } catch (err) {
+            console.error("Attempt save failed:", err);
+            const notice = document.getElementById("pending-review-notice");
+            if (notice) {
+                notice.hidden = false;
+                notice.textContent = "Your result is displayed, but the attempt has not yet synced to the database. Keep this page open and refresh when your connection is stable; it will retry without creating a duplicate.";
+            }
+        }
     }
 }
 
@@ -401,23 +410,43 @@ if (!result) {
     return result;
 }
 
-        async function saveLeaderboard(result) {
-    try {
-        await addDoc(collection(db, "leaderboard"), {
-    uid: result.uid,
-    name: result.name,
-    exam: result.exam,
-    percentage: result.percentage,
-    score: result.percentage,
-    rawScore: result.score,
-    totalQuestions: result.total,
-    speedSec: result.speedSec || 0,
-    subjectScores: result.subjectScores || {},
-    timestamp: result.timestamp || Date.now()
-});
-    } catch (err) {
-        console.error(err);
+        async function saveLeaderboard(result, user) {
+    if (!user || !user.uid || result.uid !== user.uid) {
+        throw new Error("Signed-in candidate does not match the submitted attempt.");
     }
+
+    const attemptId = String(result.attemptId || "");
+    if (!/^[A-Za-z0-9_-]{12,100}$/.test(attemptId)) {
+        throw new Error("This attempt has no valid unique ID. Please resubmit from the CBT page.");
+    }
+
+    // One Firestore write per completed attempt. This document powers the
+    // leaderboard and stores the candidate's detailed attempt.
+    const attemptRecord = {
+        attemptId,
+        uid: user.uid,
+        name: result.name || user.displayName || "Candidate",
+        exam: result.exam || "JAMB",
+        percentage: Number(result.percentage || 0),
+        score: Number(result.percentage || 0),
+        rawScore: Number(result.score || 0),
+        totalQuestions: Number(result.total || 0),
+        speedSec: Number(result.speedSec || 0),
+        subjectScores: result.subjectScores || {},
+        answers: result.answers || {},
+        questions: result.questions || {},
+        markingAuthority: result.markingAuthority || "Question database",
+        markingStatus: result.markingStatus || "complete",
+        timestamp: Number(result.timestamp || Date.now())
+    };
+
+    // Firestore documents have a 1 MiB maximum. Leave headroom for encoding.
+    const payloadBytes = new TextEncoder().encode(JSON.stringify(attemptRecord)).length;
+    if (payloadBytes > 850 * 1024) {
+        throw new Error("This exam's saved question data is too large for one Firestore record.");
+    }
+
+    await setDoc(doc(db, "leaderboard", attemptId), attemptRecord, { merge: false });
 }
 
     async function loadLeaderboard() {
