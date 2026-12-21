@@ -19,7 +19,7 @@
     RewriteRule ^index\.php$ / [R=301,L]
     RewriteRule ^sitemap\.php$ /sitemap.xml [R=301,L]
     RewriteCond %{THE_REQUEST} \s/+(.+?)\.php[?\s] [NC]
-    RewriteCond %1 !^(health|news-view)$ [NC]
+    RewriteCond %1 !^(health|news-view|oauth-authorize|oauth-token|oauth-api|oauth-revoke|oauth-client-info|oauth-admin-api)$ [NC]
     RewriteRule ^(.+)\.php$ /$1 [R=301,L,NE]
 
     # PATH-BASED ROUTES FOR DYNAMIC CONTENT
