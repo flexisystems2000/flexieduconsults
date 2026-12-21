@@ -8,8 +8,8 @@
     # RewriteRule ^ - [R=503,L]
 
     # ChatGPT MCP OAuth metadata discovery (RFC 8414 / RFC 9728)
-    RewriteRule ^\\.well-known/oauth-authorization-server$ oauth-server-metadata.php [END]
-    RewriteRule ^\\.well-known/oauth-protected-resource/mcp$ oauth-resource-metadata.php [END]
+    RewriteRule ^\.well-known/oauth-authorization-server$ oauth-server-metadata.php [END]
+    RewriteRule ^\.well-known/oauth-protected-resource/mcp$ oauth-resource-metadata.php [END]
 
     # SITEMAP
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
