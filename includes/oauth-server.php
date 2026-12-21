@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 const FLEXI_OAUTH_PROJECT = 'waec2026jamb2027';
 const FLEXI_OAUTH_API_KEY = 'AIzaSyA0bM6pk1T1peGSS7quvFPEMOMuplnNRNM';
-const FLEXI_OAUTH_SCOPES = ['profile:read', 'results:read'];
+const FLEXI_OAUTH_SCOPES = ['profile:read', 'results:read', 'attempts:read'];
 
 function fo_json(array $data, int $status=200): never {
     http_response_code($status);
