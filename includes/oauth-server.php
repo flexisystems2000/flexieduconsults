@@ -150,8 +150,8 @@ function fo_fs(string $method,string $path,?array $payload=null,array $query=[])
             }
         }
 
-        // Log transport diagnostics only. Never log response bodies, bearer tokens,
-        // student UIDs, email addresses, service-account data, or request payloads.
+        // Log the Firestore error response body for diagnosis. This is limited to
+        // failed responses and capped at 4 KB; request payloads and credentials are never logged.
         $diagnostic=[
             'event'=>'firestore_request_failed',
             'method'=>$method,
@@ -159,6 +159,8 @@ function fo_fs(string $method,string $path,?array $payload=null,array $query=[])
             'http_status'=>$status,
             'response_is_string'=>$responseIsString,
             'response_body_bytes'=>strlen($responseBody),
+            'response_body_raw'=>substr($responseBody,0,4096),
+            'response_body_truncated'=>strlen($responseBody)>4096,
             'response_content_type'=>$responseContentType,
             'response_header_count'=>$responseHeaderCount,
             'response_json_error'=>$jsonError,
