@@ -36,12 +36,12 @@ try {
         }
         $scheme=strtolower((string)$p['scheme']);
         $host=strtolower(rtrim((string)$p['host'],'.'));
-        $isHttps=$scheme==='https' && !isset($p['port']);
+        $isHttps=$scheme==='https';
         $isLoopbackHttp=$scheme==='http' && in_array($host,['localhost','127.0.0.1','[::1]','::1'],true);
         if (!$isHttps && !$isLoopbackHttp) {
             fo_json(['error'=>'invalid_redirect_uri','error_description'=>'Only HTTPS callbacks or HTTP loopback callbacks are allowed.'],400);
         }
-        if (isset($p['port']) && ((int)$p['port']<1 || (int)$p['port']>65535)) {
+        if (isset($p['port']) && (!ctype_digit((string)$p['port']) || (int)$p['port']<1 || (int)$p['port']>65535)) {
             fo_json(['error'=>'invalid_redirect_uri','error_description'=>'The callback port is invalid.'],400);
         }
         if (in_array($uri,$safeRedirects,true)) {
@@ -57,7 +57,7 @@ try {
     $grantTypes=$meta['grant_types'] ?? ['authorization_code'];
     $responseTypes=$meta['response_types'] ?? ['code'];
     if (!is_array($grantTypes) || !in_array('authorization_code',$grantTypes,true) ||
-        array_diff($grantTypes,['authorization_code','refresh_token']) ||
+        array_diff($grantTypes,['authorization_code']) ||
         !is_array($responseTypes) || $responseTypes!==['code']) {
         fo_json(['error'=>'invalid_client_metadata','error_description'=>'Only the authorization_code grant and code response type are supported.'],400);
     }
