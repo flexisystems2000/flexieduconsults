@@ -16,7 +16,7 @@ try{
  $docPath='oauthCodes/'.hash('sha256',$code);$doc=fo_fs_get($docPath);$f=fo_fs_decode($doc['fields']??[]);
  if(!$f||!empty($f['consumed'])||($f['client_id']??'')!==$id||($f['redirect_uri']??'')!==$redirect||(int)($f['expires_at']??0)<time())throw new RuntimeException('Authorization code is invalid, expired, or already used.');
  $requestedResource=(string)($b['resource']??'');$codeResource=(string)($f['resource']??'');
- if($requestedResource!=='https://www.flexieduconsult.com.ng/mcp' || $codeResource!==$requestedResource)throw new RuntimeException('OAuth resource mismatch.');
+ if(!in_array($requestedResource,['https://www.flexieduconsult.com.ng/mcp','https://flexieduconsult.com.ng/mcp'],true) || $codeResource!=='https://www.flexieduconsult.com.ng/mcp')throw new RuntimeException('OAuth resource mismatch.');
  $challenge=fo_b64u(hash('sha256',$verifier,true));if(!hash_equals((string)$f['code_challenge'],$challenge))throw new RuntimeException('PKCE verification failed.');
  // Firestore updateTime precondition makes a code single-use under concurrent exchanges.
  $fields=['consumed'=>true,'consumed_at'=>time()];
