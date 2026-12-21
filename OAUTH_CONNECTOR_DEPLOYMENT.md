@@ -75,13 +75,13 @@ All tools are bound to the Firebase UID inside the FEC access token. They do not
 ### ChatGPT setup (after deployment)
 
 1. Deploy this branch to the existing PHP host for flexieduconsult.com.ng. GitHub commits alone do not publish the PHP endpoints.
-2. Open the ChatGPT custom MCP plugin setup and set the server URL to https://flexieduconsult.com.ng/mcp, with OAuth authentication.
-3. Open Advanced OAuth settings and use the discovered metadata or enter the authorization and token URLs above. Use Authorization Code with PKCE S256.
-4. Copy the exact redirect/callback URL shown by ChatGPT. Register a dedicated FEC platform for ChatGPT in the F.E.CAdminpanel, with that exact callback URL and only the required read scopes. Do not reuse a third-party Agent's client registration.
-5. Enter the resulting client ID (and client secret only if you registered a confidential client) into ChatGPT's OAuth setup. Complete the student sign-in and consent flow.
+2. In ChatGPT's custom MCP server setup, enter `https://flexieduconsult.com.ng/mcp` and select **OAuth**.
+3. Leave Advanced OAuth settings alone when ChatGPT has discovered the server metadata automatically. The authorization-server metadata advertises Client ID Metadata Documents (CIMD), public-client token exchange (`none`), and PKCE S256.
+4. ChatGPT supplies its own HTTPS client metadata URL as `client_id`; FEC retrieves and validates that document. There is no ChatGPT platform registration to create in the F.E.CAdminpanel and no client secret to copy.
+5. When a student first uses a protected FEC tool, the browser opens the existing FEC sign-in and consent page. The student signs in and explicitly approves the requested read scopes.
 6. Test profile, results and CBT attempts using a test student account first.
 
-The FEC platform registration must be configured with the exact callback URL supplied by ChatGPT. Do not guess or manually invent the callback URL. The metadata does not advertise Dynamic Client Registration; use ChatGPT's manual client setup if that is the available option.
+For this implementation, FEC accepts only ChatGPT-hosted CIMD URLs under `https://chatgpt.com/oauth/`, validates the metadata's exact `client_id`, public-client authentication method and supported ChatGPT callback URL, and rejects arbitrary metadata hosts. It does not advertise RFC 9207 issuer responses, so ChatGPT should use its callback-specific redirect URI. FEC binds the resulting access token to `https://flexieduconsult.com.ng/mcp`.
 
 The MCP endpoint is read-only. No tool can edit student records, change marks, or access another student's UID. The service-account private key remains exclusively in the PHP host environment.
 
