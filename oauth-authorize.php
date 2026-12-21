@@ -7,7 +7,7 @@ require_once __DIR__.'/includes/oauth-server.php';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     $query = $_SERVER['QUERY_STRING'] ?? '';
     if ($query === '') fo_json(['error'=>'invalid_request','error_description'=>'Missing OAuth authorization parameters.'],400);
-    header('Location: /connect.php?'.$query,302);
+    header('Location: /connect.php?'.$query, true, 302);
     exit;
 }
 if(($_SERVER['REQUEST_METHOD'] ?? '')!=='POST')fo_json(['error'=>'invalid_request'],405);
