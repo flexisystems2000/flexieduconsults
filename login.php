@@ -415,33 +415,26 @@
         }, { merge: true });
     }
 
+    function getPostLoginDestination() {
+        const requested = new URLSearchParams(window.location.search).get("redirect");
+        if (!requested) return "index.php";
+        try {
+            const destination = new URL(requested, window.location.origin);
+            if (destination.origin !== window.location.origin) return "index.php";
+            return destination.href;
+        } catch (_) {
+            return "index.php";
+        }
+    }
+
     onAuthStateChanged(auth, async (user) => {
         if (!user) return;
-
         try {
             await ensureUserProfile(user);
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const redirect = urlParams.get("redirect");
-
-            if (redirect) {
-                window.location.replace(decodeURIComponent(redirect));
-            } else {
-                window.location.replace("index.php");
-            }
-
         } catch (error) {
             console.error("Unable to create/update user profile:", error);
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const redirect = urlParams.get("redirect");
-
-            if (redirect) {
-                window.location.replace(decodeURIComponent(redirect));
-            } else {
-                window.location.replace("index.php");
-            }
         }
+        window.location.replace(getPostLoginDestination());
     });
 
     const statusBox = document.getElementById('status-box');
@@ -630,7 +623,7 @@
                 mainBtn.disabled = true;
                 showStatus("Logging in...", "info");
                 await signInWithEmailAndPassword(auth, email, pass);
-                window.location.href = "index.php";
+                window.location.href = getPostLoginDestination();
             }
             else if (currentView === "signup") {
                 if (!pass) return showStatus("Please enter your password.", "error");
