@@ -146,14 +146,7 @@ if(in_array($exam,['POST-UTME','POST_UTME','POSTUTME'],true)) {
     addReq($requests,'ordinary',$base.'/api/questions?'.$params(['year'=>$year]));
     addReq($requests,'comprehension',$base.'/api/questions?'.$params(['topic'=>'comprehension','subtopic'=>'reading-comprehension','hasPassage'=>'true']));
     addReq($requests,'cloze',$base.'/api/questions?'.$params(['topic'=>'comprehension','subtopic'=>'cloze-test','hasPassage'=>'true']));
-    // Preserve the original English retrieval sequence server-side: all subject aliases,
-    // the same-year local bank, then broad server/local fallbacks for the 2027 novel pool.
-    foreach(['Use of English','English Language','english-language'] as $aliasIndex=>$alias) {
-        addReq($requests,'novel_alias_'.$aliasIndex,$base.'/api/questions?'.http_build_query(['exam'=>'JAMB','subject'=>$alias,'limit'=>'100','page'=>'1','year'=>'2027']));
-    }
-    addReq($requests,'novel_local_year','https://raw.githubusercontent.com/flexisystems2000/Flexi-JAMB-CBT-App-/main/question_bank/use_of_english.json');
-    addReq($requests,'novel_broad',$base.'/api/questions?'.http_build_query(['exam'=>'JAMB','subject'=>'Use of English','limit'=>'100','page'=>'1']));
-    addReq($requests,'novel_local_all','https://raw.githubusercontent.com/flexisystems2000/Flexi-JAMB-CBT-App-/main/question_bank/use_of_english.json');
+    addReq($requests,'novel',$base.'/api/questions?'.http_build_query(['exam'=>'JAMB','subject'=>'english-language','limit'=>'100','page'=>'1','year'=>'2027']));
     addReq($requests,'metadata','https://raw.githubusercontent.com/flexisystems2000/StarHub-WAEC-Mock/main/metadata/jamb-novel-tags.json');
     addReq($requests,'local','https://raw.githubusercontent.com/flexisystems2000/Flexi-JAMB-CBT-App-/main/question_bank/use_of_english.json');
     addReq($requests,'comprehension_all',$base.'/api/questions?'.$params(['topic'=>'comprehension','subtopic'=>'reading-comprehension','hasPassage'=>'true']));
@@ -184,48 +177,18 @@ if($isEnglish && isset($results['ordinary'])) {
     $index=[];
     foreach(($metadata['years'] ?? []) as $yearKey=>$yearData) {
         $records=$yearData['records'] ?? [];
-        $subjectTag=strtolower(trim((string)($yearData['subject'] ?? 'english-language')));
-        $subjectTag=preg_replace('/[^a-z0-9]+/','-',$subjectTag);
-        $yearValue=(int)($yearData['year'] ?? $yearKey);
-        $addRecord=function($id,$record) use (&$index,$yearData,$subjectTag,$yearValue) {
-            if(!$id || !is_array($record)) return;
+        foreach($records as $id=>$record) {
+            if(is_int($id)) $id=$record['id'] ?? $record['questionId'] ?? '';
+            if(!$id || !is_array($record)) continue;
             $supplied=is_array($record['metadata'] ?? null)?$record['metadata']:$record;
-            $novelTitle=trim((string)($supplied['novelTitle'] ?? $yearData['novelTitle'] ?? ''));
-            $topic=(string)($supplied['topic'] ?? preg_replace('/[^a-z0-9]+/','-',strtolower($novelTitle)));
-            $tags=array_values(array_unique(array_filter(array_merge([$subjectTag,'jamb','jamb-novel',$topic],is_array($supplied['tags'] ?? null)?$supplied['tags']:[]))));
-            $index[(string)$id]=array_merge($supplied,['topic'=>$topic,'subtopic'=>$supplied['subtopic'] ?? 'jamb-prescribed-novel','novelTitle'=>$novelTitle ?: null,'novelYear'=>$supplied['novelYear'] ?? $yearValue,'author'=>$supplied['author'] ?? ($yearData['author'] ?? null),'tags'=>$tags]);
-        };
-        if(is_array($records)) {
-            foreach($records as $id=>$record) {
-                if(is_int($id)) $id=$record['id'] ?? $record['questionId'] ?? '';
-                $addRecord($id,$record);
-            }
+            $topic=$supplied['topic'] ?? strtolower(preg_replace('/[^a-z0-9]+/','-',trim((string)($supplied['novelTitle'] ?? $yearData['novelTitle'] ?? ''))));
+            $index[(string)$id]=array_merge($supplied,['topic'=>$topic,'subtopic'=>$supplied['subtopic'] ?? 'jamb-prescribed-novel','novelTitle'=>$supplied['novelTitle'] ?? $yearData['novelTitle'] ?? null,'novelYear'=>$supplied['novelYear'] ?? $yearData['year'] ?? (int)$yearKey,'author'=>$supplied['author'] ?? $yearData['author'] ?? null]);
         }
     }
-    // The old workflow tried all aliases and local/broad fallbacks before applying
-    // the metadata overlay. Keep that behaviour here, entirely on the PHP server.
-    $novelPool=dedupe([
-        validRows($decodeRows('novel_alias_0')),
-        validRows($decodeRows('novel_alias_1')),
-        validRows($decodeRows('novel_alias_2')),
-        validRows($decodeRows('novel_local_year')),
-        validRows($decodeRows('novel_broad')),
-        validRows($decodeRows('novel_local_all'))
-    ]);
     $novel=[];
-    foreach($novelPool as $q) {
-        $id=trim((string)($q['id'] ?? $q['questionId'] ?? ''));
-        if(isset($index[$id])) {
-            $overlay=$index[$id];
-            $existing=is_array($q['metadata'] ?? null)?$q['metadata']:[];
-            $q['metadata']=array_merge($existing,$overlay);
-            $q['topic']=$overlay['topic'] ?? ($q['topic'] ?? null);
-            $q['subtopic']=$overlay['subtopic'] ?? ($q['subtopic'] ?? null);
-            $q['novelTitle']=$overlay['novelTitle'] ?? ($q['novelTitle'] ?? null);
-            $q['novelYear']=$overlay['novelYear'] ?? ($q['novelYear'] ?? null);
-            $q['author']=$overlay['author'] ?? ($q['author'] ?? null);
-            $q['tags']=$overlay['tags'] ?? ($q['tags'] ?? []);
-        }
+    foreach(validRows($decodeRows('novel')) as $q) {
+        $id=(string)($q['id'] ?? $q['questionId'] ?? '');
+        if(isset($index[$id])) { $q['metadata']=array_merge($q['metadata'] ?? [],$index[$id]); $q['topic']=$index[$id]['topic']; $q['subtopic']=$index[$id]['subtopic']; }
         $topic=strtolower(str_replace(['_',' '],'-',(string)($q['topic'] ?? $q['metadata']['topic'] ?? '')));
         if(str_contains($topic,'wounds-to-wings')) $novel[]=$q;
     }
