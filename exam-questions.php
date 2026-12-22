@@ -148,9 +148,8 @@ if(in_array($exam,['POST-UTME','POST_UTME','POSTUTME'],true)) {
     addReq($requests,'cloze',$base.'/api/questions?'.$params(['topic'=>'comprehension','subtopic'=>'cloze-test','hasPassage'=>'true']));
     // Preserve the original English retrieval sequence server-side: all subject aliases,
     // the same-year local bank, then broad server/local fallbacks for the 2027 novel pool.
-    foreach(['Use of English','English Language','english-language'] as $alias) {
-        $key='novel_'.strtolower(preg_replace('/[^a-z]/','',$alias));
-        addReq($requests,$key,$base.'/api/questions?'.http_build_query(['exam'=>'JAMB','subject'=>$alias,'limit'=>'100','page'=>'1','year'=>'2027']));
+    foreach(['Use of English','English Language','english-language'] as $aliasIndex=>$alias) {
+        addReq($requests,'novel_alias_'.$aliasIndex,$base.'/api/questions?'.http_build_query(['exam'=>'JAMB','subject'=>$alias,'limit'=>'100','page'=>'1','year'=>'2027']));
     }
     addReq($requests,'novel_local_year','https://raw.githubusercontent.com/flexisystems2000/Flexi-JAMB-CBT-App-/main/question_bank/use_of_english.json');
     addReq($requests,'novel_broad',$base.'/api/questions?'.http_build_query(['exam'=>'JAMB','subject'=>'Use of English','limit'=>'100','page'=>'1']));
@@ -206,9 +205,9 @@ if($isEnglish && isset($results['ordinary'])) {
     // The old workflow tried all aliases and local/broad fallbacks before applying
     // the metadata overlay. Keep that behaviour here, entirely on the PHP server.
     $novelPool=dedupe([
-        validRows($decodeRows('novel_useofenglish')),
-        validRows($decodeRows('novel_englishlanguage')),
-        validRows($decodeRows('novel_englishlanguage')),
+        validRows($decodeRows('novel_alias_0')),
+        validRows($decodeRows('novel_alias_1')),
+        validRows($decodeRows('novel_alias_2')),
         validRows($decodeRows('novel_local_year')),
         validRows($decodeRows('novel_broad')),
         validRows($decodeRows('novel_local_all'))
