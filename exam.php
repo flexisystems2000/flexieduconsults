@@ -1149,7 +1149,7 @@ async function fetchQuestionsFromProxy(subjectName) {
             fetchJambTopicQuestions("english-language", "comprehension", 100, null, "reading-comprehension"),
             fetchJambTopicQuestions("english-language", "comprehension", 100, null, "cloze-test")
         ]);
-        const novelRows = await fetchWoundsToWingsQuestions(englishRows);
+        const novelRows = await fetchWoundsToWingsQuestions(selectedYear === 2027 ? englishRows : null);
 
         const topicOf = q => String(q.topic || q.metadata?.topic || q.sectionType || "")
             .toLowerCase().replace(/[_\s]+/g, "-").trim();
