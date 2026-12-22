@@ -133,7 +133,8 @@ function requestAll(array $requests): array {
     return $results;
 }
 $requests=[];
-$englishKey=strtolower(preg_replace('/[^a-z]/','',$subject));\n$isEnglish=in_array($englishKey,['useofenglish','english','englishlanguage'],true);
+$englishKey=strtolower(preg_replace('/[^a-z]/','',$subject));
+$isEnglish=in_array($englishKey,['useofenglish','english','englishlanguage'],true);
 if(in_array($exam,['POST-UTME','POST_UTME','POSTUTME'],true)) {
     $slug=$postMap[$subject] ?? strtolower($subject);
     addReq($requests,'main',$base.'/api/post-utme-questions','POST',['subject'=>$slug,'count'=>40]);
