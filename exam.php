@@ -1066,11 +1066,15 @@ async function fetchSingleSubjectApi(slug, year, targetCount = 40) {
 }
 
 // Fetch only the 2027 JAMB prescribed novel questions from StarHub.
-async function fetchWoundsToWingsQuestions() {
+async function fetchWoundsToWingsQuestions(sourceRows = null) {
     try {
+        // Reuse the English question payload already fetched for this exam.
+        // Only fetch the dedicated 2027 source when called independently.
+        const rows = Array.isArray(sourceRows)
+            ? sourceRows
+            : await fetchSingleSubjectApi("english-language", 2027, 100);
         // Novel tagging is maintained in the StarHub metadata overlay by question ID.
         // The questions API itself does not generate this topic tag.
-        const rows = await fetchSingleSubjectApi("english-language", 2027, 100);
         const tagged = await applyJambNovelMetadata(rows || []);
         return tagged.filter(question =>
             String(question.topic || question.metadata?.topic || "")
@@ -1138,12 +1142,14 @@ async function fetchQuestionsFromProxy(subjectName) {
     if (["useofenglish", "english", "englishlanguage"].includes(normalizedSubjectName)) {
         console.log("Fetching JAMB English: comprehension + Wounds to the Wings + cloze + normal English [Year: " + selectedYear + "]...");
 
-        const [englishRows, comprehensionRows, clozeRows, novelRows] = await Promise.all([
+        // Fetch the base English bank once, then derive the novel section from
+        // the same payload. This removes a second full English-bank request.
+        const [englishRows, comprehensionRows, clozeRows] = await Promise.all([
             fetchSingleSubjectApi("english-language", selectedYear, 100),
             fetchJambTopicQuestions("english-language", "comprehension", 100, null, "reading-comprehension"),
-            fetchJambTopicQuestions("english-language", "comprehension", 100, null, "cloze-test"),
-            fetchWoundsToWingsQuestions()
+            fetchJambTopicQuestions("english-language", "comprehension", 100, null, "cloze-test")
         ]);
+        const novelRows = await fetchWoundsToWingsQuestions(englishRows);
 
         const topicOf = q => String(q.topic || q.metadata?.topic || q.sectionType || "")
             .toLowerCase().replace(/[_\s]+/g, "-").trim();
