@@ -752,16 +752,11 @@ async function fetchPostUtmeFromAloc(subjectKey) {
 }
 
 // Bound the entire request, including downloading and parsing its JSON body.
-async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 12000) {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-        const response = await fetch(url, { ...options, signal: controller.signal });
-        const data = await response.json();
-        return { response, data };
-    } finally {
-        clearTimeout(timeoutId);
-    }
+// Question requests are allowed to complete naturally; no AbortController or artificial timeout.
+async function fetchJsonWithTimeout(url, options = {}) {
+    const response = await fetch(url, options);
+    const data = await response.json();
+    return { response, data };
 }
 
 // Flexi's maintained JAMB bank supplements StarHub/MyQuest when a year
@@ -1085,226 +1080,36 @@ async function fetchWoundsToWingsQuestions() {
 
 // MAIN FETCH FUNCTION: Route JAMB vs WAEC vs Post-UTME
 async function fetchQuestionsFromProxy(subjectName) {
-    const rawExamType = (localStorage.getItem("selectedExamType") || "JAMB").toUpperCase();
+    const examType = (localStorage.getItem("selectedExamType") || "JAMB").toUpperCase();
     const selectedYear = getRandomYear();
 
-    // ===========================
-    // 1. POST-UTME EXAM LOGIC
-    // ===========================
-    if (rawExamType === "POST-UTME" || rawExamType === "POST_UTME" || rawExamType === "POSTUTME") {
-        let postUtmeQuestions = await fetchPostUtmeFromAloc(subjectName);
+    console.log("📡 Sending question assembly to PHP:", {
+        subject: subjectName, examType, selectedYear
+    });
 
-        if (postUtmeQuestions && postUtmeQuestions.length > 0) {
-            return postUtmeQuestions.slice(0, 40);
-        }
+    const response = await fetch("/exam-questions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+            subject: subjectName,
+            examType,
+            year: selectedYear
+        })
+    });
 
-        console.warn(`⚠️ No Post-UTME questions are currently available for ${subjectName}.`);
-        return [];
+    const payload = await response.json();
+    if (!response.ok || !payload.success || !Array.isArray(payload.data)) {
+        throw new Error(payload.error || "PHP question assembly failed (HTTP " + response.status + ")");
     }
 
-    // ===========================
-    // 2. WAEC EXAM LOGIC
-    // ===========================
-    if (rawExamType === "WAEC" || rawExamType === "WASSCE") {
-
-        // English should come from MyQuest instead of ALOC
-        if (
-            subjectName === "Use Of English" ||
-            subjectName === "Use of English" ||
-            subjectName === "English Language"
-        ) {
-
-            console.log("📚 Loading WAEC English through the WAEC question route...");
-            const englishQuestions = await fetchWaecFromAloc("English Language");
-            return englishQuestions ? englishQuestions.slice(0, 40) : [];
-        }
-
-        // Every other WAEC subject uses ALOC WASSCE
-        let waecQuestions = await fetchWaecFromAloc(subjectName);
-
-        if (waecQuestions && waecQuestions.length > 0) {
-            return waecQuestions.slice(0, 40);
-        }
-
-        console.warn(`⚠️ No WAEC questions are currently available for ${subjectName}.`);
-        return [];
-    }
-
-    // ===========================
-    // 3. JAMB EXAM LOGIC
-    // ===========================
-    // JAMB English: comprehension, prescribed novel, cloze, then ordinary English.
-    const normalizedSubjectName = String(subjectName || "").toLowerCase().replace(/[^a-z]/g, "");
-    if (["useofenglish", "english", "englishlanguage"].includes(normalizedSubjectName)) {
-        console.log("Fetching JAMB English: comprehension + Wounds to the Wings + cloze + normal English [Year: " + selectedYear + "]...");
-
-        const [englishRows, comprehensionRows, clozeRows, novelRows] = await Promise.all([
-            fetchSingleSubjectApi("english-language", selectedYear, 100),
-            fetchJambTopicQuestions("english-language", "comprehension", 100, null, "reading-comprehension"),
-            fetchJambTopicQuestions("english-language", "comprehension", 100, null, "cloze-test"),
-            fetchWoundsToWingsQuestions()
-        ]);
-
-        const topicOf = q => String(q.topic || q.metadata?.topic || q.sectionType || "")
-            .toLowerCase().replace(/[_\s]+/g, "-").trim();
-        const passageOf = q => String(
-            q.passage || q.comprehension || q.comprehensionPassage ||
-            q.comprehension_passage || q.passageText || q.passage_text ||
-            q.sectionPassage || q.metadata?.passage ||
-            (String(q.section || "").trim().length > 100 ? q.section : "") || ""
-        ).trim();
-        const orderQuestions = rows => rows.slice().sort((a, b) =>
-            Number(a.questionNumber || a.question_number || a.number || 0) -
-            Number(b.questionNumber || b.question_number || b.number || 0)
-        );
-
-        const choosePassageGroup = (rows, type) => {
-            const matching = (rows || []).filter(question => {
-                const topic = topicOf(question);
-                const subtopic = String(question.subtopic || question.metadata?.subtopic || "").toLowerCase();
-                const passage = passageOf(question);
-                const isCloze = /cloze|gap.?fill/i.test(subtopic) ||
-                    /passage below has gaps numbered|choose the option that best completes the gap/i.test(passage);
-                const matchesTopic = type === "comprehension"
-                    ? (topic === "comprehension" || topic.startsWith("comprehension-")) && !isCloze
-                    : isCloze || topic.includes("cloze");
-                return matchesTopic && Boolean(passage);
-            });
-            const groups = new Map();
-            for (const question of matching) {
-                const passage = passageOf(question);
-                if (!groups.has(passage)) groups.set(passage, []);
-                groups.get(passage).push(question);
-            }
-            const available = [...groups.entries()].filter(([, group]) => group.length);
-            if (!available.length) return [];
-            const selected = available[Math.floor(Math.random() * available.length)];
-            return orderQuestions(selected[1]);
-        };
-
-        let comprehensionQuestions = choosePassageGroup(comprehensionRows, "comprehension");
-        let clozeQuestions = choosePassageGroup(clozeRows, "cloze");
-
-        // The selected exam year is for the ordinary questions. Passage sections
-        // are compulsory: if the initial all-years search has no complete group,
-        // search historical JAMB years until a real passage group is found.
-        const fetchPassageGroupFromAnyYear = async type => {
-            // No year filter means the server searches the complete StarHub bank.
-            // This is both faster and more reliable than issuing 28 parallel
-            // requests, each of which would reload the full question database.
-            const subtopic = type === "cloze"
-                ? "cloze-test"
-                : "reading-comprehension";
-            try {
-                const params = new URLSearchParams({
-                    exam: "JAMB",
-                    subject: "english-language",
-                    topic: "comprehension",
-                    subtopic,
-                    hasPassage: "true",
-                    limit: "100",
-                    page: "1"
-                });
-                const { response, data: json } = await fetchJsonWithTimeout(
-                    RENDER_SERVER_URL + "/api/questions?" + params.toString(),
-                    { method: "GET" }, 12000
-                );
-                if (!response.ok) {
-                    throw new Error("HTTP " + response.status);
-                }
-                const raw = json.questions || json.data?.questions || json.data || [];
-                const rows = Array.isArray(raw) ? normalizeQuestions(raw) : [];
-                const group = choosePassageGroup(rows, type);
-                if (!group.length) {
-                    console.warn("No " + type + " passage group returned by the server across all JAMB years.");
-                    return [];
-                }
-                console.info("JAMB English passage fallback:", {
-                    section: type,
-                    passageYear: group[0]?.year || "historical JAMB year",
-                    questionCount: group.length
-                });
-                return group;
-            } catch (error) {
-                console.warn("All-years passage fallback failed for " + type + ":", error);
-                return [];
-            }
-        };
-
-        if (!comprehensionQuestions.length) {
-            comprehensionQuestions = await fetchPassageGroupFromAnyYear("comprehension");
-        }
-        if (!clozeQuestions.length) {
-            clozeQuestions = await fetchPassageGroupFromAnyYear("cloze");
-        }
-
-        const woundsQuestions = (novelRows || []).slice(0, 15);
-
-        const used = new Set([
-            ...comprehensionQuestions, ...woundsQuestions, ...clozeQuestions
-        ].map(questionFingerprint));
-
-        const normalEnglish = (englishRows || []).filter(question => {
-            const topic = topicOf(question);
-            return !used.has(questionFingerprint(question)) &&
-                !topic.includes("comprehension") &&
-                !topic.includes("cloze") &&
-                !topic.includes("wounds-to-wings") &&
-                !topic.includes("novel") &&
-                !topic.includes("literature") &&
-                !passageOf(question);
-        });
-
-        const normalNeeded = Math.max(
-            0, 60 - comprehensionQuestions.length - woundsQuestions.length - clozeQuestions.length
-        );
-        const normalQuestions = normalEnglish.slice(0, normalNeeded);
-        let combined = [
-            ...comprehensionQuestions,
-            ...woundsQuestions,
-            ...clozeQuestions,
-            ...normalQuestions
-        ].slice(0, 60);
-
-        // Top up from unused valid English questions if a special section is short.
-        if (combined.length < 60) {
-            const existing = new Set(combined.map(questionFingerprint));
-            const topUp = (englishRows || []).filter(question => {
-                const key = questionFingerprint(question);
-                const topic = topicOf(question);
-                // Never let a passage question leak into the ordinary-English top-up.
-                const isPassageSection = Boolean(passageOf(question)) ||
-                    topic.includes("comprehension") || topic.includes("cloze") ||
-                    topic.includes("wounds-to-wings") || topic.includes("novel") ||
-                    topic.includes("literature");
-                return !existing.has(key) && !isPassageSection && question.question &&
-                    Array.isArray(question.options) && question.options.filter(Boolean).length === 4;
-            });
-            combined = combined.concat(topUp).slice(0, 60);
-        }
-
-        console.info("JAMB English assembly:", {
-            comprehension: comprehensionQuestions.length,
-            woundsToWings: woundsQuestions.length,
-            cloze: clozeQuestions.length,
-            normalEnglish: normalQuestions.length,
-            total: combined.length
-        });
-        return combined;
-    }
-
-    // JAMB Elective Subjects (40 Questions)
-    const primarySlug = SUBJECT_SLUG_MAP[subjectName] || subjectName;
-    console.log(`📡 Fetching [${subjectName} (${primarySlug}) | Year ID: ${selectedYear}]...`);
-
-    let electiveQuestions = await fetchSingleSubjectApi(primarySlug, selectedYear);
-    if (electiveQuestions && electiveQuestions.length > 0) {
-        console.log(`🟢 Successfully retrieved ${electiveQuestions.length} questions for ${subjectName}.`);
-        return electiveQuestions.slice(0, 40);
-    }
-
-    console.warn(`⚠️ No JAMB questions are currently available for ${subjectName} (${selectedYear}).`);
-    return [];
+    console.info("🟢 PHP assembled CBT questions:", {
+        subject: subjectName,
+        source: payload.source,
+        count: payload.data.length,
+        sections: payload.sections || null,
+        counts: payload.counts || null
+    });
+    return normalizeQuestions(payload.data);
 }
 
 // Browser-side image cache: downloaded question images remain available on this device
