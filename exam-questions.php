@@ -180,7 +180,7 @@ if($isEnglish && isset($results['ordinary'])) {
             if(is_int($id)) $id=$record['id'] ?? $record['questionId'] ?? '';
             if(!$id || !is_array($record)) continue;
             $supplied=is_array($record['metadata'] ?? null)?$record['metadata']:$record;
-            $topic=$supplied['topic'] ?? strtolower(preg_replace('/[^a-z0-9]+/','-',trim((string)($supplied['novelTitle'] ?? $yearData['novelTitle'] ?? '')),'-'));
+            $topic=$supplied['topic'] ?? strtolower(preg_replace('/[^a-z0-9]+/','-',trim((string)($supplied['novelTitle'] ?? $yearData['novelTitle'] ?? ''))));
             $index[(string)$id]=array_merge($supplied,['topic'=>$topic,'subtopic'=>$supplied['subtopic'] ?? 'jamb-prescribed-novel','novelTitle'=>$supplied['novelTitle'] ?? $yearData['novelTitle'] ?? null,'novelYear'=>$supplied['novelYear'] ?? $yearData['year'] ?? (int)$yearKey,'author'=>$supplied['author'] ?? $yearData['author'] ?? null]);
         }
     }
