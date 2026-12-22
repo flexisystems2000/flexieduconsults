@@ -26,7 +26,7 @@ $bankMap=[
 'government'=>'government.json','literature in english'=>'literature_in_english.json','mathematics'=>'mathematics.json','physics'=>'physics.json','yoruba'=>'yoruba.json'
 ];
 $slugMap=['Fine Art'=>'Fine Art','Yoruba'=>'Yoruba','Physics'=>'Physics','Economics'=>'Economics','Biology'=>'Biology','Literature in English'=>'Literature in English','Commerce'=>'Commerce','Mathematics'=>'Mathematics','Use of English'=>'english-language','Government'=>'Government','Accounting'=>'Accounting','Christian Religious Knowledge'=>'Christian Religious Knowledge','Computer Studies'=>'Computer Studies','Arabic Studies'=>'Arabic Studies','Chemistry'=>'Chemistry'];
-$waecMap=['English Language'=>'english','Use of English'=>'english','Mathematics'=>'mathematics','Civic Education'=>'civiledu','Biology'=>'biology','Chemistry'=>'chemistry','Physics'=>'physics','Economics'=>'economics','Government'=>'government','Commerce'=>'commerce','Financial Accounting'=>'accounting','Accounting'=>'accounting','Literature in English'=>'englishlit','Geography'=>'geography','Christian Religious Knowledge (CRK)'=>'crk','Christian Religious Knowledge'=>'crk','Islamic Religious Knowledge (IRK)'=>'irk','Insurance'=>'insurance','History'=>'history'];
+$waecMap=['English Language'=>'english','Use of English'=>'english','Use Of English'=>'english','Mathematics'=>'mathematics','Civic Education'=>'civiledu','Biology'=>'biology','Chemistry'=>'chemistry','Physics'=>'physics','Economics'=>'economics','Government'=>'government','Commerce'=>'commerce','Financial Accounting'=>'accounting','Accounting'=>'accounting','Literature in English'=>'englishlit','Geography'=>'geography','Christian Religious Knowledge (CRK)'=>'crk','Christian Religious Knowledge'=>'crk','Islamic Religious Knowledge (IRK)'=>'irk','Insurance'=>'insurance','History'=>'history'];
 $postMap=['English Language'=>'english','Financial Accounting'=>'accounting','Literature in English'=>'englishlit','Christian Religious Knowledge'=>'crk','Christian Religious Knowledge (CRK)'=>'crk','Islamic Religious Knowledge'=>'irk','Islamic Religious Knowledge (IRK)'=>'irk','Civic Education'=>'civiledu','Current Affairs'=>'currentaffairs'];
 
 function addReq(array &$req,string $key,string $url,string $method='GET',?array $body=null): void {
@@ -133,7 +133,7 @@ function requestAll(array $requests): array {
     return $results;
 }
 $requests=[];
-$isEnglish=(bool)preg_match('/english/i',$subject);
+$englishKey=strtolower(preg_replace('/[^a-z]/','',$subject));\n$isEnglish=in_array($englishKey,['useofenglish','english','englishlanguage'],true);
 if(in_array($exam,['POST-UTME','POST_UTME','POSTUTME'],true)) {
     $slug=$postMap[$subject] ?? strtolower($subject);
     addReq($requests,'main',$base.'/api/post-utme-questions','POST',['subject'=>$slug,'count'=>40]);
