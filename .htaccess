@@ -8,19 +8,23 @@
     # RewriteRule ^ - [R=503,L]
 
     # ChatGPT MCP OAuth metadata discovery (RFC 8414 / RFC 9728)
-    RewriteRule ^\.well-known/oauth-authorization-server$ oauth-server-metadata.php [END]
-    RewriteRule ^\.well-known/oauth-protected-resource/mcp$ oauth-resource-metadata.php [END]
+    RewriteRule ^\\.well-known/oauth-authorization-server$ oauth-server-metadata.php [END]
+    RewriteRule ^\\.well-known/oauth-protected-resource/mcp$ oauth-resource-metadata.php [END]
+
+    # Compatibility alias for clients that probe the conventional discovery path.
+    # This exposes the same OAuth authorization-server metadata; it does not add OIDC login or ID tokens.
+    RewriteRule ^\\.well-known/openid-configuration$ oauth-server-metadata.php [END]
 
     # SITEMAP
-    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+    RewriteRule ^sitemap\\.xml$ sitemap.php [L]
 
     # CANONICAL CLEAN PHP URLS
     # Redirect direct PHP page requests to extensionless URLs.
-    RewriteRule ^index\.php$ / [R=301,L]
-    RewriteRule ^sitemap\.php$ /sitemap.xml [R=301,L]
-    RewriteCond %{THE_REQUEST} \s/+(.+?)\.php[?\s] [NC]
+    RewriteRule ^index\\.php$ / [R=301,L]
+    RewriteRule ^sitemap\\.php$ /sitemap.xml [R=301,L]
+    RewriteCond %{THE_REQUEST} \\s/+(.+?)\\.php[?\\s] [NC]
     RewriteCond %1 !^(health|news-view|oauth-authorize|oauth-token|oauth-api|oauth-revoke|oauth-client-info|oauth-admin-api)$ [NC]
-    RewriteRule ^(.+)\.php$ /$1 [R=301,L,NE]
+    RewriteRule ^(.+)\\.php$ /$1 [R=301,L,NE]
 
     # PATH-BASED ROUTES FOR DYNAMIC CONTENT
     RewriteRule ^novel/([A-Za-z0-9_-]+)/([A-Za-z0-9_-]+)/?$ novel.php?book=$1&view=$2 [END,QSA]
@@ -37,34 +41,34 @@
 
     # LEGACY .html → .php
     # Keep old bookmarks and search-engine URLs working after the PHP migration.
-    RewriteRule ^index\.html$             /index.php [R=301,L]
-    RewriteRule ^login\.html$             /login.php [R=301,L]
-    RewriteRule ^profile\.html$           /profile.php [R=301,L]
-    RewriteRule ^videos\.html$            /videos.php [R=301,L]
-    RewriteRule ^brochure\.html$          /brochure.php [R=301,L]
-    RewriteRule ^syllabus\.html$          /syllabus.php [R=301,L]
-    RewriteRule ^cbt\.html$               /cbt.php [R=301,L]
-    RewriteRule ^pdf\.html$               /pdf.php [R=301,L]
-    RewriteRule ^purchase\.html$          /purchase.php [R=301,L]
-    RewriteRule ^prep\.html$              /prep.php [R=301,L]
-    RewriteRule ^news-view\.html$         /news-view.php [R=301,L,QSA]
-    RewriteRule ^classroom\.html$         /groups.php [R=301,L]
-    RewriteRule ^groups\.html$            /groups.php [R=301,L]
-    RewriteRule ^location\.html$          /location.php [R=301,L]
-    RewriteRule ^exam\.html$              /exam.php [R=301,L]
-    RewriteRule ^results\.html$           /results.php [R=301,L]
-    RewriteRule ^corrections\.html$       /corrections.php [R=301,L]
-    RewriteRule ^requirements\.html$      /requirements.php [R=301,L]
-    RewriteRule ^page2\.html$             /page2.php [R=301,L]
-    RewriteRule ^page2_putme\.html$       /page2_putme.php [R=301,L]
-    RewriteRule ^page2_waec\.html$        /page2_waec.php [R=301,L]
-    RewriteRule ^page3\.html$             /page3.php [R=301,L]
-    RewriteRule ^chat\.html$              /chat.php [R=301,L]
-    RewriteRule ^chat_enter\.html$        /chat_enter.php [R=301,L]
-    RewriteRule ^chat_info\.html$         /chat_info.php [R=301,L]
-    RewriteRule ^entergroup\.html$        /entergroup.php [R=301,L]
-    RewriteRule ^ginfo\.html$             /ginfo.php [R=301,L]
-    RewriteRule ^contactsupport\.html$    /contactsupport.php [R=301,L]
+    RewriteRule ^index\\.html$             /index.php [R=301,L]
+    RewriteRule ^login\\.html$             /login.php [R=301,L]
+    RewriteRule ^profile\\.html$           /profile.php [R=301,L]
+    RewriteRule ^videos\\.html$            /videos.php [R=301,L]
+    RewriteRule ^brochure\\.html$          /brochure.php [R=301,L]
+    RewriteRule ^syllabus\\.html$          /syllabus.php [R=301,L]
+    RewriteRule ^cbt\\.html$               /cbt.php [R=301,L]
+    RewriteRule ^pdf\\.html$               /pdf.php [R=301,L]
+    RewriteRule ^purchase\\.html$          /purchase.php [R=301,L]
+    RewriteRule ^prep\\.html$              /prep.php [R=301,L]
+    RewriteRule ^news-view\\.html$         /news-view.php [R=301,L,QSA]
+    RewriteRule ^classroom\\.html$         /groups.php [R=301,L]
+    RewriteRule ^groups\\.html$            /groups.php [R=301,L]
+    RewriteRule ^location\\.html$          /location.php [R=301,L]
+    RewriteRule ^exam\\.html$              /exam.php [R=301,L]
+    RewriteRule ^results\\.html$           /results.php [R=301,L]
+    RewriteRule ^corrections\\.html$       /corrections.php [R=301,L]
+    RewriteRule ^requirements\\.html$      /requirements.php [R=301,L]
+    RewriteRule ^page2\\.html$             /page2.php [R=301,L]
+    RewriteRule ^page2_putme\\.html$       /page2_putme.php [R=301,L]
+    RewriteRule ^page2_waec\\.html$        /page2_waec.php [R=301,L]
+    RewriteRule ^page3\\.html$             /page3.php [R=301,L]
+    RewriteRule ^chat\\.html$              /chat.php [R=301,L]
+    RewriteRule ^chat_enter\\.html$        /chat_enter.php [R=301,L]
+    RewriteRule ^chat_info\\.html$         /chat_info.php [R=301,L]
+    RewriteRule ^entergroup\\.html$        /entergroup.php [R=301,L]
+    RewriteRule ^ginfo\\.html$             /ginfo.php [R=301,L]
+    RewriteRule ^contactsupport\\.html$    /contactsupport.php [R=301,L]
 
     # DO NOT REWRITE EXISTING FILES OR DIRECTORIES
     RewriteCond %{REQUEST_FILENAME} -f [OR]
