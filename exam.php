@@ -625,41 +625,31 @@ async function startEngine() {
     // Show all tabs immediately
     renderSubjectTabs(subjects);
 
-    console.log("📡 Loading first subject...");
+    console.log("📡 Sending the complete subject list to PHP for parallel loading...", subjects);
 
-    // Load ONLY the first subject
-    examData[currentSubject] = await fetchQuestionsFromProxy(currentSubject);
+    try {
+        examData = await fetchAllSubjectsFromProxy(subjects);
+    } catch (error) {
+        console.error("🔴 PHP batch question loading failed:", error);
+        showSubjectMessage("Questions could not be loaded. Please refresh and try again.");
+        return;
+    }
+
+    subjects.forEach(sub => {
+        if (!Array.isArray(examData[sub])) examData[sub] = [];
+        console.log(`🟢 PHP finished ${sub}: ${examData[sub].length} questions.`);
+    });
 
     if (!examData[currentSubject] || examData[currentSubject].length === 0) {
         showSubjectMessage(`No verified questions are currently available for ${displaySubjectMap[currentSubject] || currentSubject}. Try another subject or year.`);
         return;
     }
 
-    // Start the timed exam only after real questions have loaded.
+    // PHP has already fetched, normalized, assembled and deduplicated every subject.
     runTimer();
     updateUI();
-
-    console.log("🟢 Exam Started.");
-
-    // Load remaining subjects in background
-    subjects.slice(1).forEach(async (sub) => {
-        console.log(`📡 Background loading ${sub}...`);
-        try {
-            examData[sub] = await fetchQuestionsFromProxy(sub);
-        } catch (error) {
-            console.error(`🔴 Background question loading failed for ${sub}:`, error);
-            examData[sub] = [];
-        } finally {
-            // A subject must never remain undefined after its background load settles.
-            if (!Array.isArray(examData[sub])) examData[sub] = [];
-            console.log(`🟢 ${sub} load finished (${examData[sub].length} questions).`);
-            renderSubjectTabs(subjects);
-            if (currentSubject === sub) {
-                if (examData[sub].length) updateUI();
-                else showSubjectMessage(`No verified questions are currently available for ${displaySubjectMap[sub] || sub}. Please try again later.`);
-            }
-        }
-    });
+    renderSubjectTabs(subjects);
+    console.log("🟢 Complete exam dataset received. Exam Started.");
 }
 
 function getRandomYear() {
@@ -1078,38 +1068,22 @@ async function fetchWoundsToWingsQuestions() {
     }
 }
 
-// MAIN FETCH FUNCTION: Route JAMB vs WAEC vs Post-UTME
-async function fetchQuestionsFromProxy(subjectName) {
+// PHP owns the complete question-loading workflow. One request carries every subject.
+async function fetchAllSubjectsFromProxy(subjects) {
     const examType = (localStorage.getItem("selectedExamType") || "JAMB").toUpperCase();
-    const selectedYear = getRandomYear();
-
-    console.log("📡 Sending question assembly to PHP:", {
-        subject: subjectName, examType, selectedYear
-    });
-
-    const response = await fetch("/exam-questions", {
+    const response = await fetch("/exam-batch.php", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-            subject: subjectName,
-            examType,
-            year: selectedYear
-        })
+        body: JSON.stringify({ subjects, examType })
     });
 
     const payload = await response.json();
-    if (!response.ok || !payload.success || !Array.isArray(payload.data)) {
-        throw new Error(payload.error || "PHP question assembly failed (HTTP " + response.status + ")");
+    if (!response.ok || !payload.success || !payload.data || typeof payload.data !== "object") {
+        throw new Error(payload.error || "PHP batch question assembly failed (HTTP " + response.status + ")");
     }
 
-    console.info("🟢 PHP assembled CBT questions:", {
-        subject: subjectName,
-        source: payload.source,
-        count: payload.data.length,
-        sections: payload.sections || null,
-        counts: payload.counts || null
-    });
-    return normalizeQuestions(payload.data);
+    console.info("🟢 PHP returned the complete exam dataset:", payload.counts || {});
+    return payload.data;
 }
 
 // Browser-side image cache: downloaded question images remain available on this device
