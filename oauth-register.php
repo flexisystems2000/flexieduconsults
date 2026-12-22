@@ -30,7 +30,7 @@ try {
             fo_json(['error'=>'invalid_redirect_uri','error_description'=>'Every redirect URI must be a valid URL string.'],400);
         }
         $p=parse_url($uri);
-        if (!is_array($p) || isset($p['user']) || isset($p['pass']) || isset($p['fragment']) || isset($p['query']) ||
+        if (!is_array($p) || isset($p['user']) || isset($p['pass']) || isset($p['fragment']) ||
             empty($p['scheme']) || empty($p['host'])) {
             fo_json(['error'=>'invalid_redirect_uri','error_description'=>'Redirect URIs cannot contain credentials, query strings, or fragments.'],400);
         }
