@@ -76,10 +76,15 @@ try {
     }
     $grantTypes=$meta['grant_types'] ?? ['authorization_code'];
     $responseTypes=$meta['response_types'] ?? ['code'];
+    // Some clients declare refresh_token during DCR even when they can operate
+    // with authorization_code only. Accept the declaration for registration
+    // interoperability, but persist and advertise only the grant we implement.
+    $allowedDeclaredGrants=['authorization_code','refresh_token'];
     if (!is_array($grantTypes) || !in_array('authorization_code',$grantTypes,true) ||
-        array_diff($grantTypes,['authorization_code']) ||
+        array_diff($grantTypes,$allowedDeclaredGrants) ||
+        count($grantTypes)!==count(array_unique($grantTypes)) ||
         !is_array($responseTypes) || $responseTypes!==['code']) {
-        dcr_reply(['error'=>'invalid_client_metadata','error_description'=>'Only the authorization_code grant and code response type are supported.'],400,$raw);
+        dcr_reply(['error'=>'invalid_client_metadata','error_description'=>'Only authorization_code is implemented; refresh_token may be declared for client compatibility but is not issued.'],400,$raw);
     }
     if (isset($meta['application_type']) && !in_array($meta['application_type'],['web','native'],true)) {
         dcr_reply(['error'=>'invalid_client_metadata','error_description'=>'application_type must be web or native.'],400,$raw);
