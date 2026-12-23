@@ -2847,7 +2847,7 @@ $appDownloadTargetUrl = '/download-app.php';
                 <div class="mcp-ai-logos">
                     <span class="mcp-ai-logo"><img src="https://cdn.simpleicons.org/openai/111111" alt="" loading="lazy"></span>
                     <span class="mcp-ai-logo"><img src="https://cdn.simpleicons.org/claude/D97757" alt="" loading="lazy"></span>
-                    <span class="mcp-ai-logo"><img src="https://cdn.simpleicons.org/grok/111111" alt="" loading="lazy"></span>
+                    <span class="mcp-ai-logo"><img src="https://grok.com/images/favicon.svg" alt="" loading="lazy"></span>
                 </div>
                 <span class="mcp-promo-art-label">CHATGPT · CLAUDE · GROK</span>
             </div>
