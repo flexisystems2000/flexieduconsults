@@ -2633,6 +2633,13 @@ $appDownloadTargetUrl = '/download-app.php';
     .mcp-promo-close:hover{background:#fff;color:#09263a}
     @keyframes mcpOrbit{to{transform:rotate(340deg)}}
     @media(max-width:600px){.mcp-promo-inner{grid-template-columns:1fr;padding:22px 20px 19px}.mcp-promo-copy{padding-right:15px}.mcp-promo-art{min-height:105px}.mcp-promo-orbit{width:170px;height:100px}.mcp-ai-logo{width:53px;height:53px;border-radius:14px}.mcp-ai-logo img{width:34px;height:34px}.mcp-promo-art-label{bottom:-2px}}
+
+    /* Show the MCP promotion as a centered, dismissible modal. */
+    .mcp-home-promo{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;margin:0;padding:22px;background:rgba(2,12,24,.76);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}
+    .mcp-home-promo[hidden]{display:none}
+    .mcp-promo-inner{width:min(760px,100%);border:1px solid rgba(130,235,210,.42);border-radius:22px;background:radial-gradient(circle at 82% 10%,rgba(35,211,170,.2),transparent 30%),linear-gradient(120deg,#071b35 0%,#0b3151 55%,#104d50 100%);box-shadow:0 28px 90px rgba(0,0,0,.48);}
+    .mcp-promo-close{position:absolute;top:max(24px,calc(50% - 180px));right:max(24px,calc(50% - 380px));}
+    @media(max-width:600px){.mcp-promo-close{top:max(18px,calc(50% - 245px));right:18px}.mcp-home-promo{padding:18px}.mcp-promo-inner{max-height:calc(100dvh - 44px);overflow:auto}}
     @media(prefers-reduced-motion:reduce){.mcp-home-promo,.mcp-promo-orbit{animation:none;transition:none}}
 
 </style>
@@ -2845,7 +2852,7 @@ $appDownloadTargetUrl = '/download-app.php';
             <div class="mcp-promo-art" aria-hidden="true">
                 <span class="mcp-promo-orbit"></span>
                 <div class="mcp-ai-logos">
-                    <span class="mcp-ai-logo"><img src="https://cdn.simpleicons.org/openai/111111" alt="" loading="lazy"></span>
+                    <span class="mcp-ai-logo"><img src="https://chatgpt.com/unauth-mweb/images/chatgpt-icon-180x180.png" alt="ChatGPT" loading="eager" decoding="async" onerror="this.onerror=null;this.src=&quot;https://chatgpt.com/unauth-mweb/images/favicon-48x48.png&quot;"></span>
                     <span class="mcp-ai-logo"><img src="https://cdn.simpleicons.org/claude/D97757" alt="" loading="lazy"></span>
                     <span class="mcp-ai-logo"><img src="https://grok.com/images/favicon.svg" alt="" loading="lazy"></span>
                 </div>
