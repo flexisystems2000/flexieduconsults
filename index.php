@@ -2610,6 +2610,31 @@ $appDownloadTargetUrl = '/download-app.php';
         }
     }
 
+
+    /* Flexi MCP homepage promotion */
+    .mcp-home-promo{position:relative;isolation:isolate;display:block;overflow:hidden;margin:22px 0 26px;padding:0;border:1px solid rgba(55,190,160,.35);border-radius:20px;background:radial-gradient(circle at 82% 10%,rgba(35,211,170,.2),transparent 30%),linear-gradient(120deg,#071b35 0%,#0b3151 55%,#104d50 100%);color:#fff;text-decoration:none;box-shadow:0 14px 36px rgba(0,28,55,.18);transition:transform .25s ease,box-shadow .25s ease}
+    .mcp-home-promo:hover{transform:translateY(-3px);box-shadow:0 20px 42px rgba(0,28,55,.25)}
+    .mcp-home-promo[hidden]{display:none}
+    .mcp-promo-inner{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(210px,.75fr);align-items:center;gap:18px;padding:25px 28px}
+    .mcp-promo-copy{position:relative;z-index:2;padding-right:12px}
+    .mcp-promo-eyebrow{display:inline-flex;align-items:center;gap:7px;margin-bottom:10px;padding:6px 10px;border:1px solid rgba(120,245,211,.35);border-radius:999px;background:rgba(23,195,151,.13);color:#9ff6d9;font-size:11px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+    .mcp-promo-copy h2{margin:0 0 9px;color:#fff;font-size:clamp(21px,3vw,31px);line-height:1.15}
+    .mcp-promo-copy p{max-width:590px;margin:0;color:#d9eaf5;font-size:14px;line-height:1.65}
+    .mcp-promo-cta{display:inline-flex;align-items:center;gap:8px;margin-top:17px;padding:10px 15px;border-radius:10px;background:#b8f34a;color:#102b36;font-size:13px;font-weight:800}
+    .mcp-promo-art{position:relative;display:flex;min-height:155px;align-items:center;justify-content:center}
+    .mcp-promo-orbit{position:absolute;width:190px;height:130px;border:1px dashed rgba(163,238,224,.38);border-radius:50%;transform:rotate(-20deg);animation:mcpOrbit 16s linear infinite}
+    .mcp-promo-orbit:before,.mcp-promo-orbit:after{position:absolute;width:9px;height:9px;border-radius:50%;background:#a9f36a;content:"";box-shadow:0 0 14px #a9f36a}
+    .mcp-promo-orbit:before{top:10px;left:22px}.mcp-promo-orbit:after{right:12px;bottom:12px;background:#75d9ff;box-shadow:0 0 14px #75d9ff}
+    .mcp-ai-logos{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px}
+    .mcp-ai-logo{display:flex;width:62px;height:62px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.2);border-radius:17px;background:rgba(255,255,255,.96);box-shadow:0 8px 22px rgba(0,0,0,.2)}
+    .mcp-ai-logo img{display:block;width:39px;height:39px;object-fit:contain}
+    .mcp-promo-art-label{position:absolute;right:0;bottom:0;left:0;color:#b8d9e6;font-size:10px;font-weight:700;letter-spacing:1.5px;text-align:center}
+    .mcp-promo-close{position:absolute;z-index:5;top:10px;right:10px;display:grid;width:31px;height:31px;place-items:center;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(4,17,31,.55);color:#fff;font-size:21px;line-height:1;cursor:pointer}
+    .mcp-promo-close:hover{background:#fff;color:#09263a}
+    @keyframes mcpOrbit{to{transform:rotate(340deg)}}
+    @media(max-width:600px){.mcp-promo-inner{grid-template-columns:1fr;padding:22px 20px 19px}.mcp-promo-copy{padding-right:15px}.mcp-promo-art{min-height:105px}.mcp-promo-orbit{width:170px;height:100px}.mcp-ai-logo{width:53px;height:53px;border-radius:14px}.mcp-ai-logo img{width:34px;height:34px}.mcp-promo-art-label{bottom:-2px}}
+    @media(prefers-reduced-motion:reduce){.mcp-home-promo,.mcp-promo-orbit{animation:none;transition:none}}
+
 </style>
 
 </head>
@@ -2805,6 +2830,30 @@ $appDownloadTargetUrl = '/download-app.php';
     <?php
     echo $serverSystemTickerHtml;
     ?>
+
+    
+    <!-- Flexi MCP promotion card: close to dismiss; card opens the full explainer. -->
+    <section class="mcp-home-promo" id="mcp-home-promo" aria-label="Discover Flexi MCP">
+        <button class="mcp-promo-close" id="mcp-promo-close" type="button" aria-label="Close this advertisement" title="Close advertisement">&times;</button>
+        <a class="mcp-promo-inner" href="/mcp-advertisement.php" aria-label="Learn how to connect ChatGPT, Claude and Grok to Flexi Educational Consult">
+            <div class="mcp-promo-copy">
+                <span class="mcp-promo-eyebrow">Introducing Flexi MCP</span>
+                <h2>Bring your AI assistant closer to your learning journey.</h2>
+                <p>Connect supported AI assistants to Flexi Educational Consult and explore an easier way to access your learning context and tools—with your permission.</p>
+                <span class="mcp-promo-cta">Explore the connection <span aria-hidden="true">→</span></span>
+            </div>
+            <div class="mcp-promo-art" aria-hidden="true">
+                <span class="mcp-promo-orbit"></span>
+                <div class="mcp-ai-logos">
+                    <span class="mcp-ai-logo"><img src="https://cdn.simpleicons.org/openai/111111" alt="" loading="lazy"></span>
+                    <span class="mcp-ai-logo"><img src="https://cdn.simpleicons.org/claude/D97757" alt="" loading="lazy"></span>
+                    <span class="mcp-ai-logo"><img src="https://cdn.simpleicons.org/grok/111111" alt="" loading="lazy"></span>
+                </div>
+                <span class="mcp-promo-art-label">CHATGPT · CLAUDE · GROK</span>
+            </div>
+        </a>
+    </section>
+
 
 
     <!-- ======================================================
@@ -3792,7 +3841,28 @@ document.addEventListener(
                 submenu.classList.remove('open');
             }
 
-            if (studyButton) {
+            if (studyBut
+    
+    // Dismiss the MCP homepage advertisement for this browser.
+    (function () {
+        const promo = document.getElementById('mcp-home-promo');
+        const closeButton = document.getElementById('mcp-promo-close');
+        if (!promo || !closeButton) return;
+        try {
+            if (window.localStorage.getItem('flexi_mcp_promo_dismissed') === '1') {
+                promo.hidden = true;
+                return;
+            }
+        } catch (error) {}
+        closeButton.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            promo.hidden = true;
+            try { window.localStorage.setItem('flexi_mcp_promo_dismissed', '1'); } catch (error) {}
+        });
+    })();
+
+ton) {
                 studyButton.setAttribute(
                     'aria-expanded',
                     'false'
