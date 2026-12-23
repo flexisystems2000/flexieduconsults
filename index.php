@@ -3848,28 +3848,7 @@ document.addEventListener(
                 submenu.classList.remove('open');
             }
 
-            if (studyBut
-    
-    // Dismiss the MCP homepage advertisement for this browser.
-    (function () {
-        const promo = document.getElementById('mcp-home-promo');
-        const closeButton = document.getElementById('mcp-promo-close');
-        if (!promo || !closeButton) return;
-        try {
-            if (window.localStorage.getItem('flexi_mcp_promo_dismissed_v2') === '1') {
-                promo.hidden = true;
-                return;
-            }
-        } catch (error) {}
-        closeButton.addEventListener('click', function (event) {
-            event.preventDefault();
-            event.stopPropagation();
-            promo.hidden = true;
-            try { window.localStorage.setItem('flexi_mcp_promo_dismissed_v2', '1'); } catch (error) {}
-        });
-    })();
-
-ton) {
+            if (studyButton) {
                 studyButton.setAttribute(
                     'aria-expanded',
                     'false'
@@ -3880,6 +3859,29 @@ ton) {
 
     }
 );
+
+// Dismiss the MCP homepage advertisement for this browser.
+(function () {
+    const promo = document.getElementById('mcp-home-promo');
+    const closeButton = document.getElementById('mcp-promo-close');
+    if (!promo || !closeButton) return;
+
+    try {
+        if (window.localStorage.getItem('flexi_mcp_promo_dismissed_v2') === '1') {
+            promo.hidden = true;
+            return;
+        }
+    } catch (error) {}
+
+    closeButton.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        promo.hidden = true;
+        try {
+            window.localStorage.setItem('flexi_mcp_promo_dismissed_v2', '1');
+        } catch (error) {}
+    });
+})();
 
 
 // ============================================================
