@@ -9,6 +9,6 @@ export async function draftStory(stories:Story[],apiKey:string,model:string):Pro
   const data=await res.json();const raw=data.candidates?.[0]?.content?.parts?.[0]?.text;if(typeof raw!=="string")throw new Error("Empty editorial response");
   const d=JSON.parse(raw);const fields=["reason","title","content","seo_title","meta_description","focus_keyword","image_prompt"];
   if(typeof d.publishable!=="boolean"||fields.some(k=>typeof d[k]!=="string"))throw new Error("Invalid editorial schema");
-  if(d.publishable&&(d.title.length<10||d.title.length>180||d.content.length<500||d.content.length>12000||d.meta_description.length>160||d.seo_title.length>100||d.focus_keyword.length<2||!stories.every(s=>d.content.includes(s.url))))throw new Error("Draft failed editorial validation");
+  if(d.publishable&&(d.title.length<10||d.title.length>180||d.content.length<500||d.content.length>12000||/<\/?[a-z][^>]*>/i.test(d.content)||d.image_prompt.length>1000||d.meta_description.length>160||d.seo_title.length>100||d.focus_keyword.length<2||!stories.every(s=>d.content.includes(s.url))))throw new Error("Draft failed editorial validation");
   return d as Draft;
 }
