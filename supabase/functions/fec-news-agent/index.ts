@@ -20,7 +20,7 @@ Deno.serve(async(req)=>{
     const candidates=[...groups.values()].filter(g=>g.some(s=>s.primary)||g.length>=2).slice(0,5);
     const key=env("GEMINI_API_KEY");if(!key)return Response.json({error:"Editorial provider not configured",discovered:stories.length,candidates:candidates.length},{status:503});
     const model=env("FEC_NEWS_MODEL")||"gemini-2.5-flash";
-    const live=env("FEC_NEWS_LIVE")==="true";
+    const live=env("FEC_NEWS_LIVE")!=="false";
     const drafts=[];
     const cloud={cloudName:env("CLOUDINARY_CLOUD_NAME"),apiKey:env("CLOUDINARY_API_KEY"),apiSecret:env("CLOUDINARY_API_SECRET")};
     if(live&&(!cloud.cloudName||!cloud.apiKey||!cloud.apiSecret))return Response.json({error:"Live image configuration missing"},{status:503});
