@@ -1,0 +1,88 @@
+[
+  {
+    "name": "JAMB",
+    "feed": "https://www.jamb.gov.ng/News",
+    "primary": true,
+    "mode": "html"
+  },
+  {
+    "name": "WAEC",
+    "feed": "https://www.waecnigeria.org/news",
+    "primary": true,
+    "mode": "html"
+  },
+  {
+    "name": "NECO",
+    "feed": "https://neco.gov.ng/",
+    "primary": true,
+    "mode": "html"
+  },
+  {
+    "name": "Federal Ministry of Education",
+    "feed": "https://education.gov.ng/",
+    "primary": true,
+    "mode": "html"
+  },
+  {
+    "name": "NUC",
+    "feed": "https://www.nuc.edu.ng/category/news/",
+    "primary": true,
+    "mode": "html"
+  },
+  {
+    "name": "Myschool",
+    "feed": "https://myschool.ng/news/feeds",
+    "page": "https://myschool.ng/",
+    "primary": false,
+    "mode": "auto"
+  },
+  {
+    "name": "PUNCH Education",
+    "feed": "https://rss.punchng.com/v1/category/education",
+    "page": "https://punchng.com/topics/education/",
+    "primary": false,
+    "mode": "auto"
+  },
+  {
+    "name": "Premium Times",
+    "feed": "https://www.premiumtimesng.com/category/education/",
+    "primary": false,
+    "mode": "html"
+  },
+  {
+    "name": "DTW Tutorials",
+    "feed": "https://dtwtutorials.com/category/academic/news/",
+    "primary": false,
+    "mode": "html"
+  },
+  {
+    "name": "MySchoolGist",
+    "feed": "https://myschoolgist.com/section/education/",
+    "primary": false,
+    "mode": "html"
+  },
+  {
+    "name": "Edugist",
+    "feed": "https://edugist.org/",
+    "primary": false,
+    "mode": "html"
+  },
+  {
+    "name": "CampusInfo",
+    "feed": "https://www.campusinfo.com.ng/",
+    "primary": false,
+    "mode": "html"
+  },
+  {
+    "name": "StudyPlace",
+    "feed": "https://studyplace.ng/",
+    "primary": false,
+    "mode": "html"
+  },
+  {
+    "name": "Daily Post",
+    "feed": "https://dailypost.ng/education/",
+    "primary": false,
+    "mode": "html"
+  }
+]
