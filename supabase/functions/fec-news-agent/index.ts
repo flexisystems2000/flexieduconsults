@@ -11,7 +11,7 @@ Deno.serve(async(req)=>{
     const sources:Source[]=JSON.parse(env("FEC_NEWS_SOURCES")||"[]");
     if(!Array.isArray(sources)||sources.length===0||sources.length>12||sources.some(s=>!s||typeof s.name!=="string"||typeof s.feed!=="string"))return Response.json({error:"Configure 1–12 approved RSS sources"},{status:503});
     const results=await Promise.allSettled(sources.map(readFeed));
-    const stories=results.flatMap(r=>r.status==="fulfilled"?r.value:[]).filter(isFresh);
+    const stories=results.flatMap(r=>r.status==="fulfilled"?r.value:[]).filter(story=>isFresh(story));
     const groups=new Map<string,typeof stories>();
     for(const s of stories){const key=normalizeTitle(s.title);if(key.length<15)continue;const group=groups.get(key)??[];if(!group.some(x=>x.source===s.source))group.push(s);groups.set(key,group);}
     const candidates=[...groups.values()].filter(g=>g.some(s=>s.primary)||g.length>=2).slice(0,5);
