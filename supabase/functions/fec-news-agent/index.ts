@@ -12,7 +12,7 @@ Deno.serve(async(req)=>{
   if(secret.length<32||!equalSecret(req.headers.get("x-fec-agent-secret")??"",secret))return Response.json({error:"Unauthorized"},{status:401});
   try{
     const sources:Source[]=JSON.parse(env("FEC_NEWS_SOURCES")||"[]");
-    if(!Array.isArray(sources)||sources.length===0||sources.length>12||sources.some(s=>!s||typeof s.name!=="string"||typeof s.feed!=="string"))return Response.json({error:"Configure 1–12 approved RSS sources"},{status:503});
+    if(!Array.isArray(sources)||sources.length===0||sources.length>20||sources.some(s=>!s||typeof s.name!=="string"||typeof s.feed!=="string"))return Response.json({error:"Configure 1–20 approved sources"},{status:503});
     const results=await Promise.allSettled(sources.map(readSource));
     const stories=results.flatMap(r=>r.status==="fulfilled"?r.value:[]).filter(story=>isFresh(story));
     const groups=new Map<string,typeof stories>();
