@@ -1,4 +1,4 @@
-import {readFeed,isFresh,normalizeTitle,type Source} from "./sources.ts";
+import {readSource,readArticle,isFresh,normalizeTitle,type Source} from "./sources.ts";
 import {draftStory} from "./editor.ts";
 import {generateNewsImage} from "./image.ts";
 import {uploadNewsImage} from "./cloudinary.ts";
@@ -13,7 +13,7 @@ Deno.serve(async(req)=>{
   try{
     const sources:Source[]=JSON.parse(env("FEC_NEWS_SOURCES")||"[]");
     if(!Array.isArray(sources)||sources.length===0||sources.length>12||sources.some(s=>!s||typeof s.name!=="string"||typeof s.feed!=="string"))return Response.json({error:"Configure 1–12 approved RSS sources"},{status:503});
-    const results=await Promise.allSettled(sources.map(readFeed));
+    const results=await Promise.allSettled(sources.map(readSource));
     const stories=results.flatMap(r=>r.status==="fulfilled"?r.value:[]).filter(story=>isFresh(story));
     const groups=new Map<string,typeof stories>();
     for(const s of stories){const key=normalizeTitle(s.title);if(key.length<15)continue;const group=groups.get(key)??[];if(!group.some(x=>x.source===s.source||new URL(x.url).hostname===new URL(s.url).hostname))group.push(s);groups.set(key,group);}
@@ -26,11 +26,14 @@ Deno.serve(async(req)=>{
     if(live&&(!cloud.cloudName||!cloud.apiKey||!cloud.apiSecret))return Response.json({error:"Live image configuration missing"},{status:503});
     for(const group of candidates.slice(0,2)){
       try{
-        const draft=await draftStory(group,key,model);
+        const evidence=await Promise.all(group.map(async s=>{const source=sources.find(x=>x.name===s.source);if(!source)return null;try{const body=await readArticle(s,source);return body.length>=200?{...s,summary:body}:null;}catch{return null;}}));
+        const verified=evidence.filter((s):s is NonNullable<typeof s>=>s!==null);
+        if(!(verified.some(s=>s.primary)||verified.length>=2)){drafts.push({status:"insufficient-article-evidence"});continue;}
+        const draft=await draftStory(verified,key,model);
         const article_key=await hash(normalizeTitle(group[0].title));
         if(!draft.publishable){drafts.push({article_key,status:"rejected",reason:draft.reason});continue;}
         if(!live){drafts.push({article_key,status:"dry-run",sources:group,draft});continue;}
-        const sourceKeys=await Promise.all(group.map(s=>hash(s.url)));
+        const sourceKeys=await Promise.all(verified.map(s=>hash(s.url)));
         const image=await generateNewsImage(draft.image_prompt,key,env("FEC_NEWS_IMAGE_MODEL")||"gemini-2.5-flash-image");
         const imageUrl=await uploadNewsImage(image.bytes,image.mime,article_key,cloud);
         const result=await publishNews(article_key,sourceKeys,draft,imageUrl);
