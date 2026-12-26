@@ -29,5 +29,5 @@ jobs:
             echo "Configure MCP_PRIVATE_KEY as a permanent 64-character Ed25519 seed in GitHub Secrets."
             exit 1
           fi
-          ./mcp-publisher login dns --domain flexieduconsult.com.ng
+          ./mcp-publisher login dns --domain flexieduconsult.com.ng --private-key "$MCP_PRIVATE_KEY"
           ./mcp-publisher publish
