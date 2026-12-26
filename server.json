@@ -2,9 +2,9 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ng.com.flexieduconsult/flexi-tutors",
   "title": "Flexi Tutors – Flexi Educational Consult",
-  "description": "Flexi Tutors by Flexi Educational Consult (FEC) provides secure AI access to student profiles, CBT attempts, results and examination questions.",
+  "description": "Flexi Tutors by Flexi Educational Consult (FEC): secure AI access to student profiles, CBT and results.",
   "websiteUrl": "https://www.flexieduconsult.com.ng",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "remotes": [
     {
       "type": "streamable-http",
