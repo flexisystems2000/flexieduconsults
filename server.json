@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ng.com.flexieduconsult/flexi-tutors",
+  "title": "Flexi Tutors",
+  "description": "Secure AI access to student profiles, CBT attempts, results and examination questions.",
+  "websiteUrl": "https://www.flexieduconsult.com.ng",
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.flexieduconsult.com.ng/mcp"
+    }
+  ]
+}
