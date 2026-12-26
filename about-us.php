@@ -419,7 +419,7 @@ $currentPage = 'about';
                     <span class="about-service-mark">02</span>
                     <div>
                         <h3>Computer-Based Test (CBT) Practice</h3>
-                        <p>Online CBT practice and simulator experiences that help learners become familiar with computer-based examination formats.</p>
+                        <p>Online CBT practice and simulator experiences that help learners become familiar with computer-based examination formats. Our combined question banks contain 27,201 stored question entries across JAMB subjects and recommended novels, before removing possible duplicates.</p>
                     </div>
                 </article>
                 <article class="about-service">
