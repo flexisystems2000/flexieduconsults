@@ -3866,20 +3866,11 @@ document.addEventListener(
     const closeButton = document.getElementById('mcp-promo-close');
     if (!promo || !closeButton) return;
 
-    try {
-        if (window.localStorage.getItem('flexi_mcp_promo_dismissed_v2') === '1') {
-            promo.hidden = true;
-            return;
-        }
-    } catch (error) {}
-
-    closeButton.addEventListener('click', function (event) {
+closeButton.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
         promo.hidden = true;
-        try {
-            window.localStorage.setItem('flexi_mcp_promo_dismissed_v2', '1');
-        } catch (error) {}
+
     });
 })();
 
