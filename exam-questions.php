@@ -132,87 +132,29 @@ function requestAll(array $requests): array {
     curl_multi_close($mh);
     return $results;
 }
-$requests=[];
 $englishKey=strtolower(preg_replace('/[^a-z]/','',$subject));
 $isEnglish=in_array($englishKey,['useofenglish','english','englishlanguage'],true);
-if(in_array($exam,['POST-UTME','POST_UTME','POSTUTME'],true)) {
-    $slug=$postMap[$subject] ?? strtolower($subject);
-    addReq($requests,'main',$base.'/api/post-utme-questions','POST',['subject'=>$slug,'count'=>40]);
-} elseif(in_array($exam,['WAEC','WASSCE'],true)) {
-    $slug=$waecMap[$subject] ?? strtolower($subject);
-    addReq($requests,'main',$base.'/api/waec-questions','POST',['subject'=>$slug,'count'=>40,'type'=>'wassce']);
-} elseif($isEnglish) {
-    $params=fn($extra)=>http_build_query(array_merge(['exam'=>'JAMB','subject'=>'english-language','limit'=>'100','page'=>'1'],$extra));
-    addReq($requests,'ordinary',$base.'/api/questions?'.$params(['year'=>$year]));
-    addReq($requests,'comprehension',$base.'/api/questions?'.$params(['topic'=>'comprehension','subtopic'=>'reading-comprehension','hasPassage'=>'true']));
-    addReq($requests,'cloze',$base.'/api/questions?'.$params(['topic'=>'comprehension','subtopic'=>'cloze-test','hasPassage'=>'true']));
-    addReq($requests,'novel',$base.'/api/questions?'.http_build_query(['exam'=>'JAMB','subject'=>'english-language','limit'=>'100','page'=>'1','year'=>'2027']));
-    addReq($requests,'metadata','https://raw.githubusercontent.com/flexisystems2000/StarHub-WAEC-Mock/main/metadata/jamb-novel-tags.json');
-    addReq($requests,'local','https://raw.githubusercontent.com/flexisystems2000/Flexi-JAMB-CBT-App-/main/question_bank/use_of_english.json');
-    addReq($requests,'comprehension_all',$base.'/api/questions?'.$params(['topic'=>'comprehension','subtopic'=>'reading-comprehension','hasPassage'=>'true']));
-    addReq($requests,'cloze_all',$base.'/api/questions?'.$params(['topic'=>'comprehension','subtopic'=>'cloze-test','hasPassage'=>'true']));
-} else {
-    $slug=$slugMap[$subject] ?? $subject;
-    addReq($requests,'year',$base.'/api/questions?'.http_build_query(['exam'=>'JAMB','subject'=>$slug,'limit'=>'40','page'=>'1','year'=>$year]));
-    addReq($requests,'broad',$base.'/api/questions?'.http_build_query(['exam'=>'JAMB','subject'=>$slug,'limit'=>'100','page'=>'1']));
-    $file=$bankMap[strtolower(preg_replace('/\s+/',' ',$slug))] ?? $bankMap[strtolower(preg_replace('/\s+/',' ',$subject))] ?? null;
-    if($file) {
-        $url='https://raw.githubusercontent.com/flexisystems2000/Flexi-JAMB-CBT-App-/main/question_bank/'.rawurlencode($file);
-        addReq($requests,'local_year',$url); addReq($requests,'local_all',$url);
-    }
+$endpoint = $base . '/api/exam-questions';
+$ch = curl_init($endpoint);
+curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => json_encode(['exam'=>$exam,'subject'=>$subject,'year'=>$year]),
+    CURLOPT_HTTPHEADER => ['Content-Type: application/json','Accept: application/json'],
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_CONNECTTIMEOUT => 10,
+    CURLOPT_TIMEOUT => 60
+]);
+$body = curl_exec($ch);
+$status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+$error = curl_error($ch);
+curl_close($ch);
+if ($body === false) respond(['success'=>false,'error'=>'Question server unavailable','detail'=>$error],502);
+$data = json_decode((string)$body,true);
+if (!is_array($data)) respond(['success'=>false,'error'=>'Invalid question server response'],502);
+if ($status < 200 || $status >= 300 || empty($data['success'])) {
+    respond(['success'=>false,'error'=>$data['error'] ?? 'Question server failed','detail'=>$data['detail'] ?? null],$status >= 400 ? $status : 502);
 }
-$results=requestAll($requests);
-$decodeRows=fn($key)=>isset($results[$key]) && $results[$key]['status']>=200 && $results[$key]['status']<300 ? getRows($results[$key]['data']) : [];
-if(isset($results['main'])) {
-    $rows=validRows(getRows($results['main']['data'] ?? []));
-    respond(['success'=>true,'data'=>array_slice($rows,0,40),'source'=>'proxy']);
-}
-if($isEnglish && isset($results['ordinary'])) {
-    $ordinary=validRows($decodeRows('ordinary'));
-    $comp=choosePassage(validRows($decodeRows('comprehension')),'comprehension');
-    $cloze=choosePassage(validRows($decodeRows('cloze')),'cloze');
-    if(!$comp) $comp=choosePassage(validRows($decodeRows('comprehension_all')),'comprehension');
-    if(!$cloze) $cloze=choosePassage(validRows($decodeRows('cloze_all')),'cloze');
-    $metadata=$results['metadata']['data'] ?? [];
-    $index=[];
-    foreach(($metadata['years'] ?? []) as $yearKey=>$yearData) {
-        $records=$yearData['records'] ?? [];
-        foreach($records as $id=>$record) {
-            if(is_int($id)) $id=$record['id'] ?? $record['questionId'] ?? '';
-            if(!$id || !is_array($record)) continue;
-            $supplied=is_array($record['metadata'] ?? null)?$record['metadata']:$record;
-            $topic=$supplied['topic'] ?? strtolower(preg_replace('/[^a-z0-9]+/','-',trim((string)($supplied['novelTitle'] ?? $yearData['novelTitle'] ?? ''))));
-            $index[(string)$id]=array_merge($supplied,['topic'=>$topic,'subtopic'=>$supplied['subtopic'] ?? 'jamb-prescribed-novel','novelTitle'=>$supplied['novelTitle'] ?? $yearData['novelTitle'] ?? null,'novelYear'=>$supplied['novelYear'] ?? $yearData['year'] ?? (int)$yearKey,'author'=>$supplied['author'] ?? $yearData['author'] ?? null]);
-        }
-    }
-    $novel=[];
-    foreach(validRows($decodeRows('novel')) as $q) {
-        $id=(string)($q['id'] ?? $q['questionId'] ?? '');
-        if(isset($index[$id])) { $q['metadata']=array_merge($q['metadata'] ?? [],$index[$id]); $q['topic']=$index[$id]['topic']; $q['subtopic']=$index[$id]['subtopic']; }
-        $topic=strtolower(str_replace(['_',' '],'-',(string)($q['topic'] ?? $q['metadata']['topic'] ?? '')));
-        if(str_contains($topic,'wounds-to-wings')) $novel[]=$q;
-    }
-    $novel=array_slice($novel,0,15);
-    $used=array_fill_keys(array_map('fingerprint',array_merge($comp,$novel,$cloze)),true);
-    $normal=array_values(array_filter($ordinary,function($q)use($used){
-        $topic=strtolower((string)($q['topic'] ?? '')); $passage=trim((string)($q['passage'] ?? ''));
-        return !isset($used[fingerprint($q)]) && !preg_match('/comprehension|cloze|wounds-to-wings|novel|literature/',$topic) && $passage==='';
-    }));
-    $need=max(0,60-count($comp)-count($novel)-count($cloze));
-    $combined=array_slice(array_merge($comp,$novel,$cloze,array_slice($normal,0,$need)),0,60);
-    if(count($combined)<60) {
-        $seen=array_fill_keys(array_map('fingerprint',$combined),true);
-        foreach($ordinary as $q) {
-            $topic=strtolower((string)($q['topic'] ?? '')); if(isset($seen[fingerprint($q)]) || preg_match('/comprehension|cloze|wounds-to-wings|novel|literature/',$topic) || !empty($q['passage'])) continue;
-            $combined[]=$q; $seen[fingerprint($q)]=true; if(count($combined)>=60) break;
-        }
-    }
-    respond(['success'=>true,'data'=>array_slice($combined,0,60),'sections'=>['comprehension'=>count($comp),'woundsToWings'=>count($novel),'cloze'=>count($cloze),'normalEnglish'=>count($normal)],'source'=>'parallel-php']);
-}
-$yearRows=validRows($decodeRows('year')); $broadRows=validRows($decodeRows('broad'));
-$localRows=validRows($decodeRows('local_year')); $localAll=validRows($decodeRows('local_all'));
-$combined=dedupe([$yearRows,$localRows,$broadRows,$localAll]);
-$filtered=array_values(array_filter($combined,fn($q)=>!isset($q['year']) || (string)$q['year']===$year));
-if(count($filtered)<40) $filtered=$combined;
-shuffle($filtered);
-respond(['success'=>true,'data'=>array_slice($filtered,0,40),'source'=>'parallel-php','counts'=>['year'=>count($yearRows),'local'=>count($localRows),'broad'=>count($broadRows)]]);
+$rows = validRows(getRows($data));
+$target = $exam === 'JAMB' && $isEnglish ? 60 : 40;
+if (count($rows) !== $target) respond(['success'=>false,'error'=>'Incomplete exam paper','required'=>$target,'received'=>count($rows)],503);
+respond(['success'=>true,'data'=>$rows,'sections'=>$data['sections'] ?? null,'source'=>'question-server']);
