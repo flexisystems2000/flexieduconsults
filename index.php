@@ -4190,5 +4190,6 @@ window.addEventListener(
 
 <link rel="stylesheet" href="/assets/css/christmas-theme.css">
 <script src="/assets/js/christmas-theme.js" defer></script>
+<p style="text-align:center;font-size:14px"><a href="/flexi-tutors-mcp.php">Flexi Tutors MCP – Flexi Educational Consult</a></p>
 </body>
 </html>
