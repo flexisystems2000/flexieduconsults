@@ -308,6 +308,7 @@ $currentPage = 'about';
                 and student support together to help learners make informed progress towards
                 their academic goals.
             </p>
+            <p style="margin-top:24px"><strong style="font-size:1.6rem;color:#FFD700">27,201</strong><br>Stored CBT question entries across JAMB subjects and recommended novels, before removing possible duplicates.</p>
             <div class="about-hero-actions">
                 <a class="about-btn" href="/index.php">Explore Learning Resources</a>
                 <a class="about-btn about-btn-outline" href="#our-work">Discover What We Do</a>
@@ -419,7 +420,7 @@ $currentPage = 'about';
                     <span class="about-service-mark">02</span>
                     <div>
                         <h3>Computer-Based Test (CBT) Practice</h3>
-                        <p>Online CBT practice and simulator experiences that help learners become familiar with computer-based examination formats. Our combined question banks contain 27,201 stored question entries across JAMB subjects and recommended novels, before removing possible duplicates.</p>
+                        <p>Online CBT practice and simulator experiences that help learners become familiar with computer-based examination formats.</p>
                     </div>
                 </article>
                 <article class="about-service">
