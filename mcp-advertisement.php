@@ -1,7 +1,7 @@
 <?php
 /** Flexi Educational Consult — public MCP introduction and advertisement. */
-$pageTitle = 'Connect Flexi to AI | Flexi Educational Consult MCP';
-$pageDescription = 'Connect your Flexi Educational Consult account with ChatGPT, Claude and Grok using MCP. Explore your authorised Flexi learning information from your AI assistant.';
+$pageTitle = 'Flexi Tutors MCP – Flexi Educational Consult | Connect to AI';
+$pageDescription = 'Flexi Tutors by Flexi Educational Consult connects your account with ChatGPT, Claude and Grok using MCP. Explore your authorised Flexi learning information from your AI assistant.';
 $pageKeywords = 'Flexi Educational Consult MCP, ChatGPT connector, Claude connector, Grok connector, Model Context Protocol, CBT results';
 $pageCanonical = 'https://www.flexieduconsult.com.ng/mcp-advertisement.php';
 $currentPage = 'mcp';
@@ -32,7 +32,7 @@ include __DIR__ . '/includes/head.php';
 <span class="ma-eyebrow"><span class="ma-dot"></span> Flexi MCP Connectors</span>
 <h1>Your Flexi learning world.<br><span>Inside your AI assistant.</span></h1>
 <p class="ma-hero-copy">Bring your authorised Flexi Educational Consult information closer to the AI tools you already use. Connect once, then ask questions and explore your learning information in natural language.</p>
-<div class="ma-actions"><a class="ma-btn ma-primary" href="#connect">Explore the connection <span aria-hidden="true">→</span></a><a class="ma-btn ma-ghost" href="#how-it-works">See how it works</a></div>
+<p class="ma-hero-copy">Flexi Tutors is the official MCP server by Flexi Educational Consult (FEC).</p><p><a style="color:white" href="https://registry.modelcontextprotocol.io/v0.1/servers/ng.com.flexieduconsult%2Fflexi-tutors/versions/latest">Official MCP Registry listing</a></p><div class="ma-actions"><a class="ma-btn ma-primary" href="#connect">Explore the connection <span aria-hidden="true">→</span></a><a class="ma-btn ma-ghost" href="#how-it-works">See how it works</a></div>
 <div class="ma-platforms" aria-label="Supported AI platforms"><span class="ma-platform"><img class="ma-platform-logo" src="https://chatgpt.com/unauth-mweb/images/chatgpt-icon-180x180.png" alt="ChatGPT logo" loading="eager" decoding="async" onerror="this.onerror=null;this.src=&quot;https://chatgpt.com/unauth-mweb/images/favicon-48x48.png&quot;"> ChatGPT</span><span class="ma-platform"><img class="ma-platform-logo" src="https://cdn.simpleicons.org/claude/D97757" alt="Claude logo" loading="lazy"> Claude</span><span class="ma-platform"><img class="ma-platform-logo" src="https://grok.com/images/favicon.svg" alt="Grok logo" loading="lazy"> Grok</span></div>
 </div></section>
 <section class="ma-section"><div class="ma-container">
