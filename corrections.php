@@ -172,24 +172,6 @@
         .q-status-tag.omitted { background: var(--omitted-bg); color: var(--omitted-border); border: 1px solid var(--omitted-border); }
 
         .correction-explanation { white-space: pre-wrap; line-height: 1.6; color: #334155; background: #f8fafc; border-left: 4px solid var(--green); border-radius: 8px; padding: 14px; margin-top: 18px; }
-        .ai-review-submit { width:100%; margin:8px 0 2px; padding:12px 14px; border:0; border-radius:9px; background:#075985; color:#fff; font-weight:700; font-size:.9rem; cursor:pointer; }\n        .ai-review-submit:disabled { opacity:.6; cursor:wait; }\n        .ai-review-panel { margin-top: 14px; padding: 15px; border: 1px solid #cbd5e1; border-radius: 14px; background: linear-gradient(145deg,#f8fbff,#eef5ff); }
-        .ai-review-heading { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-        .jarvis-mark { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; border-radius:11px; color:#fff; background:linear-gradient(145deg,#073b70,#1686bd); box-shadow:0 3px 12px #0b5b9333; }
-        .jarvis-mark svg { width:22px; height:22px; }
-        .ai-review-title { margin:0; color:var(--blue); font-size:.98rem; }
-        .ai-review-subtitle { margin:2px 0 0; color:#64748b; font-size:.75rem; }
-        .ai-review-status { display:flex; align-items:center; gap:9px; margin:12px 0 0; color:#475569; font-size:.9rem; line-height:1.5; }
-        .jarvis-spinner { width:17px; height:17px; flex:0 0 17px; border:2px solid #bfdbfe; border-top-color:#0878b9; border-radius:50%; animation:jarvisSpin .8s linear infinite; }
-        @keyframes jarvisSpin { to { transform:rotate(360deg); } }
-        .ai-review-result { margin-top:12px; padding-top:12px; border-top:1px solid #dbe3ec; }
-        .ai-review-answer { font-weight:700; color:var(--blue); margin-bottom:8px; font-size:1rem; }
-        .ai-review-explanation { white-space:pre-wrap; line-height:1.65; color:#263445; margin:8px 0; }
-        .ai-option-details { margin-top:12px; padding:10px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:9px; color:#334155; }
-        .ai-option-details summary { cursor:pointer; color:var(--blue); font-weight:700; }
-        .ai-option-explanation { margin-top:8px; padding-top:8px; border-top:1px solid #edf2f7; font-size:.88rem; line-height:1.5; }
-        .ai-review-warning { margin-top:10px; padding:10px; border-radius:7px; background:#fff7ed; color:#9a3412; font-size:.85rem; line-height:1.5; }
-
-        .correction-image-wrap { margin: 0 0 20px; text-align: center; }
         .correction-question-image { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; }
         .q-text { font-size: 1.1rem; line-height: 1.5; margin-bottom: 20px; font-weight: 500; min-height: 60px; color: #333; }
         
@@ -539,8 +521,7 @@
 </div>
 
 <script>
-let examData = {}, userAnswers = {}, aiMarkedAnswers = {}, aiResolvedDetails = {};
-let hasStoredAIMarking = false;
+let examData = {}, userAnswers = {};
 let currentSubject = "", currentQIndex = 0;
 const optionKeys = ['A', 'B', 'C', 'D', 'E'];
 
@@ -554,9 +535,6 @@ function loadReviewData() {
         // Read from sessionStorage (or fall back to the main examResult bundle)
         examData = JSON.parse(sessionStorage.getItem("examQuestions") || "{}");
         userAnswers = JSON.parse(sessionStorage.getItem("finalAnswers") || "{}");
-        hasStoredAIMarking = sessionStorage.getItem("aiMarkedAnswers") !== null;
-        aiMarkedAnswers = JSON.parse(sessionStorage.getItem("aiMarkedAnswers") || "{}");
-        aiResolvedDetails = JSON.parse(sessionStorage.getItem("aiResolvedDetails") || "{}");
 
         // Fallback check: if direct keys are missing, extract from examResult
         if (Object.keys(examData).length === 0) {
@@ -564,9 +542,6 @@ function loadReviewData() {
             if (savedResult.questions && savedResult.answers) {
                 examData = savedResult.questions;
                 userAnswers = savedResult.answers;
-                aiMarkedAnswers = savedResult.aiMarkedAnswers || {};
-                aiResolvedDetails = savedResult.aiResolvedDetails || {};
-                hasStoredAIMarking = Boolean(savedResult.aiMarkedAnswers);
             }
         }
 
@@ -703,7 +678,6 @@ function renderQuestion() {
     const q = qList[currentQIndex];
     if (!q) return;
     const userPick = normalizeCorrectionLetter((userAnswers[currentSubject] || {})[currentQIndex]);
-    const aiReviewKey = currentSubject + ":" + currentQIndex;
     const correctPick = getCorrectionAnswer(q);
     const options = getCorrectionOptions(q);
 
@@ -773,22 +747,6 @@ function renderQuestion() {
     explanationBox.textContent = explanation ? String(explanation) : "";
     explanationBox.hidden = !explanation;
 
-    let aiPanel = document.getElementById("ai-review-panel");
-    if (!aiPanel) {
-        aiPanel = document.createElement("section");
-        aiPanel.id = "ai-review-panel";
-        aiPanel.className = "ai-review-panel";
-        explanationBox.insertAdjacentElement("afterend", aiPanel);
-    }
-    aiPanel.innerHTML = '<div class="ai-review-heading"><div class="jarvis-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l1.7 5.5 5.5 1.7-5.5 1.7-1.7-5.5-1.7-5.5-5.5-1.7 5.5-1.7L12 2.8z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8.8-2.2z"/></svg></div><div><h3 class="ai-review-title">Jarvis AI</h3><p class="ai-review-subtitle">Independent question analysis</p></div></div>' +
-        '<button type="button" class="ai-review-submit" id="submit-question-review" onclick="submitCurrentQuestionForReview()">Submit question for review</button>' +
-        '<p class="ai-review-status" id="ai-review-status">Ask Jarvis AI to independently analyse this question and explain its answer.</p>' +
-        '<div class="ai-review-result" id="ai-review-result" hidden></div>';
-
-    if (aiReviewCache.has(aiReviewKey)) {
-        displayAIReview(aiReviewCache.get(aiReviewKey), aiReviewKey);
-    }
-
     if (window.MathJax && window.MathJax.typesetPromise) {
         window.MathJax.typesetPromise([
             document.getElementById('q-text'),
@@ -797,195 +755,6 @@ function renderQuestion() {
         ]).catch(err => console.error("MathJax error:", err));
     }
 }
-
-const AI_EXPLAIN_API = "https://jamb-questions-server.onrender.com/api/ai/explain";
-const aiReviewCache = new Map();
-const aiReviewPending = new Set();
-
-function getReviewPassage(q) {
-    const value = q.passage ?? q.comprehension ?? q.comprehensionPassage ?? q.comprehension_passage ?? "";
-    if (typeof value === "string") return value;
-    if (value && typeof value === "object") {
-        return String(value.text ?? value.content ?? value.passage ?? "");
-    }
-    return "";
-}
-
-function displayAIReview(data, reviewKey) {
-    if (reviewKey !== currentSubject + ":" + currentQIndex) return;
-    const status = document.getElementById("ai-review-status");
-    const resultBox = document.getElementById("ai-review-result");
-    if (!status || !resultBox) return;
-
-    const aiAnswer = normalizeCorrectionLetter(data.answer);
-    status.innerHTML = '<span aria-hidden="true">✓</span><span>Jarvis AI has finished analysing this question.</span>';
-    resultBox.hidden = false;
-    resultBox.replaceChildren();
-
-    const answerLine = document.createElement("div");
-    answerLine.className = "ai-review-answer";
-    answerLine.textContent = "Jarvis AI's independently selected answer: " + (aiAnswer || "Not returned");
-    resultBox.appendChild(answerLine);
-
-    const explanation = document.createElement("p");
-    explanation.className = "ai-review-explanation";
-    explanation.textContent = String(data.explanation || "No explanation was returned.");
-    resultBox.appendChild(explanation);
-
-    const optionExplanations = data.optionExplanations && typeof data.optionExplanations === "object"
-        ? data.optionExplanations : {};
-    if (Object.keys(optionExplanations).length) {
-        const details = document.createElement("details");
-        details.className = "ai-option-details";
-        const summary = document.createElement("summary");
-        summary.textContent = "Why the other options are right or wrong";
-        details.appendChild(summary);
-        Object.keys(optionExplanations).forEach(letter => {
-            const item = document.createElement("div");
-            item.className = "ai-option-explanation";
-            item.textContent = String(letter).toUpperCase() + ": " + String(optionExplanations[letter] || "");
-            details.appendChild(item);
-        });
-        resultBox.appendChild(details);
-    }
-
-    const scoreNote = document.createElement("p");
-    scoreNote.className = "ai-review-explanation";
-    scoreNote.textContent = "This review is for guidance only. It does not change your database-marked score.";
-    resultBox.appendChild(scoreNote);
-
-    if (window.MathJax && window.MathJax.typesetPromise) {
-        window.MathJax.typesetPromise([resultBox]).catch(err => console.error("MathJax error:", err));
-    }
-}
-
-async function requestAIReview(q, subject, questionIndex, queueKey) {
-    const reviewKey = subject + ":" + questionIndex;
-    const status = document.getElementById("ai-review-status");
-    if (aiReviewCache.has(reviewKey)) {
-        displayAIReview(aiReviewCache.get(reviewKey), reviewKey);
-        return;
-    }
-    if (aiReviewPending.has(reviewKey)) return;
-
-    const questionText = q.question || q.text || q.q_text || q.question_text || "";
-    const options = getCorrectionOptions(q).map((text, index) => ({
-        label: optionKeys[index],
-        text: String(text ?? "")
-    })).filter(option => option.text.trim());
-
-    if (!String(questionText).trim()) {
-        if (status) status.textContent = "This saved record has no question text to send for AI review.";
-        return;
-    }
-
-    aiReviewPending.add(reviewKey);
-    if (status) status.textContent = "Connecting to the AI explanation service. This may take a little while if the server is waking up.";
-
-    try {
-        const response = await fetch(AI_EXPLAIN_API, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({
-                question: String(questionText),
-                options,
-                passage: getReviewPassage(q),
-                instruction: String(q.instruction || q.sectionInstruction || ""),
-                subject: String(q.subject || subject || ""),
-                candidateAnswer: normalizeCorrectionLetter((userAnswers[subject] || {})[questionIndex]) || null,
-                databaseAnswer: getCorrectionAnswer(q) || null,
-                year: q.year || null,
-                source: q.source || q.provider || null,
-                topic: q.topic || q.metadata?.topic || null,
-                questionNumber: q.questionNumber || questionIndex + 1,
-                imageUrl: q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image || null,
-                hasImage: Boolean(q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image)
-            })
-        });
-
-        let data = {};
-        try { data = await response.json(); } catch (_) {}
-        if (!response.ok || !data.success) {
-            throw new Error(data.error || ("AI service returned HTTP " + response.status));
-        }
-
-        if (queueKey && typeof window.updateQuestionReviewInQueue === "function") {
-            await window.updateQuestionReviewInQueue(queueKey, {
-                aiAnswer: normalizeCorrectionLetter(data.answer) || null,
-                explanation: data.explanation || "",
-                confidence: data.confidence ?? null,
-                provider: data.provider || "",
-                model: data.model || "",
-                aiReviewStatus: data.reviewStatus || (data.needsReview ? "pending" : "analysed"),
-                reason: data.reviewPayload?.reason || data.reason || "STUDENT_SUBMITTED",
-                reviewPayload: data.reviewPayload || null,
-                aiReviewedAt: Date.now()
-            });
-        }
-        aiReviewCache.set(reviewKey, data);
-        displayAIReview(data, reviewKey);
-    } catch (error) {
-        console.error("AI correction review failed:", error);
-        if (queueKey && typeof window.updateQuestionReviewInQueue === "function") {
-            try {
-                await window.updateQuestionReviewInQueue(queueKey, {
-                    aiReviewStatus: "unavailable", aiError: error.message || "Network error",
-                    reason: "STUDENT_SUBMITTED_AI_UNAVAILABLE", aiReviewedAt: Date.now()
-                });
-            } catch (queueError) { console.error("Could not update admin review record:", queueError); }
-        }
-        if (reviewKey === currentSubject + ":" + currentQIndex && status) {
-            status.textContent = "Your question has been submitted to the administrator. AI analysis could not be completed: " + (error.message || "Network error") + ".";
-        }
-    } finally {
-        aiReviewPending.delete(reviewKey);
-
-    }
-}
-
-window.submitCurrentQuestionForReview = async () => {
-    const q = (examData[currentSubject] || [])[currentQIndex];
-    if (!q) return;
-    const reviewKey = currentSubject + ":" + currentQIndex;
-    const button = document.getElementById("submit-question-review");
-    const status = document.getElementById("ai-review-status");
-    if (aiReviewPending.has(reviewKey)) return;
-    if (button) button.disabled = true;
-    if (status) status.textContent = "Submitting this question to the administrator review queue...";
-    const questionText = String(q.question || q.text || q.q_text || q.question_text || "");
-    const options = getCorrectionOptions(q).map((value,index)=>({label:optionKeys[index],text:String(value??"")}));
-    try {
-        const result = JSON.parse(sessionStorage.getItem("examResult") || "{}");
-        const queueKey = await window.saveQuestionReviewToQueue({
-            question: questionText, options, passage: getReviewPassage(q),
-            instruction: String(q.instruction || q.sectionInstruction || ""),
-            subject: String(q.subject || currentSubject || ""), questionIndex: currentQIndex,
-            exam: result.exam || "JAMB",
-            candidateAnswer: normalizeCorrectionLetter((userAnswers[currentSubject] || {})[currentQIndex]) || null,
-            databaseAnswer: getCorrectionAnswer(q) || null,
-            aiAnswer: null, explanation: "",
-            imageUrl: q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image || null,
-            hasImage: Boolean(q.imageUrl || q.image_url || q.image || q.questionImage || q.question_image),
-            reason: "STUDENT_SUBMITTED", reviewSource: "student_submitted_question", aiReviewStatus: "queued"
-        });
-        if (status) status.textContent = "Submitted successfully. The administrator can now see this question. Jarvis AI is analysing it...";
-        if (aiReviewCache.has(reviewKey)) {
-            const cached = aiReviewCache.get(reviewKey);
-            await window.updateQuestionReviewInQueue(queueKey, {
-                aiAnswer: normalizeCorrectionLetter(cached.answer) || null,
-                explanation: cached.explanation || "", confidence: cached.confidence ?? null,
-                provider: cached.provider || "", model: cached.model || "",
-                aiReviewStatus: "analysed", aiReviewedAt: Date.now()
-            });
-            displayAIReview(cached, reviewKey);
-        } else {
-            await requestAIReview(q, currentSubject, currentQIndex, queueKey);
-        }
-    } catch (error) {
-        console.error("Student question submission failed:", error);
-        if (status) status.textContent = "Could not submit this question to the administrator: " + (error.message || "Please sign in again and retry.");
-    } finally { if (button) button.disabled = false; }
-};
 
 function renderGrid() {
     const qList = examData[currentSubject] || [];
@@ -1052,46 +821,6 @@ window.sC = () => {
 <link rel="stylesheet" href="/assets/css/christmas-theme.css">
 <script src="/assets/js/christmas-theme.js" defer></script>
 
-<script type="module">
-import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, push, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-const firebaseConfig = {
-    apiKey: "AIzaSyA0bM6pk1T1peGSS7quvFPEMOMuplnNRNM",
-    authDomain: "waec2026jamb2027.firebaseapp.com",
-    databaseURL: "https://waec2026jamb2027-default-rtdb.firebaseio.com",
-    projectId: "waec2026jamb2027"
-};
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const database = getDatabase(app);
-
-window.updateQuestionReviewInQueue = async (key, patch) => {
-    if (!key) throw new Error("Missing administrator review record key.");
-    await update(ref(database, "aiQuestionReviews/" + key), patch);
-};
-window.saveQuestionReviewToQueue = async (review) => {
-    const user = await new Promise(resolve => {
-        const unsubscribe = onAuthStateChanged(auth, currentUser => {
-            unsubscribe();
-            resolve(currentUser);
-        });
-    });
-    if (!user) throw new Error("Please sign in again before submitting a question for administrator review.");
-    const result = JSON.parse(sessionStorage.getItem("examResult") || "{}");
-    const record = {
-        ...review,
-        status: "pending",
-        createdAt: Date.now(),
-        candidateUid: user.uid,
-        candidateName: user.displayName || result.name || "Candidate",
-        exam: review.exam || result.exam || "JAMB"
-    };
-    const reviewRef = push(ref(database, "aiQuestionReviews"));
-    await set(reviewRef, record);
-    return reviewRef.key;
-};
 </script>
 
 </body>
