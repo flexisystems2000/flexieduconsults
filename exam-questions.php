@@ -65,14 +65,20 @@ function normalizeRows(array $rows): array {
         $options=normOptions($q);
         $answer=strtoupper(trim((string)($q['correctAnswer'] ?? $q['correct_answer'] ?? $q['answer'] ?? $q['correctOption'] ?? $q['correct_option'] ?? $q['answerKey'] ?? $q['answer_key'] ?? $q['solution'] ?? 'A')));
         $raw=(string)($q['question'] ?? $q['text'] ?? $q['q_text'] ?? $q['question_text'] ?? $q['section'] ?? 'No question text provided.');
-        $passage=$q['passage'] ?? $q['comprehension'] ?? $q['comprehensionPassage'] ?? $q['comprehension_passage'] ?? $q['passageText'] ?? $q['passage_text'] ?? $q['sectionPassage'] ?? ($q['metadata']['passage'] ?? null);
-        if (!$passage && strlen(trim((string)($q['section'] ?? ''))) > 100) $passage=$q['section'];
+        $section=$q['section'] ?? null;
+        $explicitPassage=$q['passage'] ?? $q['comprehension'] ?? $q['comprehensionPassage'] ?? $q['comprehension_passage'] ?? $q['passageText'] ?? $q['passage_text'] ?? $q['sectionPassage'] ?? ($q['metadata']['passage'] ?? null);
+        $flag=$q['hasPassage'] ?? $q['has_passage'] ?? ($q['metadata']['hasPassage'] ?? null);
+        $hasPassage=$flag===null ? !empty($explicitPassage) : filter_var($flag,FILTER_VALIDATE_BOOLEAN);
+        $passage=$hasPassage ? ($explicitPassage ?: $section) : null;
+        $hasPassage=!empty($passage);
+        $instruction=$q['instruction'] ?? $q['sectionInstruction'] ?? $q['section_instruction'] ?? ($q['metadata']['instruction'] ?? null);
+        if(!$instruction) $instruction=!$hasPassage ? ($section ?: $explicitPassage) : ($explicitPassage && $section && $section!==$explicitPassage ? $section : null);
         $topic=$q['topic'] ?? $q['topicName'] ?? ($q['metadata']['topic'] ?? $q['sectionType'] ?? '');
         $subtopic=$q['subtopic'] ?? ($q['metadata']['subtopic'] ?? '');
         $out[]=array_merge($q,[
             'question'=>$raw,'topic'=>$topic,'subtopic'=>$subtopic,'passage'=>$passage ?: null,
-            'instruction'=>$q['instruction'] ?? $q['sectionInstruction'] ?? ($q['metadata']['instruction'] ?? null),
-            'hasPassage'=>(bool)($q['hasPassage'] ?? $q['has_passage'] ?? $passage),
+            'section'=>$hasPassage ? $section : null,'instruction'=>$instruction ?: null,
+            'hasPassage'=>$hasPassage,
             'metadata'=>is_array($q['metadata'] ?? null)?$q['metadata']:[],
             'options'=>$options,'answer'=>substr($answer,0,1),
             'imageUrl'=>$q['imageUrl'] ?? $q['image_url'] ?? $q['image'] ?? $q['questionImage'] ?? $q['question_image'] ?? null,
