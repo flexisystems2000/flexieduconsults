@@ -1470,7 +1470,7 @@ function renderQuestion() {
         const questionText = document.getElementById("q-text");
         questionText.parentElement.parentElement.insertBefore(instructionEl, questionText.parentElement);
     }
-    instructionEl.innerHTML = q.instruction ? formatMathText(String(q.instruction)) : "";
+    renderSafePassage(instructionEl, q.instruction ? formatMathText(String(q.instruction)) : "");
     instructionEl.hidden = !q.instruction;
     const passageText = q.hasPassage && q.passage ? String(q.passage).trim() : "";
     const passageLinkId = "passage-link-wrap";
@@ -1544,6 +1544,7 @@ function renderQuestion() {
     if (window.MathJax && window.MathJax.typesetPromise) {
         window.MathJax.typesetPromise([
             document.getElementById('q-text'),
+            instructionEl,
             optionsList
         ]).catch((err) => console.error("🔴 MathJax rendering error:", err));
     }
@@ -1614,6 +1615,8 @@ function showSubjectMessage(message) {
     const numGrid = document.getElementById('num-grid');
     const imageWrap = document.getElementById('question-image-wrap');
     if (questionText) questionText.textContent = message;
+    const instructionEl = document.getElementById('question-instruction');
+    if (instructionEl) { instructionEl.replaceChildren(); instructionEl.hidden = true; }
     if (optionsList) optionsList.innerHTML = '';
     if (numGrid) numGrid.innerHTML = '';
     if (imageWrap) { imageWrap.replaceChildren(); imageWrap.style.display = 'none'; }
