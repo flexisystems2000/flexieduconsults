@@ -143,9 +143,34 @@ $ch=curl_init($base.'/api/exam-questions');
 curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode(['exam'=>$exam,'subject'=>$subject,'year'=>$year]),CURLOPT_HTTPHEADER=>['Content-Type: application/json','Accept: application/json'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>60]);
 $body=curl_exec($ch); $status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); $decoded=json_decode((string)$body,true); curl_close($ch);
 if($status!==404 && $status!==405) {
-    if($status<200 || $status>=300 || !is_array($decoded) || empty($decoded['success'])) respond(['success'=>false,'error'=>$decoded['error'] ?? 'Question server unavailable'], $status>=400?$status:502);
-    $rows=validRows(getRows($decoded)); $key=preg_replace('/[^a-z]/','',strtolower($subject)); $target=$exam==='JAMB' && in_array($key,['useofenglish','english','englishlanguage'],true)?60:40;
-    if(count($rows)!==$target) respond(['success'=>false,'error'=>'Incomplete exam paper','required'=>$target,'received'=>count($rows)],503);
+    $key=preg_replace('/[^a-z]/','',strtolower($subject));
+    $target=$exam==='JAMB' && in_array($key,['useofenglish','english','englishlanguage'],true)?60:40;
+    $rows=is_array($decoded) ? validRows(getRows($decoded)) : [];
+    $isEnglish=$target===60;
+    // Only supplement a usable short JAMB subject response, never replace an outage.
+    if(!$isEnglish && $exam==='JAMB' && count($rows)>0 && count($rows)<$target && $status>=200 && $status<300 && !empty($decoded['success'])) {
+        $slug=$slugMap[$subject] ?? $subject;
+        $file=$bankMap[strtolower(preg_replace('/\s+/',' ',$slug))] ?? $bankMap[strtolower(preg_replace('/\s+/',' ',$subject))] ?? null;
+        if($file) {
+            $local=requestAll(['supplement'=>'https://raw.githubusercontent.com/flexisystems2000/Flexi-JAMB-CBT-App-/main/question_bank/'.rawurlencode($file)]);
+            $bank=validRows(getRows($local['supplement']['data'] ?? []));
+            $seen=[]; foreach($rows as $q) $seen[fingerprint($q)]=true;
+            $other=[]; $same=[];
+            foreach($bank as $q) {
+                $bankExam=strtoupper((string)($q['examType'] ?? $q['exam'] ?? 'JAMB'));
+                if($bankExam!=='' && $bankExam!=='JAMB' && $bankExam!=='UTME') continue;
+                $k=fingerprint($q); if(isset($seen[$k])) continue;
+                $seen[$k]=true;
+                if((string)($q['year'] ?? '')===$year) $same[]=$q; else $other[]=$q;
+            }
+            shuffle($other); shuffle($same);
+            foreach(array_merge($other,$same) as $q) { if(count($rows)>=$target) break; $rows[]=$q; }
+        }
+    }
+    if(count($rows)!==$target) {
+        if($status>=400 || !is_array($decoded) || empty($decoded['success'])) respond(['success'=>false,'error'=>$decoded['error'] ?? 'Question server unavailable','required'=>$target,'received'=>count($rows)],$status>=400?$status:502);
+        respond(['success'=>false,'error'=>'Incomplete exam paper','required'=>$target,'received'=>count($rows)],503);
+    }
     respond(['success'=>true,'data'=>$rows,'sections'=>$decoded['sections'] ?? null,'source'=>'question-server']);
 }
 $requests=[];
