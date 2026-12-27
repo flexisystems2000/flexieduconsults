@@ -569,7 +569,7 @@ onAuthStateChanged(auth, (user) => {
         document.body.style.display = "block";
         document.getElementById('display-name').innerText = user.displayName || "Candidate";
         document.getElementById('current-year').textContent = new Date().getFullYear();
-        startEngine().catch(err => console.error("🔴 Error starting exam engine:", err));
+        startEngine().catch(err => { console.error("🔴 Error starting exam engine:", err); showSubjectMessage("Exam initialization failed: " + (err?.message || err)); });
     } else { 
         console.warn("⚠️ No user session found. Redirecting to login...");
         window.location.href = "login.php"; 
@@ -627,17 +627,22 @@ async function startEngine() {
 
     console.log("📡 Loading first subject...");
 
-    // Load ONLY the first subject
-    examData[currentSubject] = await fetchQuestionsFromProxy(currentSubject);
-
-    if (!examData[currentSubject] || examData[currentSubject].length === 0) {
-        showSubjectMessage(`No verified questions are currently available for ${displaySubjectMap[currentSubject] || currentSubject}. Try another subject or year.`);
-        return;
+    // Load first subject without leaving the UI stuck on failure.
+    try {
+        console.log("[CBT] Starting first subject request:", currentSubject);
+        examData[currentSubject] = await fetchQuestionsFromProxy(currentSubject);
+        if (!examData[currentSubject]?.length) throw new Error("No questions returned");
+    } catch (error) {
+        console.error("[CBT] First subject failed:", error);
+        examData[currentSubject] = [];
+        showSubjectMessage("Unable to load " + (displaySubjectMap[currentSubject] || currentSubject) + ": " + (error?.message || error));
     }
 
     // Start the timed exam only after real questions have loaded.
-    runTimer();
-    updateUI();
+    if (examData[currentSubject].length) {
+        runTimer();
+        updateUI();
+    }
 
     console.log("🟢 Exam Started.");
 
@@ -1087,17 +1092,28 @@ async function fetchQuestionsFromProxy(subjectName) {
         subject: subjectName, examType, selectedYear
     });
 
-    const response = await fetch("/exam-questions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-            subject: subjectName,
-            examType,
-            year: selectedYear
-        })
-    });
-
-    const payload = await response.json();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 70000);
+    let response;
+    try {
+        console.log("[CBT] POST /exam-questions", subjectName, examType, selectedYear);
+        response = await fetch("/exam-questions", {
+            method: "POST",
+            cache: "no-store",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({subject: subjectName, examType, year: selectedYear})
+        });
+        console.log("[CBT] Response", subjectName, response.status);
+    } catch (error) {
+        throw new Error(error?.name === "AbortError" ? "Question request timed out" : "Question request failed: " + (error?.message || error));
+    } finally {
+        clearTimeout(timeout);
+    }
+    const raw = await response.text();
+    let payload;
+    try { payload = JSON.parse(raw); }
+    catch (_) { throw new Error("Invalid PHP response (HTTP " + response.status + "): " + raw.slice(0, 200)); }
     if (!response.ok || !payload.success || !Array.isArray(payload.data)) {
         throw new Error(payload.error || "PHP question assembly failed (HTTP " + response.status + ")");
     }
