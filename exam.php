@@ -141,7 +141,7 @@
             border-top: none;
             border-radius: 0 0 8px 8px;
         }
-        .question-instruction { margin-bottom: 12px; font-size: .95rem; line-height: 1.5; color: #555; }
+        .question-instruction { margin-bottom: 12px; font-size: 1.1rem; line-height: 1.5; font-weight: 500; color: #333; }
         .q-text { font-size: 1.1rem; line-height: 1.5; margin-bottom: 25px; font-weight: 500; min-height: 60px; color: #333; }
         .question-image-wrap { display: none; margin: 0 0 22px; text-align: center; }
         .question-image { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; }
