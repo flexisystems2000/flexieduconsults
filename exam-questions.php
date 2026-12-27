@@ -138,12 +138,12 @@ curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode(['exam
 $body=curl_exec($ch); $status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); $decoded=json_decode((string)$body,true); curl_close($ch);
 if($status!==404 && $status!==405) {
     if($status<200 || $status>=300 || !is_array($decoded) || empty($decoded['success'])) respond(['success'=>false,'error'=>$decoded['error'] ?? 'Question server unavailable'], $status>=400?$status:502);
-    $rows=validRows(getRows($decoded)); $key=strtolower(preg_replace('/[^a-z]/','',$subject)); $target=$exam==='JAMB' && in_array($key,['useofenglish','english','englishlanguage'],true)?60:40;
+    $rows=validRows(getRows($decoded)); $key=preg_replace('/[^a-z]/','',strtolower($subject)); $target=$exam==='JAMB' && in_array($key,['useofenglish','english','englishlanguage'],true)?60:40;
     if(count($rows)!==$target) respond(['success'=>false,'error'=>'Incomplete exam paper','required'=>$target,'received'=>count($rows)],503);
     respond(['success'=>true,'data'=>$rows,'sections'=>$decoded['sections'] ?? null,'source'=>'question-server']);
 }
 $requests=[];
-$englishKey=strtolower(preg_replace('/[^a-z]/','',$subject));
+$englishKey=preg_replace('/[^a-z]/','',strtolower($subject));
 $isEnglish=in_array($englishKey,['useofenglish','english','englishlanguage'],true);
 if(in_array($exam,['POST-UTME','POST_UTME','POSTUTME'],true)) {
     $slug=$postMap[$subject] ?? strtolower($subject);
