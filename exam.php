@@ -324,24 +324,80 @@
         .ai-marking-progress{width:100%;height:10px;margin:12px 0;accent-color:var(--green)}
         .ai-marking-count{color:#64748b;font-size:.8rem}
     </style>
-    <!-- Temporary mobile CBT diagnostics: open exam.php?debug=1 -->
+    <!-- Temporary visible mobile CBT diagnostics -->
     <script>
     (function () {
-        var params = new URLSearchParams(location.search);
-        var enabled = params.get("debug") === "1";
-        if (!enabled) return;
         window.CBT_DEBUG = true;
-        var script = document.createElement("script");
-        script.src = "https://cdn.jsdelivr.net/npm/eruda";
-        script.onload = function () {
-            if (!window.eruda) return;
-            window.eruda.init();
-            console.info("[CBT DEBUG] Eruda ready. Open Console and Network.");
-        };
-        script.onerror = function () {
-            console.error("[CBT DEBUG] Eruda failed to load. Check CDN/network access.");
-        };
-        document.head.appendChild(script);
+        var loading = false;
+        var ready = false;
+        var requested = false;
+        var button;
+        function setStatus(message) {
+            if (button) button.textContent = message;
+        }
+        function openConsole() {
+            requested = true;
+            if (ready && window.eruda) {
+                window.eruda.show();
+                setStatus("Eruda");
+                return;
+            }
+            loadEruda();
+        }
+        function init() {
+            if (!window.eruda || ready) return;
+            try {
+                window.eruda.init();
+                ready = true;
+                loading = false;
+                setStatus("Eruda");
+                console.info("[CBT DEBUG] Eruda ready. Open Console and Network.");
+                if (requested) window.eruda.show();
+            } catch (error) {
+                loading = false;
+                setStatus("Retry Eruda");
+                console.error("[CBT DEBUG] Eruda initialization failed:", error.message);
+            }
+        }
+        function loadEruda() {
+            if (ready || loading) return;
+            loading = true;
+            setStatus("Loading Eruda…");
+            var urls = [
+                "https://cdn.jsdelivr.net/npm/eruda@3.4.3/eruda.min.js",
+                "https://unpkg.com/eruda@3.4.3/eruda.min.js"
+            ];
+            function next(index) {
+                if (index >= urls.length) {
+                    loading = false;
+                    setStatus("Retry Eruda");
+                    console.error("[CBT DEBUG] Both Eruda CDNs failed. Check network or content blockers.");
+                    return;
+                }
+                var script = document.createElement("script");
+                script.src = urls[index];
+                script.onload = function () {
+                    if (window.eruda) init();
+                    else next(index + 1);
+                };
+                script.onerror = function () { next(index + 1); };
+                document.head.appendChild(script);
+            }
+            next(0);
+        }
+        function mount() {
+            if (!document.body || button) return;
+            button = document.createElement("button");
+            button.type = "button";
+            button.id = "cbt-eruda-button";
+            button.textContent = "Eruda";
+            button.style.cssText = "position:fixed;bottom:12px;left:12px;z-index:2147483647;padding:10px 16px;border:0;border-radius:24px;background:#003366;color:#fff;font:bold 14px Arial,sans-serif;box-shadow:0 2px 8px #0005;cursor:pointer";
+            button.addEventListener("click", openConsole);
+            document.body.appendChild(button);
+            loadEruda();
+        }
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, {once:true});
+        else mount();
         window.addEventListener("error", function (event) {
             console.error("[CBT DEBUG] Browser error:", event.message, event.filename, event.lineno);
         });
