@@ -324,6 +324,33 @@
         .ai-marking-progress{width:100%;height:10px;margin:12px 0;accent-color:var(--green)}
         .ai-marking-count{color:#64748b;font-size:.8rem}
     </style>
+    <!-- Temporary mobile CBT diagnostics: open exam.php?debug=1 -->
+    <script>
+    (function () {
+        var params = new URLSearchParams(location.search);
+        var enabled = params.get("debug") === "1";
+        if (!enabled) return;
+        window.CBT_DEBUG = true;
+        var script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/eruda";
+        script.onload = function () {
+            if (!window.eruda) return;
+            window.eruda.init();
+            console.info("[CBT DEBUG] Eruda ready. Open Console and Network.");
+        };
+        script.onerror = function () {
+            console.error("[CBT DEBUG] Eruda failed to load. Check CDN/network access.");
+        };
+        document.head.appendChild(script);
+        window.addEventListener("error", function (event) {
+            console.error("[CBT DEBUG] Browser error:", event.message, event.filename, event.lineno);
+        });
+        window.addEventListener("unhandledrejection", function (event) {
+            var e = event.reason;
+            console.error("[CBT DEBUG] Unhandled rejection:", e && e.message || String(e), e && e.stack || "");
+        });
+    }());
+    </script>
 </head>
 <body>
 
@@ -633,7 +660,7 @@ async function startEngine() {
         examData[currentSubject] = await fetchQuestionsFromProxy(currentSubject);
         if (!examData[currentSubject]?.length) throw new Error("No questions returned");
     } catch (error) {
-        console.error("[CBT] First subject failed:", error);
+        console.error("[CBT] First subject failed:", error?.message || String(error), error?.diagnostic ? JSON.stringify(error.diagnostic, null, 2) : "", error?.stack || "");
         examData[currentSubject] = [];
         showSubjectMessage("Unable to load " + (displaySubjectMap[currentSubject] || currentSubject) + ": " + (error?.message || error));
     }
@@ -1094,6 +1121,7 @@ async function fetchQuestionsFromProxy(subjectName) {
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 70000);
+    const requestStarted = performance.now();
     let response;
     try {
         console.log("[CBT] POST /exam-questions", subjectName, examType, selectedYear);
@@ -1104,7 +1132,7 @@ async function fetchQuestionsFromProxy(subjectName) {
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify({subject: subjectName, examType, year: selectedYear})
         });
-        console.log("[CBT] Response", subjectName, response.status);
+        console.log("[CBT] Response", {subject: subjectName, status: response.status, statusText: response.statusText, url: response.url, contentType: response.headers.get("content-type"), elapsedMs: Math.round(performance.now() - requestStarted)});
     } catch (error) {
         throw new Error(error?.name === "AbortError" ? "Question request timed out" : "Question request failed: " + (error?.message || error));
     } finally {
@@ -1115,7 +1143,24 @@ async function fetchQuestionsFromProxy(subjectName) {
     try { payload = JSON.parse(raw); }
     catch (_) { throw new Error("Invalid PHP response (HTTP " + response.status + "): " + raw.slice(0, 200)); }
     if (!response.ok || !payload.success || !Array.isArray(payload.data)) {
-        throw new Error(payload.error || "PHP question assembly failed (HTTP " + response.status + ")");
+        const diagnostic = {
+            subject: subjectName,
+            examType,
+            selectedYear,
+            httpStatus: response.status,
+            elapsedMs: Math.round(performance.now() - requestStarted),
+            error: payload.error || null,
+            message: payload.message || null,
+            details: payload.details || payload.diagnostics || null,
+            counts: payload.counts || null,
+            sections: payload.sections || null,
+            source: payload.source || null,
+            rawResponse: raw.slice(0, 4000)
+        };
+        console.error("[CBT] PHP assembly diagnostics:", JSON.stringify(diagnostic, null, 2));
+        const error = new Error(payload.error || payload.message || "PHP question assembly failed (HTTP " + response.status + ")");
+        error.diagnostic = diagnostic;
+        throw error;
     }
 
     console.info("🟢 PHP assembled CBT questions:", {
