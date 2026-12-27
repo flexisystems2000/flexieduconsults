@@ -519,18 +519,11 @@
                 history: "History"
             };
 
-            // Retrieve readable labels first; if not present, fallback to userSubjectKeys
-            const labels = JSON.parse(localStorage.getItem("userSubjectLabels"));
-            const rawKeys = JSON.parse(localStorage.getItem("userSubjectKeys")) || ["English Language"];
-
-            let displayList = [];
-
-            if (labels && labels.length > 0) {
-                displayList = labels;
-            } else {
-                // Map keys or fallback directly if already formatted (e.g. for JAMB)
-                displayList = rawKeys.map(k => alocLabelMap[k] || k);
-            }
+            // Always derive display labels from the current exam selection.
+            let rawKeys;
+            try { rawKeys = JSON.parse(localStorage.getItem("userSubjectKeys")); }
+            catch (_) { rawKeys = null; }
+            const displayList = (Array.isArray(rawKeys) ? rawKeys : []).map(k => alocLabelMap[String(k).toLowerCase()] || k);
 
             const subjectContainer = document.getElementById("display-subjects");
             subjectContainer.innerHTML = "";
