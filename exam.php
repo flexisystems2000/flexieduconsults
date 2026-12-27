@@ -141,6 +141,7 @@
             border-top: none;
             border-radius: 0 0 8px 8px;
         }
+        .question-instruction { margin-bottom: 12px; font-size: .95rem; line-height: 1.5; color: #555; }
         .q-text { font-size: 1.1rem; line-height: 1.5; margin-bottom: 25px; font-weight: 500; min-height: 60px; color: #333; }
         .question-image-wrap { display: none; margin: 0 0 22px; text-align: center; }
         .question-image { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; }
@@ -1381,19 +1382,22 @@ function normalizeQuestions(rawQuestions) {
         if (answerKey.length > 1) answerKey = answerKey.charAt(0);
         const rawQuestion = q.question || q.text || q.q_text || q.question_text || q.section || "No question text provided.";
         const inline = splitInlinePassageQuestion(rawQuestion, q.instruction || q.sectionInstruction || q.metadata?.instruction || "");
-        const sectionText = String(q.section || q.sectionPassage || "").trim();
-        const explicitPassage = q.passage || q.comprehension || q.comprehensionPassage || q.comprehension_passage || q.passageText || q.passage_text || q.sectionPassage || q.metadata?.passage || (sectionText.length > 100 ? sectionText : null);
-        const passage = explicitPassage || inline.passage || null;
+        const sectionText = String(q.section || "").trim();
+        const explicitPassage = q.passage || q.comprehension || q.comprehensionPassage || q.comprehension_passage || q.passageText || q.passage_text || q.sectionPassage || q.metadata?.passage || null;
+        const flag = q.hasPassage ?? q.has_passage ?? q.metadata?.hasPassage;
+        const hasPassage = flag == null ? Boolean(explicitPassage || inline.passage) : (flag === true || flag === 1 || String(flag).toLowerCase() === "true");
+        const passage = hasPassage ? (explicitPassage || sectionText || inline.passage || null) : null;
+        const instruction = q.instruction || q.sectionInstruction || q.section_instruction || q.metadata?.instruction || (!passage ? sectionText : "") || null;
         const subtopic = q.subtopic || q.metadata?.subtopic || "";
         const topic = q.topic || q.topicName || q.metadata?.topic || q.sectionType || (/cloze/i.test(String(subtopic)) ? "comprehension" : inline.kind) || "";
         return {
             ...q,
-            question: inline.passage ? inline.question : rawQuestion,
+            question: passage && inline.passage ? inline.question : rawQuestion,
             topic,
             subtopic,
             passage,
-            instruction: q.instruction || q.sectionInstruction || q.metadata?.instruction || null,
-            hasPassage: Boolean(q.hasPassage === true || q.has_passage === true || passage),
+            instruction,
+            hasPassage: Boolean(passage),
             metadata: q.metadata && typeof q.metadata === "object" ? q.metadata : {},
             options: optionsArr,
             answer: answerKey,
@@ -1457,26 +1461,18 @@ function renderQuestion() {
     // Pass question text through formatMathText before injecting
     document.getElementById('q-text').innerHTML = formatMathText(q.question);
 
-    // Only explicitly tagged JAMB comprehension records with a passage may
-    // display the passage link. Other subjects and novel/chapter section labels
-    // must never be interpreted as reading passages.
-    const questionTopic = String(q.topic || q.metadata?.topic || (q.hasPassage ? "comprehension" : ""))
-        .toLowerCase().replace(/[_\s]+/g, "-").trim();
-    const normalizedCurrentSubject = String(currentSubject || "").toLowerCase().replace(/[^a-z]/g, "");
-    const isEnglishSubject = ["useofenglish", "english", "englishlanguage"].includes(normalizedCurrentSubject);
-    const isPassageQuestion =
-        isEnglishSubject &&
-        (questionTopic === "comprehension" ||
-         questionTopic.startsWith("comprehension-") ||
-         questionTopic.includes("cloze")) &&
-        Boolean(q.passage || q.comprehension || q.comprehensionPassage ||
-            q.comprehension_passage || q.passageText || q.passage_text ||
-            q.sectionPassage || q.metadata?.passage);
-    const passageText = isPassageQuestion ? String(
-        q.passage || q.comprehension || q.comprehensionPassage ||
-        q.comprehension_passage || q.passageText || q.passage_text ||
-        q.sectionPassage || q.metadata?.passage || ""
-    ).trim() : "";
+    // Display instructions separately from genuine reading passages.
+    let instructionEl = document.getElementById("question-instruction");
+    if (!instructionEl) {
+        instructionEl = document.createElement("div");
+        instructionEl.id = "question-instruction";
+        instructionEl.className = "question-instruction";
+        const questionText = document.getElementById("q-text");
+        questionText.parentElement.parentElement.insertBefore(instructionEl, questionText.parentElement);
+    }
+    instructionEl.innerHTML = q.instruction ? formatMathText(String(q.instruction)) : "";
+    instructionEl.hidden = !q.instruction;
+    const passageText = q.hasPassage && q.passage ? String(q.passage).trim() : "";
     const passageLinkId = "passage-link-wrap";
     let passageLink = document.getElementById(passageLinkId);
     if (!passageLink) {
